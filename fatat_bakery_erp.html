@@ -125,8 +125,12 @@
         </div>
       </div>
 
-      <!-- Quick Mobile Camera Snap Button (تصوير أي مستند من الجوال) -->
+      <!-- Quick Mobile Camera Snap & App Install Buttons -->
       <div class="flex items-center gap-2">
+        <button id="btn-install-pwa" onclick="installPwaApp()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95 animate-pulse" title="تثبيت التطبيق على الجوال أو الكمبيوتر كأيقونة رسمية">
+          <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+          <span>📲 تثبيت التطبيق</span>
+        </button>
         <button onclick="openQuickCameraModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-700 hover:to-amber-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="التقاط صورة فاتورة أو إذن صرف أو استلام وتسميعه في قسمه فوراً">
           <i class="fa-solid fa-camera-retro text-sm"></i>
           <span>📸 تصوير مستند بالجوال</span>
@@ -3113,6 +3117,73 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Mobile & Device Installation Guide (دليل تثبيت التطبيق على الجوال) -->
+  <div id="modal-install-guide" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900">تثبيت تطبيق مصنع مخبوزات فتات</h3>
+            <p class="text-[11px] text-slate-500">طريقة تشغيل وتثبيت التطبيق كبرنامج أصيل على شاشة هاتفك أو جهازك</p>
+          </div>
+        </div>
+        <button onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-times"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs">
+        
+        <!-- Tab iPhone / Safari -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-slate-900 font-black">
+            <i class="fa-brands fa-apple text-lg text-slate-800"></i>
+            <span>لهواتف الآيفون والآيباد (iPhone / Safari):</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600 pr-1 text-[11px] font-medium leading-relaxed">
+            <li>اضغط على زر <strong>المشاركة (Share <i class="fa-solid fa-arrow-up-from-bracket text-blue-600 mx-1"></i>)</strong> أسفل شاشة المتصفح في Safari.</li>
+            <li>انزل لأسفل القائمة واضغط على: <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen <i class="fa-regular fa-square-plus text-slate-700 mx-1"></i>)</strong>.</li>
+            <li>اضغط <strong>"إضافة" (Add)</strong> بالأعلى. ستظهر أيقونة التطبيق الذهبية على شاشة هاتفك فوراً!</li>
+          </ol>
+        </div>
+
+        <!-- Tab Android / Chrome -->
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-emerald-950 font-black">
+            <i class="fa-brands fa-android text-lg text-emerald-600"></i>
+            <span>لهواتف الأندرويد والسامسونج (Android / Chrome):</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-emerald-800 pr-1 text-[11px] font-medium leading-relaxed">
+            <li>اضغط على زر القائمة <strong>(الثلاث نقاط ⋮)</strong> بأعلى يمين متصفح Chrome.</li>
+            <li>اختر: <strong>"تثبيت التطبيق" (Install App)</strong> أو "إضافة إلى الشاشة الرئيسية".</li>
+            <li>اضغط <strong>"تثبيت"</strong> وسيتم تحميل التطبيق على جهازك ليعمل كأي تطبيق رسمي.</li>
+          </ol>
+        </div>
+
+        <!-- Tab PC / Windows -->
+        <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-blue-950 font-black">
+            <i class="fa-brands fa-windows text-lg text-blue-600"></i>
+            <span>على أجهزة الكمبيوتر (Windows / Chrome / Edge):</span>
+          </div>
+          <p class="text-blue-800 text-[11px] font-medium leading-relaxed">
+            اضغط على أيقونة التثبيت الصغيرة <strong><i class="fa-solid fa-download mx-1"></i></strong> الظاهرة في شريط العنوان بالمتصفح بجانب النجمة لتثبيت البرنامج كأيقونة على سطح المكتب.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeInstallGuideModal()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs rounded-xl shadow-xs transition">
+          فهمت ذلك، شكراً!
+        </button>
+      </div>
     </div>
   </div>
 <script>
@@ -9470,6 +9541,52 @@ function updateChart() {
 
   chartInstance.data.datasets[0].data = [rev, cogs, labor, opex, rent, Math.max(0, net)];
   chartInstance.update();
+}
+
+// -----------------------------------------------------------------
+// 📲 PWA INSTALLATION & MOBILE INTEGRATION ENGINE
+// -----------------------------------------------------------------
+
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('btn-install-pwa');
+  if (btn) btn.classList.remove('hidden');
+});
+
+function installPwaApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then((choiceResult) => {
+      if (choiceResult.outcome === 'accepted') {
+        showSuccessNotice('🎉 مبروك!', 'تم تثبيت تطبيق مصنع مخبوزات فتات على جهازك بنجاح.');
+      }
+      deferredInstallPrompt = null;
+    });
+  } else {
+    openInstallGuideModal();
+  }
+}
+
+function openInstallGuideModal() {
+  const m = document.getElementById('modal-install-guide');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeInstallGuideModal() {
+  const m = document.getElementById('modal-install-guide');
+  if (m) m.classList.add('hidden');
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('Fatat Bakery SW registered successfully:', reg.scope))
+      .catch(err => console.log('Fatat Bakery SW registration failed:', err));
+  });
 }
 
 </script>
