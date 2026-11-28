@@ -3879,13 +3879,22 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between mt-1">
-          <h4 class="font-black text-slate-800 text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-list-check text-emerald-600"></i>قائمة الأصناف المباعة (ستُخصم تلقائياً من رصيد المعرض):
-          </h4>
-          <button type="button" onclick="addDailySalesRow()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold text-[11px] transition">
-            <i class="fa-solid fa-plus ml-1"></i>إضافة صنف آخر
-          </button>
+        <div class="flex items-center justify-between mt-1 flex-wrap gap-2">
+          <div>
+            <h4 class="font-black text-slate-800 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check text-emerald-600"></i>قائمة الأصناف المباعة (ستُخصم تلقائياً من رصيد المعرض):
+            </h4>
+            <p class="text-[10px] text-slate-500 mt-0.5">💡 بمجرد إدخال أي صنف يفتح السطر التالي تلقائياً، والضغط على Enter ينتقل للخانة التالية بسرعة ⚡</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="populateAllShowroomStockForSales()" class="px-2.5 py-1.5 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 rounded-lg font-bold text-[11px] transition flex items-center gap-1 shadow-2xs" title="إدراج كل الأصناف الموجودة بالمعرض حالياً لتسجيل مبيعاتها فوراً">
+              <i class="fa-solid fa-bolt text-amber-600"></i>
+              <span>⚡ إدراج كل أصناف المعرض بنقرة واحدة</span>
+            </button>
+            <button type="button" onclick="addDailySalesRow()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold text-[11px] transition shadow-2xs">
+              <i class="fa-solid fa-plus ml-1"></i>+ إضافة صنف آخر
+            </button>
+          </div>
         </div>
 
         <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
@@ -6005,7 +6014,44 @@ async function callGeminiVisionApi(imageDataUrl, hintCategory) {
   const compressed = await compressImageForAi(imageDataUrl, 850, 850, 0.65);
   const base64Data = compressed.split(',')[1] || compressed;
 
-  const promptText = `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
+  let promptText = '';
+  if (hintCategory === 'revenue' || String(hintCategory).includes('sales') || String(hintCategory).includes('كاشير')) {
+    // 🧾 Specialized Cashier Z-Report / Daily Sales Tape Extraction Prompt
+    promptText = `أنت مدقق حسابات ومراجع مبيعات كاشير خبير لمصنع ومعرض مخبوزات فتات.
+مهمتك: قراءة شريط أو بون أو تقرير الكاشير اليومي المرفق (POS Z-Report / تقرير إغلاق المبيعات) واستخراج كل صنف تم بيعه بدقة 100%.
+
+القواعد الحسابية والتدقيقية الصارمة لبون الكاشير:
+1. إجمالي مبيعات اليوم (invoiceTotal):
+   - ابحث عن إجمالي مبيعات اليوم الكلي المكتوب في أسفل التقرير أو خانة (الإجمالي / الصافي / Net Sales / Total / المجموع الكلي).
+   - هذا الرقم هو المرجع المالي الحاسم للمبيعات، وضعه كرقم دقيق في "invoiceTotal".
+2. استخراج قائمة الأصناف المباعة بدقة متناهية:
+   - لكل صنف تم بيعه في التقرير:
+     * name: اسم الصنف كما هو مذكور في بون الكاشير (مثال: خبز لبناني، صامولي سادة، حليب المراعي، عصير برتقال، كيك شوكولاتة...).
+     * qty: عدد القطع أو الأكياس المباعة كرقم (إذا لم تذكر الكمية فالافتراضي 1).
+     * unit: الوحدة (حبة، كيس، علبة، لتر، باكت، كجم).
+     * unitCost: سعر بيع الوحدة الواحدة للجمهور.
+     * lineTotal: إجمالي مبيعات هذا الصنف (الكمية × سعر البيع).
+3. أرجع النتيجة بصيغة JSON نظيفة وصحيحة تماماً كالتالي:
+{
+  "docType": "revenue",
+  "deptId": "showroom",
+  "deptName": "صالة العرض والمبيعات",
+  "supplier": "كاشير المعرض الرئيسي (Z-Report)",
+  "date": "${new Date().toISOString().split('T')[0]}",
+  "invoiceTotal": 1250.0,
+  "items": [
+    {
+      "name": "خبز صامولي سادة",
+      "qty": 120.0,
+      "unit": "كيس",
+      "unitCost": 2.0,
+      "lineTotal": 240.0
+    }
+  ],
+  "notes": "تقرير مبيعات الكاشير اليومي (Z-Report) المستخرج بالماسح الذكي"
+}`;
+  } else {
+    promptText = `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
 مهمتك: قراءة الفاتورة أو إذن الاستلام/الصرف المرفق بأعلى درجات الدقة الحسابية واستخراج البيانات بدقة 100%.
 
 القواعد الحسابية والتدقيقية الصارمة:
@@ -6053,9 +6099,10 @@ async function callGeminiVisionApi(imageDataUrl, hintCategory) {
   ],
   "notes": "بيان أو ملاحظات الفاتورة إن وجدت"
 }`;
+  }
 
-  // Ultra-Fast Google AI Models (prioritizing 3.1 Flash Lite for 3-5s response)
-  const models = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+  // Official Working Google AI Vision Models
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
   let lastError = null;
 
   for (const model of models) {
@@ -6872,7 +6919,7 @@ async function testGeminiApiKey() {
   }
   if (status) status.innerText = '⏳ جاري فحص الاتصال بسيرفرات Google Gemini (نموذج 3.5 Flash)...';
 
-  const testModels = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
+  const testModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
   let testSuccess = false;
   let serverMessage = '';
 
@@ -11398,48 +11445,159 @@ function addDailySalesRow(defaultItem = {}) {
   if (!tbody) return;
 
   const stockList = appState.showroomStock || [];
-  const optionsHtml = stockList.map(i => `<option value="${i.name}" data-price="${i.sellingPrice || 0}" data-stock="${i.onHand}">${i.name} (المتاح: ${i.onHand} ${i.unit || 'حبة'})</option>`).join('');
+  const optionsHtml = stockList.map(i => 
+    `<option value="${safeAttr(i.name)}">${safeAttr(i.name)} (المتاح: ${i.onHand || 0} ${i.unit || 'حبة'})</option>`
+  ).join('');
 
   const row = document.createElement('tr');
-  row.className = 'daily-sales-item-row';
+  row.className = 'daily-sales-item-row hover:bg-slate-50 transition border-b border-slate-100';
+
+  const initialName = defaultItem.name || '';
+  const initialQty = defaultItem.qty !== undefined ? defaultItem.qty : 1;
+  const initialPrice = defaultItem.price !== undefined ? defaultItem.price : 0;
+  const initialLineTot = (initialQty * initialPrice).toFixed(2);
+
+  let stockBadge = '';
+  if (initialName) {
+    const matched = (appState.showroomStock || []).find(i => 
+      i.name.trim().toLowerCase() === initialName.trim().toLowerCase() ||
+      i.name.includes(initialName) || initialName.includes(i.name)
+    );
+    if (matched) {
+      stockBadge = `<span class="sale-row-stock-hint text-[10px] text-teal-800 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200 mt-1 inline-block">📍 المتاح بالمعرض: ${matched.onHand} ${matched.unit || 'حبة'}</span>`;
+    }
+  }
+
   row.innerHTML = `
-    <td class="p-2">
-      <input list="showroom-items-list" class="sale-row-name w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 font-bold text-xs" placeholder="اختر أو اكتب اسم الصنف..." value="${defaultItem.name || ''}" onchange="handleSalesRowItemSelect(this)">
+    <td class="p-2.5">
+      <input list="showroom-items-list" class="sale-row-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-bold text-xs focus:border-emerald-500" 
+        placeholder="اختر أو اكتب اسم الصنف..." 
+        value="${safeAttr(initialName)}" 
+        onchange="handleSalesRowItemSelect(this)"
+        onkeydown="handleSalesRowKeydown(event, this, 'name')">
       <datalist id="showroom-items-list">
         ${optionsHtml}
       </datalist>
+      <div class="stock-hint-container">${stockBadge}</div>
     </td>
-    <td class="p-2 w-24">
-      <input type="number" step="any" min="0.01" class="sale-row-qty w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 font-bold text-xs" value="${defaultItem.qty || 1}" oninput="calcDailySalesTotal()">
+    <td class="p-2.5 w-24">
+      <input type="number" step="any" min="0.01" class="sale-row-qty w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-bold text-xs text-center font-mono focus:border-emerald-500" 
+        value="${initialQty}" 
+        oninput="calcDailySalesTotal()"
+        onkeydown="handleSalesRowKeydown(event, this, 'qty')">
     </td>
-    <td class="p-2 w-28">
-      <input type="number" step="0.01" min="0" class="sale-row-price w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 font-bold text-xs" value="${defaultItem.price || 0}" oninput="calcDailySalesTotal()">
+    <td class="p-2.5 w-28">
+      <input type="number" step="0.01" min="0" class="sale-row-price w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-bold text-xs text-center font-mono focus:border-emerald-500" 
+        value="${initialPrice}" 
+        oninput="calcDailySalesTotal()"
+        onkeydown="handleSalesRowKeydown(event, this, 'price')">
     </td>
-    <td class="p-2 w-28">
-      <span class="sale-row-total font-black text-emerald-700 text-xs">0.00 ر.س</span>
+    <td class="p-2.5 w-28 text-center">
+      <span class="sale-row-total font-black text-emerald-700 text-xs font-mono">${initialLineTot} ر.س</span>
     </td>
-    <td class="p-2 w-10 text-center">
-      <button type="button" onclick="removeDailySalesRow(this)" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center transition">
+    <td class="p-2.5 w-10 text-center">
+      <button type="button" onclick="removeDailySalesRow(this)" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer mx-auto" title="حذف الصنف">
         <i class="fa-solid fa-trash-can text-xs"></i>
       </button>
     </td>
   `;
   tbody.appendChild(row);
   calcDailySalesTotal();
+  return row;
 }
 
 function handleSalesRowItemSelect(input) {
   const row = input.closest('tr');
   if (!row) return;
   const val = input.value.trim();
-  const stockItem = (appState.showroomStock || []).find(i => i.name === val);
+  if (!val) return;
+
+  const stockList = appState.showroomStock || [];
+  const stockItem = stockList.find(i => 
+    i.name.trim().toLowerCase() === val.toLowerCase() ||
+    i.name.includes(val) ||
+    val.includes(i.name)
+  );
+
+  const priceInput = row.querySelector('.sale-row-price');
+  const qtyInput = row.querySelector('.sale-row-qty');
+  const hintContainer = row.querySelector('.stock-hint-container');
+
   if (stockItem) {
-    const priceInput = row.querySelector('.sale-row-price');
+    input.value = stockItem.name;
     if (priceInput && (!priceInput.value || parseFloat(priceInput.value) === 0)) {
-      priceInput.value = stockItem.sellingPrice || 0;
+      priceInput.value = stockItem.sellingPrice || stockItem.costPrice || 0;
+    }
+    if (hintContainer) {
+      hintContainer.innerHTML = `<span class="sale-row-stock-hint text-[10px] text-teal-800 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200 mt-1 inline-block">📍 المتاح بالمعرض: ${stockItem.onHand} ${stockItem.unit || 'حبة'}</span>`;
     }
   }
+
   calcDailySalesTotal();
+
+  // 🚀 AUTO-OPEN NEXT ROW IF THIS IS THE LAST ROW:
+  const tbody = document.getElementById('daily-sales-items-tbody');
+  if (tbody && row === tbody.lastElementChild) {
+    addDailySalesRow();
+  }
+
+  // Move focus to current row quantity
+  if (qtyInput) {
+    qtyInput.focus();
+    qtyInput.select();
+  }
+}
+
+function handleSalesRowKeydown(event, input, field) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    const row = input.closest('tr');
+    if (!row) return;
+
+    if (field === 'name') {
+      const qtyInput = row.querySelector('.sale-row-qty');
+      if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
+    } else if (field === 'qty') {
+      const priceInput = row.querySelector('.sale-row-price');
+      if (priceInput) { priceInput.focus(); priceInput.select(); }
+    } else if (field === 'price') {
+      const nextRow = row.nextElementSibling;
+      if (nextRow) {
+        const nextName = nextRow.querySelector('.sale-row-name');
+        if (nextName) { nextName.focus(); }
+      } else {
+        const newRow = addDailySalesRow();
+        const nextName = newRow ? newRow.querySelector('.sale-row-name') : null;
+        if (nextName) { nextName.focus(); }
+      }
+    }
+  }
+}
+
+function populateAllShowroomStockForSales() {
+  const tbody = document.getElementById('daily-sales-items-tbody');
+  if (!tbody) return;
+
+  const stockList = appState.showroomStock || [];
+  if (stockList.length === 0) {
+    alert('لا توجد أصناف مسجلة في صالة المعرض حالياً.');
+    return;
+  }
+
+  tbody.innerHTML = '';
+  stockList.forEach(item => {
+    addDailySalesRow({
+      name: item.name,
+      qty: 0,
+      price: item.sellingPrice || 0
+    });
+  });
+
+  // Focus on the first row qty
+  const firstQty = tbody.querySelector('.sale-row-qty');
+  if (firstQty) { firstQty.focus(); firstQty.select(); }
+
+  showSuccessNotice('تم إدراج جميع أصناف المعرض (' + stockList.length + ' صنف)', 'أدخل الكميات المباعة لكل صنف مباشرة، وستخصم فوراً.');
 }
 
 function removeDailySalesRow(btn) {
@@ -11489,17 +11647,27 @@ function handleSaveDailySales(e) {
   });
 
   if (items.length === 0) {
-    alert('يرجى إدخال صنف واحد على الأقل بكمية صالحة.');
+    alert('يرجى إدخال صنف واحد على الأقل بكمية صالحة أكبر من صفر.');
     return;
   }
 
   // Deduct from showroomStock
   if (!appState.showroomStock) appState.showroomStock = [];
+  const deductedSummary = [];
+
   items.forEach(sold => {
-    let sh = appState.showroomStock.find(i => i.name.trim().toLowerCase() === sold.name.toLowerCase());
+    let sh = appState.showroomStock.find(i => 
+      i.name.trim().toLowerCase() === sold.name.toLowerCase() ||
+      i.name.includes(sold.name) ||
+      sold.name.includes(i.name)
+    );
     if (sh) {
-      sh.onHand = Math.max(0, (sh.onHand || 0) - sold.qty);
+      const prev = sh.onHand || 0;
+      sh.onHand = Math.max(0, prev - sold.qty);
       sh.lastUpdated = date;
+      deductedSummary.push(`• ${sh.name}: بيع ${sold.qty} ${sh.unit || 'حبة'} | الرصيد المتبقي بالمعرض: ${sh.onHand} ${sh.unit || 'حبة'}`);
+    } else {
+      deductedSummary.push(`• ${sold.name}: بيع ${sold.qty} (صنف غير مدرج برصيد المعرض)`);
     }
   });
 
@@ -11536,7 +11704,15 @@ function handleSaveDailySales(e) {
   updateAllUI();
   closeAddDailySalesModal();
 
-  showSuccessNotice('💰 تم اعتماد المبيعات وخصم الرصيد بنجاح!', `تم تسجيل مبيعات بمبلغ ${grandTotal.toFixed(2)} ر.س وخصم الأصناف من صالة المعرض.`);
+  showSuccessNotice('💰 تم اعتماد المبيعات وخصم الرصيد بنجاح!', `تم تسجيل مبيعات بمبلغ ${grandTotal.toFixed(2)} ر.س وخصم ${items.length} أصناف من المعرض.`);
+
+  alert(
+    `🎉 تم اعتماد المبيعات وخصم الرصيد بنجاح!\n` +
+    `رقم السجل: ${saleId} | القناة: ${channel === 'b2b' ? 'توريد B2B' : 'مبيعات المعرض'}\n` +
+    `إجمالي المبيعات: ${grandTotal.toFixed(2)} ر.س | طريقة التحصيل: ${method}\n\n` +
+    `📦 بيان الأرصدة المخصومة من صالة المعرض:\n` +
+    deductedSummary.join('\n')
+  );
 }
 
 // -----------------------------------------------------------------
