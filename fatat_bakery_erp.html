@@ -2926,45 +2926,128 @@
     </div>
   </div>
 
-  <!-- Modal 7: Add Purchase Invoice -->
-  <div id="modal-add-purchase" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 flex flex-col gap-4">
+  <!-- Modal 7: Add Purchase Invoice (فاتورة مشتريات وتوريد خامات للمستودع) -->
+  <div id="modal-add-purchase" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl sm:max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      
+      <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-cart-shopping text-cyan-600"></i>
-          <span>تسجيل فاتورة مشتريات وتوريد</span>
-        </h3>
-        <button onclick="closeAddPurchaseModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="handleSavePurchase(event)" class="flex flex-col gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الفاتورة:</label>
-          <input type="date" id="new-po-date" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المورد:</label>
-          <input type="text" id="new-po-supplier" required placeholder="شركة التوريد" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">البيان والأصناف:</label>
-          <input type="text" id="new-po-desc" required placeholder="مثال: توريد 50 كيس دقيق فوم" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ الإجمالي:</label>
-            <input type="number" id="new-po-amount" required step="1" placeholder="مثال: 3500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono font-bold focus:border-amber-500">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-cart-shopping text-base"></i>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">طريقة السداد:</label>
-            <select id="new-po-type" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
-              <option value="cash">نقداً (يخصم من الخزينة)</option>
-              <option value="credit">آجل / مديونية مورد</option>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">تسجيل وتوريد فاتورة مشتريات</h3>
+            <p class="text-[11px] text-slate-500">إدخال الفاتورة وتغذية أرصدة الخامات بالمستودع أو بضاعة المعرض فورياً</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAddPurchaseModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSavePurchase(event)" class="flex flex-col gap-4">
+        <!-- Top Info Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 تاريخ الفاتورة:</label>
+            <input type="date" id="new-po-date" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-mono focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">🏢 اسم المورد:</label>
+            <input type="text" id="new-po-supplier" list="suppliers-datalist" required placeholder="مثال: زاد الشرقية" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:border-cyan-500">
+            <datalist id="suppliers-datalist">
+              <option value="زاد الشرقية"></option>
+              <option value="مطاحن الدقيق الحديثة"></option>
+              <option value="مزارع ألبان اليوم"></option>
+              <option value="شركة الزيوت والدهون المتحدة"></option>
+              <option value="شركة توريدات الخمائر العالمية"></option>
+              <option value="شركة المراعي"></option>
+              <option value="شركة نادك"></option>
+              <option value="مؤسسة الخير للتجارة"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">📦 جهة استلام البضاعة:</label>
+            <select id="new-po-destination" onchange="onPurchaseDestinationChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">
+              <option value="warehouse">المستودع المركزي (خامات تصنيع)</option>
+              <option value="showroom">صالة العرض (بضاعة تجارية وألبان)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">💳 طريقة السداد:</label>
+            <select id="new-po-type" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">
+              <option value="cash">نقداً (خصم من الخزينة)</option>
+              <option value="credit">آجل (مديونية مورد)</option>
             </select>
           </div>
         </div>
-        <button type="submit" class="w-full mt-2 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl transition">
-          حفظ الفاتورة
-        </button>
+
+        <!-- Items Table Container -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-cyan-50/70 border-b border-cyan-100 px-4 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-black text-cyan-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check text-cyan-600"></i>
+              <span>أصناف وخامات الفاتورة (الكميات والأسعار)</span>
+            </span>
+            <button type="button" onclick="addPurchaseItemRow()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-2xs">
+              <i class="fa-solid fa-plus"></i>
+              <span>+ إضافة خامة أخرى</span>
+            </button>
+          </div>
+
+          <!-- Datalist for Warehouse Raw Materials -->
+          <datalist id="po-raw-materials-datalist">
+            <!-- Dynamically populated with all raw materials and current stock -->
+          </datalist>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3 min-w-[180px]">اسم الخامة / الصنف</th>
+                  <th class="py-2 px-2 text-center min-w-[90px]">الكمية</th>
+                  <th class="py-2 px-2 text-center min-w-[80px]">الوحدة</th>
+                  <th class="py-2 px-2 text-center min-w-[100px]">سعر الوحدة (ر.س)</th>
+                  <th class="py-2 px-3 text-center min-w-[100px]">الإجمالي</th>
+                  <th class="py-2 px-2 text-center w-10">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="po-items-tbody" class="divide-y divide-slate-100">
+                <!-- Dynamically rendered rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Footer of Table: Subtotals -->
+          <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="text-slate-500 font-medium">
+              عدد البنود: <span id="po-items-count" class="font-bold text-slate-800">1</span> صنف
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-700 font-bold">إجمالي الفاتورة:</span>
+              <span id="po-grand-total-display" class="font-black text-sm text-cyan-800 font-mono">0.00 ر.س</span>
+              <input type="hidden" id="new-po-amount" value="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes / Ref -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">📝 رقم الفاتورة الورقية / ملاحظات:</label>
+          <input type="text" id="new-po-notes" placeholder="مثال: فاتورة رقم 84920 - استلام أمين المستودع" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-cyan-500">
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-3 pt-2">
+          <button type="submit" class="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-boxes-packing"></i>
+            <span>حفظ الفاتورة وتوريد الكميات للمخزن فوراً 📦</span>
+          </button>
+          <button type="button" onclick="closeAddPurchaseModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">
+            إلغاء
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -7161,26 +7244,81 @@ function acceptAndCommitDocument() {
       );
 
     } else if (docType === 'purchase') {
-      // 🛒 General Purchase
-      const itemsDesc = validRows.map(r => r.name + ' (' + r.qty + ' ' + r.unit + ')').join('، ');
+      // 🛒 General Purchase / Invoices (توريد مشتريات وتغذية المخزون فورياً)
+      const stockUpdates = [];
+      validRows.forEach(r => {
+        const qty = parseFloat(r.qty) || 0;
+        const unitCost = parseFloat(r.unitCost) || 0;
+        const unit = r.unit || 'كجم';
+
+        // Check if showroom item first
+        let shItem = null;
+        if (deptId === 'showroom' || (appState.showroomStock && appState.showroomStock.some(s => s.name.trim().toLowerCase() === r.name.trim().toLowerCase()))) {
+          shItem = (appState.showroomStock || []).find(s => s.name.trim().toLowerCase() === r.name.trim().toLowerCase() || s.name.includes(r.name) || r.name.includes(s.name));
+        }
+
+        if (shItem) {
+          shItem.onHand = Number(((shItem.onHand || 0) + qty).toFixed(2));
+          if (unitCost > 0) shItem.costPrice = unitCost;
+          shItem.lastUpdated = date;
+          stockUpdates.push('• ' + shItem.name + ': إضافة ' + qty + ' ' + (shItem.unit || unit) + ' (الرصيد بالمعرض: ' + shItem.onHand + ' ' + (shItem.unit || unit) + ')');
+        } else {
+          // Central Warehouse Raw Material
+          let invItem = appState.inventory.find(i => i.id === r.id || i.name === r.name) || findMatchingInventoryItem(r.name);
+          if (invItem) {
+            invItem.qty = Number(((invItem.qty || 0) + qty).toFixed(2));
+            if (unitCost > 0) invItem.unitCost = unitCost;
+            stockUpdates.push('• ' + invItem.name + ': إضافة ' + qty + ' ' + (invItem.unit || unit) + ' (الرصيد الجديد بالمستودع: ' + invItem.qty + ' ' + (invItem.unit || unit) + ')');
+          } else {
+            const newCode = 'RM-' + String((appState.inventory.length + 1)).padStart(2, '0');
+            const newInv = {
+              id: 'ing-' + (appState.inventory.length + 1),
+              code: newCode,
+              name: r.name,
+              category: 'توريدات جديدة',
+              unit: unit,
+              qty: qty,
+              minQty: 30,
+              unitCost: unitCost || 5,
+              supplier: person
+            };
+            appState.inventory.push(newInv);
+            stockUpdates.push('• ' + r.name + ' (خامة جديدة): تم تسجيل ' + qty + ' ' + unit + ' بالمستودع');
+          }
+        }
+      });
+
+      const itemsDesc = validRows.map(r => r.name + ' (' + r.qty + ' ' + (r.unit || 'كجم') + ')').join('، ');
+      const newInvId = 'INV-' + (200 + appState.purchases.length + 1);
+
       appState.purchases.unshift({
-        id: 'INV-' + (200 + appState.purchases.length + 1),
+        id: newInvId,
         date: date,
         supplier: person,
         desc: (notes ? notes + ' - ' : '') + itemsDesc,
+        itemsDetail: validRows,
         amount: grandTotal,
         type: 'cash',
         imageAttachment: currentSnapImageData
       });
-      appState.cashBalance = Math.max(0, appState.cashBalance - grandTotal);
+      appState.cashBalance = Math.max(0, (appState.cashBalance || 0) - grandTotal);
 
       closeDocReviewModal();
       saveState();
       updateAllUI();
-      switchTab('tab-suppliers');
+      switchTab(deptId === 'showroom' ? 'tab-showroom' : 'tab-warehouse');
+
       showSuccessNotice(
-        '🎉 تم تسجيل فاتورة المشتريات المعتمدة',
-        'تم حفظ الفاتورة بقيمة ' + grandTotal.toFixed(2) + ' ر.س وإضافتها لسجل الموردين.'
+        '🎉 تم بنجاح اعتماد فاتورة المشتريات وتغذية المخزون',
+        'تم تسجيل الفاتورة ' + newInvId + ' بقيمة ' + grandTotal.toFixed(2) + ' ر.س وتحديث أرصدة الخامات بالمستودع.'
+      );
+
+      alert(
+        '🎉 تم اعتماد وتوريد الفاتورة وتغذية المخزون بنجاح!\n' +
+        'رقم الفاتورة: ' + newInvId + ' | المورد: ' + person + '\n' +
+        'إجمالي القيمة: ' + grandTotal.toFixed(2) + ' ر.س (يخصم من الخزينة)\n\n' +
+        '📦 بيان الأرصدة المحدثة فورياً بالمستودع:\n' +
+        stockUpdates.join('\n')
       );
 
     } else if (docType === 'revenue') {
@@ -7266,24 +7404,32 @@ function acceptAndCommitDocument() {
 
     } else {
       // 📦 Goods Receipt Note (إذن استلام بضاعة وموردين) - DEFAULT FOR ALL INVOICES
+      const stockUpdates = [];
       validRows.forEach(r => {
-        let invItem = appState.inventory.find(i => i.id === r.id || i.name === r.name);
+        const qty = parseFloat(r.qty) || 0;
+        const unitCost = parseFloat(r.unitCost) || 0;
+        const unit = r.unit || 'كجم';
+
+        let invItem = appState.inventory.find(i => i.id === r.id || i.name === r.name) || findMatchingInventoryItem(r.name);
         if (invItem) {
-          invItem.qty += (r.qty || 0);
-          invItem.unitCost = r.unitCost || invItem.unitCost;
+          invItem.qty = Number(((invItem.qty || 0) + qty).toFixed(2));
+          if (unitCost > 0) invItem.unitCost = unitCost;
+          stockUpdates.push('• ' + invItem.name + ': إضافة ' + qty + ' ' + (invItem.unit || unit) + ' (الرصيد الجديد: ' + invItem.qty + ' ' + (invItem.unit || unit) + ')');
         } else {
           const newCode = 'RM-' + String(appState.inventory.length + 1).padStart(2, '0');
-          appState.inventory.push({
+          const newInv = {
             id: 'ing-' + (appState.inventory.length + 1),
             code: newCode,
             name: r.name,
             category: 'توريدات جديدة',
-            unit: r.unit || 'كجم',
-            qty: r.qty || 0,
-            minQty: 50,
-            unitCost: r.unitCost || 5,
+            unit: unit,
+            qty: qty,
+            minQty: 30,
+            unitCost: unitCost || 5,
             supplier: person
-          });
+          };
+          appState.inventory.push(newInv);
+          stockUpdates.push('• ' + r.name + ' (خامة جديدة): تم تسجيل ' + qty + ' ' + unit + ' بالمستودع');
         }
       });
 
@@ -7775,10 +7921,10 @@ function handleSaveManualGrn(event) {
   const total = qty * price;
 
   // Add to inventory
-  let item = appState.inventory.find(i => i.name.trim().toLowerCase() === itemName.trim().toLowerCase());
+  let item = appState.inventory.find(i => i.name.trim().toLowerCase() === itemName.trim().toLowerCase()) || findMatchingInventoryItem(itemName);
   if (item) {
-    item.qty += qty;
-    item.unitCost = price;
+    item.qty = Number(((item.qty || 0) + qty).toFixed(2));
+    if (price > 0) item.unitCost = price;
   } else {
     item = {
       id: 'ing-' + (appState.inventory.length + 1),
@@ -7914,9 +8060,9 @@ function handleSaveNewIngredient(e) {
   if (!appState.inventory) appState.inventory = [];
 
   // Check if item already exists by name
-  let existing = appState.inventory.find(i => i && i.name && i.name.trim().toLowerCase() === name.toLowerCase());
+  let existing = appState.inventory.find(i => i && i.name && i.name.trim().toLowerCase() === name.toLowerCase()) || findMatchingInventoryItem(name);
   if (existing) {
-    existing.qty = (Number(existing.qty) || 0) + qty;
+    existing.qty = Number(((Number(existing.qty) || 0) + qty).toFixed(2));
     if (cost > 0) existing.unitCost = cost;
     if (supplier) existing.supplier = supplier;
     if (minQty > 0) existing.minQty = minQty;
@@ -8125,21 +8271,49 @@ function parseRecipeIngredients(rawText) {
   return items;
 }
 
+function cleanArabicItemText(str) {
+  if (!str) return '';
+  return String(str).trim().toLowerCase()
+    .replace(/[ًٌٍَُِّْ]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة\b/g, 'ه')
+    .replace(/ى\b/g, 'ي');
+}
+
 function findMatchingInventoryItem(name) {
   if (!name) return null;
-  const n = name.trim().toLowerCase();
+  const raw = String(name).trim();
+  const n = cleanArabicItemText(raw);
+  const nNoAl = n.replace(/^(ال|وال|فال|بال)/, '');
   const inv = appState.inventory || [];
 
-  let match = inv.find(i => i.name.toLowerCase() === n);
+  // 1. Direct ID match or exact cleaned name match
+  let match = inv.find(i => i.id === raw || cleanArabicItemText(i.name) === n || cleanArabicItemText(i.name) === nNoAl);
   if (match) return match;
 
-  match = inv.find(i => i.name.toLowerCase().includes(n) || n.includes(i.name.toLowerCase()));
+  // 2. Starts with / prefix
+  match = inv.find(i => {
+    const iname = cleanArabicItemText(i.name);
+    const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
+    return iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl) ||
+           iname.includes(' ' + n) || iname.includes(' ' + nNoAl) ||
+           n.includes(' ' + iname) || n.includes(' ' + inameNoAl);
+  });
   if (match) return match;
 
-  const keywords = ['دقيق', 'خميرة', 'سكر', 'ملح', 'زبدة', 'حليب', 'سمسم', 'زعتر', 'زيت', 'قشقوان', 'حلوم', 'عكاوي', 'شوكولاتة', 'صلصة', 'محسن', 'بيض'];
+  // 3. Substring match
+  match = inv.find(i => {
+    const iname = cleanArabicItemText(i.name);
+    const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
+    return iname.includes(nNoAl) || nNoAl.includes(inameNoAl);
+  });
+  if (match) return match;
+
+  // 4. Keyword heuristic
+  const keywords = ['دقيق', 'طحين', 'خميرة', 'سكر', 'ملح', 'زبدة', 'حليب', 'سمسم', 'زعتر', 'زيت', 'قشقوان', 'حلوم', 'عكاوي', 'شوكولاتة', 'صلصة', 'محسن', 'بيض'];
   for (const kw of keywords) {
     if (n.includes(kw)) {
-      match = inv.find(i => i.name.toLowerCase().includes(kw));
+      match = inv.find(i => cleanArabicItemText(i.name).includes(kw));
       if (match) return match;
     }
   }
@@ -8661,43 +8835,379 @@ function handleSaveNewRecipe(e) {
   showSuccessNotice('تمت إضافة الوصفة الجديدة بنجاح لدليل رسبي المصنع: ' + name);
 }
 
-// Purchase Modal
+function safeAttr(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Purchase Modal (تسجيل فاتورة مشتريات وتوريد خامات للمستودع)
+let poModalItems = [];
+
 function openAddPurchaseModal() {
   const today = new Date().toISOString().split('T')[0];
   const dateInput = document.getElementById('new-po-date');
   if (dateInput) dateInput.value = today;
-  document.getElementById('modal-add-purchase').classList.remove('hidden');
+
+  const destSelect = document.getElementById('new-po-destination');
+  if (destSelect) destSelect.value = 'warehouse';
+
+  const notesInput = document.getElementById('new-po-notes');
+  if (notesInput) notesInput.value = '';
+
+  const supInput = document.getElementById('new-po-supplier');
+  if (supInput) supInput.value = '';
+
+  // Start with 1 clean item row
+  poModalItems = [
+    { name: '', qty: 25, unit: 'كجم', unitCost: 0, total: 0 }
+  ];
+
+  populatePoDatalist();
+  renderPoItemRows();
+
+  const modal = document.getElementById('modal-add-purchase');
+  if (modal) modal.classList.remove('hidden');
 }
+
 function closeAddPurchaseModal() {
-  document.getElementById('modal-add-purchase').classList.add('hidden');
+  const modal = document.getElementById('modal-add-purchase');
+  if (modal) modal.classList.add('hidden');
 }
+
+function populatePoDatalist() {
+  const dl = document.getElementById('po-raw-materials-datalist');
+  if (!dl) return;
+  const destEl = document.getElementById('new-po-destination');
+  const dest = destEl ? destEl.value : 'warehouse';
+
+  if (dest === 'showroom') {
+    const items = appState.showroomStock || [];
+    dl.innerHTML = items.map(i => 
+      '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (الرصيد بالمعرض: ' + (i.onHand || 0) + ' ' + (i.unit || 'حبة') + ')</option>'
+    ).join('');
+  } else {
+    const items = appState.inventory || [];
+    dl.innerHTML = items.map(i => 
+      '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (الرصيد بالمستودع: ' + (i.qty || 0) + ' ' + (i.unit || 'كجم') + ')</option>'
+    ).join('');
+  }
+}
+
+function onPurchaseDestinationChange(dest) {
+  populatePoDatalist();
+  renderPoItemRows();
+}
+
+function renderPoItemRows() {
+  const tbody = document.getElementById('po-items-tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = poModalItems.map((item, idx) => {
+    const qty = parseFloat(item.qty) || 0;
+    const unitCost = parseFloat(item.unitCost) || 0;
+    const lineTotal = Number((qty * unitCost).toFixed(2));
+    item.total = lineTotal;
+
+    // Check if matched to show current stock helper badge
+    let matched = null;
+    const destEl = document.getElementById('new-po-destination');
+    const isShowroom = destEl && destEl.value === 'showroom';
+
+    if (isShowroom) {
+      matched = (appState.showroomStock || []).find(s => s.name.trim().toLowerCase() === String(item.name).trim().toLowerCase() || s.name.includes(item.name) || item.name.includes(s.name));
+    } else {
+      matched = findMatchingInventoryItem(item.name);
+    }
+
+    let stockBadge = '';
+    if (matched && item.name) {
+      const curStock = isShowroom ? (matched.onHand || 0) : (matched.qty || 0);
+      const curUnit = matched.unit || item.unit || 'كجم';
+      stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">📍 الرصيد بالمخزن: ' + curStock + ' ' + curUnit + '</span>';
+    }
+
+    return (
+      '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
+        '<td class="py-2.5 px-3">' +
+          '<input type="text" list="po-raw-materials-datalist" value="' + safeAttr(item.name) + '" ' +
+            'onchange="onPoItemNameChange(' + idx + ', this.value)" ' +
+            'oninput="onPoItemNameInput(' + idx + ', this.value)" ' +
+            'placeholder="اكتب أو اختر الخامة (مثل: ملح، دقيق...)" ' +
+            'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
+          stockBadge +
+        '</td>' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="any" min="0.01" value="' + (item.qty !== undefined ? item.qty : '') + '" ' +
+            'oninput="onPoItemQtyChange(' + idx + ', this.value)" ' +
+            'placeholder="الكمية" ' +
+            'class="w-20 sm:w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+        '</td>' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<select onchange="onPoItemUnitChange(' + idx + ', this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:border-cyan-500">' +
+            '<option value="كجم"' + (item.unit === 'كجم' ? ' selected' : '') + '>كجم</option>' +
+            '<option value="كيس 50 كجم"' + (item.unit === 'كيس 50 كجم' ? ' selected' : '') + '>كيس 50 كجم</option>' +
+            '<option value="حبة"' + (item.unit === 'حبة' ? ' selected' : '') + '>حبة</option>' +
+            '<option value="لتر"' + (item.unit === 'لتر' ? ' selected' : '') + '>لتر</option>' +
+            '<option value="كرتون"' + (item.unit === 'كرتون' ? ' selected' : '') + '>كرتون</option>' +
+            '<option value="جرام"' + (item.unit === 'جرام' ? ' selected' : '') + '>جرام</option>' +
+            '<option value="علبة"' + (item.unit === 'علبة' ? ' selected' : '') + '>علبة</option>' +
+            '<option value="باكت"' + (item.unit === 'باكت' ? ' selected' : '') + '>باكت</option>' +
+          '</select>' +
+        '</td>' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="any" min="0" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
+            'oninput="onPoItemCostChange(' + idx + ', this.value)" ' +
+            'placeholder="السعر" ' +
+            'class="w-20 sm:w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+        '</td>' +
+        '<td class="py-2.5 px-3 text-center font-bold font-mono text-cyan-800 text-xs">' +
+          lineTotal.toFixed(2) + ' ر.س' +
+        '</td>' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<button type="button" onclick="removePoItemRow(' + idx + ')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer mx-auto" title="حذف الخامة">' +
+            '<i class="fa-solid fa-trash-can text-xs"></i>' +
+          '</button>' +
+        '</td>' +
+      '</tr>'
+    );
+  }).join('');
+
+  recalcPoTotals();
+}
+
+function onPoItemNameChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  const trimmed = (val || '').trim();
+  poModalItems[idx].name = trimmed;
+
+  const destEl = document.getElementById('new-po-destination');
+  const isShowroom = destEl && destEl.value === 'showroom';
+
+  if (isShowroom) {
+    const matched = (appState.showroomStock || []).find(s => s.name.trim().toLowerCase() === trimmed.toLowerCase() || s.name.includes(trimmed) || trimmed.includes(s.name));
+    if (matched) {
+      poModalItems[idx].name = matched.name;
+      poModalItems[idx].unit = matched.unit || 'حبة';
+      if (!poModalItems[idx].unitCost || poModalItems[idx].unitCost === 0) {
+        poModalItems[idx].unitCost = matched.costPrice || 0;
+      }
+    }
+  } else {
+    const matched = findMatchingInventoryItem(trimmed);
+    if (matched) {
+      poModalItems[idx].name = matched.name;
+      poModalItems[idx].unit = matched.unit || 'كجم';
+      if (!poModalItems[idx].unitCost || poModalItems[idx].unitCost === 0) {
+        poModalItems[idx].unitCost = matched.unitCost || 0;
+      }
+    }
+  }
+  renderPoItemRows();
+}
+
+function onPoItemNameInput(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].name = val;
+}
+
+function onPoItemQtyChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].qty = parseFloat(val) || 0;
+  recalcPoTotals();
+  const tr = document.getElementById('po-items-tbody')?.children[idx];
+  if (tr) {
+    const totalCell = tr.children[4];
+    if (totalCell) {
+      const lineTot = ((poModalItems[idx].qty || 0) * (poModalItems[idx].unitCost || 0)).toFixed(2);
+      totalCell.innerText = lineTot + ' ر.س';
+    }
+  }
+}
+
+function onPoItemUnitChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].unit = val;
+}
+
+function onPoItemCostChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].unitCost = parseFloat(val) || 0;
+  recalcPoTotals();
+  const tr = document.getElementById('po-items-tbody')?.children[idx];
+  if (tr) {
+    const totalCell = tr.children[4];
+    if (totalCell) {
+      const lineTot = ((poModalItems[idx].qty || 0) * (poModalItems[idx].unitCost || 0)).toFixed(2);
+      totalCell.innerText = lineTot + ' ر.س';
+    }
+  }
+}
+
+function addPurchaseItemRow() {
+  poModalItems.push({
+    name: '',
+    qty: 25,
+    unit: 'كجم',
+    unitCost: 0,
+    total: 0
+  });
+  renderPoItemRows();
+}
+
+function removePoItemRow(idx) {
+  if (poModalItems.length <= 1) {
+    alert('يجب الإبقاء على خامة واحدة على الأقل في الفاتورة.');
+    return;
+  }
+  poModalItems.splice(idx, 1);
+  renderPoItemRows();
+}
+
+function recalcPoTotals() {
+  let grandTotal = 0;
+  poModalItems.forEach(item => {
+    grandTotal += (parseFloat(item.qty) || 0) * (parseFloat(item.unitCost) || 0);
+  });
+  const countEl = document.getElementById('po-items-count');
+  const totalEl = document.getElementById('po-grand-total-display');
+  const hiddenInput = document.getElementById('new-po-amount');
+
+  if (countEl) countEl.innerText = poModalItems.length;
+  if (totalEl) totalEl.innerText = grandTotal.toFixed(2) + ' ر.س';
+  if (hiddenInput) hiddenInput.value = grandTotal;
+}
+
 function handleSavePurchase(e) {
   e.preventDefault();
   if (appState.role === 'owner') return;
 
-  const date = document.getElementById('new-po-date').value;
-  const supplier = document.getElementById('new-po-supplier').value;
-  const desc = document.getElementById('new-po-desc').value;
-  const amount = Number(document.getElementById('new-po-amount').value) || 0;
+  const date = document.getElementById('new-po-date').value || new Date().toISOString().split('T')[0];
+  const supplier = document.getElementById('new-po-supplier').value.trim();
+  const destination = document.getElementById('new-po-destination') ? document.getElementById('new-po-destination').value : 'warehouse';
   const type = document.getElementById('new-po-type').value;
+  const notes = document.getElementById('new-po-notes') ? document.getElementById('new-po-notes').value.trim() : '';
+
+  if (!supplier) {
+    alert('يرجى إدخال اسم المورد أو شركة التوريد.');
+    return;
+  }
+
+  // Filter valid items
+  const validItems = poModalItems.filter(item => item && item.name && String(item.name).trim() !== '' && (parseFloat(item.qty) || 0) > 0);
+  if (validItems.length === 0) {
+    alert('يرجى كتابة اسم خامة واحدة على الأقل وتحديد كميتها المشتراة قبل الحفظ.');
+    return;
+  }
+
+  let grandTotal = 0;
+  const stockLog = [];
+
+  if (destination === 'showroom') {
+    if (!appState.showroomStock) appState.showroomStock = [];
+    validItems.forEach(item => {
+      const qty = parseFloat(item.qty) || 0;
+      const cost = parseFloat(item.unitCost) || 0;
+      grandTotal += qty * cost;
+
+      let shItem = appState.showroomStock.find(i => 
+        i.name.trim().toLowerCase() === item.name.trim().toLowerCase() ||
+        i.name.includes(item.name) || item.name.includes(i.name)
+      );
+
+      if (shItem) {
+        shItem.onHand = Number(((shItem.onHand || 0) + qty).toFixed(2));
+        if (cost > 0) shItem.costPrice = cost;
+        shItem.lastUpdated = date;
+        stockLog.push('• ' + shItem.name + ': إضافة ' + qty + ' ' + (shItem.unit || item.unit) + ' (الرصيد بالمعرض: ' + shItem.onHand + ' ' + (shItem.unit || item.unit) + ')');
+      } else {
+        const newSh = {
+          id: 'SH-' + (100 + appState.showroomStock.length + 1),
+          name: item.name,
+          category: 'commercial',
+          type: 'commercial',
+          supplier: supplier,
+          onHand: qty,
+          unit: item.unit || 'حبة',
+          costPrice: cost,
+          sellingPrice: Number((cost * 1.35).toFixed(2)),
+          location: 'صالة العرض',
+          lastUpdated: date
+        };
+        appState.showroomStock.push(newSh);
+        stockLog.push('• ' + item.name + ' (صنف معلب جديد): إضافة ' + qty + ' ' + newSh.unit + ' لمعرض البيع');
+      }
+    });
+  } else {
+    // CENTRAL WAREHOUSE (خامات ومواد المستودع المركزي لمصنع فتات)
+    if (!appState.inventory) appState.inventory = [];
+    validItems.forEach(item => {
+      const qty = parseFloat(item.qty) || 0;
+      const cost = parseFloat(item.unitCost) || 0;
+      grandTotal += qty * cost;
+
+      // Smart match against inventory
+      let invItem = appState.inventory.find(i => i.id === item.id || i.name === item.name) || findMatchingInventoryItem(item.name);
+
+      if (invItem) {
+        const oldQty = invItem.qty || 0;
+        invItem.qty = Number((oldQty + qty).toFixed(2));
+        if (cost > 0) invItem.unitCost = cost;
+        stockLog.push('• ' + invItem.name + ': إضافة ' + qty + ' ' + (invItem.unit || item.unit) + ' (الرصيد الجديد بالمستودع: ' + invItem.qty + ' ' + (invItem.unit || item.unit) + ')');
+      } else {
+        const nextNum = appState.inventory.length + 1;
+        const newCode = 'RM-' + String(nextNum).padStart(2, '0');
+        const newInv = {
+          id: 'ing-' + nextNum,
+          code: newCode,
+          name: item.name,
+          category: 'توريدات وخامات جديدة',
+          unit: item.unit || 'كجم',
+          qty: qty,
+          minQty: 30,
+          unitCost: cost > 0 ? cost : 5,
+          supplier: supplier
+        };
+        appState.inventory.push(newInv);
+        stockLog.push('• ' + item.name + ' (خامة جديدة): تم تسجيل ' + qty + ' ' + newInv.unit + ' بالمستودع');
+      }
+    });
+  }
+
+  // Record in appState.purchases
+  const itemsDesc = validItems.map(i => i.name + ' (' + i.qty + ' ' + (i.unit || 'كجم') + ')').join('، ');
+  const purchaseId = 'INV-' + (200 + appState.purchases.length + 1);
 
   appState.purchases.unshift({
-    id: 'INV-' + (200 + appState.purchases.length + 1),
+    id: purchaseId,
     date: date,
     supplier: supplier,
-    desc: desc,
-    amount: amount,
-    type: type
+    desc: notes ? (notes + ' - ' + itemsDesc) : ('توريد: ' + itemsDesc),
+    itemsDetail: validItems,
+    amount: grandTotal,
+    type: type,
+    destination: destination
   });
 
   if (type === 'cash') {
-    appState.cashBalance = Math.max(0, appState.cashBalance - amount);
+    appState.cashBalance = Math.max(0, (appState.cashBalance || 0) - grandTotal);
   }
 
   saveState();
   updateAllUI();
   closeAddPurchaseModal();
-  alert('تم تسجيل فاتورة التوريد بنجاح!');
+
+  showSuccessNotice(
+    '🎉 تم بنجاح تسجيل فاتورة المشتريات وتغذية المخزون',
+    'تم توريد عدد (' + validItems.length + ') أصناف بإجمالي ' + grandTotal.toFixed(2) + ' ر.س وتحديث أرصدة المخازن فورياً.'
+  );
+
+  alert(
+    '🎉 تم تسجيل فاتورة المشتريات وتوريد الأصناف بنجاح!\n' +
+    'رقم الفاتورة: ' + purchaseId + ' | المورد: ' + supplier + '\n' +
+    'إجمالي المبلغ: ' + grandTotal.toFixed(2) + ' ر.س (' + (type === 'cash' ? 'نقداً من الخزينة' : 'آجل مديونية على الحساب') + ')\n\n' +
+    '📦 بيان الأرصدة المحدثة فورياً:\n' +
+    stockLog.join('\n')
+  );
 }
 
 // Employee Adjust Modal
@@ -10347,26 +10857,39 @@ function renderGrnTable() {
 
 function renderPurchasesTable() {
   const tbody = document.getElementById('purchases-tbody');
-  const monthPurchases = appState.purchases.filter(p => matchesSelectedPeriod(p.date));
+  if (!tbody) return;
+  const monthPurchases = (appState.purchases || []).filter(p => matchesSelectedPeriod(p.date));
 
   if (monthPurchases.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">لا توجد فواتير مشتريات لهذا الشهر</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400 font-bold">لا توجد فواتير مشتريات لهذا الشهر</td></tr>';
     return;
   }
 
-  tbody.innerHTML = monthPurchases.map(p => 
-    '<tr class="hover:bg-slate-50 transition">' +
-      '<td class="py-3 px-3 text-slate-500 font-mono">' + p.date + '</td>' +
-      '<td class="py-3 px-3 font-bold text-slate-900">' + p.supplier + '</td>' +
-      '<td class="py-3 px-3 text-slate-600">' + p.desc + '</td>' +
-      '<td class="py-3 px-3 text-center font-mono font-bold text-cyan-800">' + p.amount.toFixed(2) + ' ر.س</td>' +
-      '<td class="py-3 px-3 text-center">' +
-        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ' + (p.type === 'cash' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200') + '">' +
-          (p.type === 'cash' ? 'نقدي' : 'آجل') +
-        '</span>' +
-      '</td>' +
-    '</tr>'
-  ).join('');
+  tbody.innerHTML = monthPurchases.map(p => {
+    let itemsHtml = '<span class="text-slate-800 font-medium">' + (p.desc || 'توريد خامات') + '</span>';
+    if (p.itemsDetail && p.itemsDetail.length > 0) {
+      const pills = p.itemsDetail.map(i => 
+        '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 text-[10px] font-bold border border-cyan-200">' +
+          i.name + ' (' + (i.qty || 1) + ' ' + (i.unit || 'كجم') + ')' +
+        '</span>'
+      ).join(' ');
+      itemsHtml += '<div class="flex flex-wrap gap-1 mt-1">' + pills + '</div>';
+    }
+
+    return (
+      '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
+        '<td class="py-3 px-3 text-slate-500 font-mono text-xs">' + p.date + '</td>' +
+        '<td class="py-3 px-3 font-bold text-slate-900 text-xs">' + p.supplier + '</td>' +
+        '<td class="py-3 px-3 text-xs">' + itemsHtml + '</td>' +
+        '<td class="py-3 px-3 text-center font-mono font-bold text-cyan-800 text-xs">' + Number(p.amount || 0).toFixed(2) + ' ر.س</td>' +
+        '<td class="py-3 px-3 text-center">' +
+          '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ' + (p.type === 'cash' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200') + '">' +
+            (p.type === 'cash' ? 'نقدي' : 'آجل') +
+          '</span>' +
+        '</td>' +
+      '</tr>'
+    );
+  }).join('');
 }
 
 function updateBadges() {
