@@ -131,7 +131,7 @@
             <i class="fa-solid fa-mobile-screen-button"></i>
             <span class="hidden sm:inline">📱 تثبيت التطبيق</span>
           </button>
-          <button onclick="launchGeminiDirectThenPurchase()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
+          <button onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
             <i class="fa-solid fa-sparkles text-base"></i>
             <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
           </button>
@@ -2503,7 +2503,7 @@
     </div>
   </div>
 
-  <!-- Modal I: Gemini Direct Chat Bridge (جسر شات Gemini المباشر - بدون API) -->
+  <!-- Modal I: Gemini Direct Chat Bridge (تفريغ وتوريد فاتورة المشتريات بالذكاء الاصطناعي - شات Gemini) -->
   <div id="modal-gemini-chat-bridge" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[75] hidden flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
       
@@ -2514,8 +2514,8 @@
             <i class="fa-solid fa-sparkles"></i>
           </div>
           <div>
-            <h3 class="text-base font-black text-slate-900">ربط وتفريغ الفاتورة عبر شات Google Gemini المباشر</h3>
-            <p class="text-xs text-slate-500 font-medium">استفد من قوة حسابك المدفوع في Gemini بدون أي تعقيدات أو مفاتيح API</p>
+            <h3 class="text-base font-black text-slate-900">تفريغ فاتورة مشتريات عبر شات Gemini 🤖</h3>
+            <p class="text-xs text-slate-500 font-medium">تفريغ فوري للأصناف والكميات والأسعار وتوريدها للمخزن الرئيسي (المستودع المركزي)</p>
           </div>
         </div>
         <button type="button" onclick="closeGeminiDirectChatBridge()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
@@ -2523,74 +2523,65 @@
         </button>
       </div>
 
-      <!-- Step 1: Open Gemini and Copy Prompt -->
+      <!-- Step 1: Open Gemini (If not yet photographed) -->
       <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-base font-bold shrink-0">1</div>
           <div>
-            <h4 class="text-xs font-black text-blue-950">الخطوة الأولى: افتح شات Gemini وارفع الفاتورة</h4>
-            <p class="text-[11px] text-blue-800">سيتم فتح شات حسابك ونسخ أمر التدقيق الذكي لمصنع فتات آلياً في الحافظة.</p>
+            <h4 class="text-xs font-black text-blue-950">الخطوة الأولى: افتح شات Gemini وصوّر الفاتورة</h4>
+            <p class="text-[11px] text-blue-800">اضغط هنا لفتح شات Gemini في صفحة جديدة، صوّر الفاتورة، ثم انسخ الرد وعُد لهذه الصفحة.</p>
           </div>
         </div>
-        <button type="button" onclick="launchGeminiWebChatAndCopyPrompt()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition whitespace-nowrap active:scale-95 cursor-pointer">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i>
-          <span>فتح شات Gemini الآن ↗</span>
+        <button type="button" onclick="launchGeminiWebChatAndCopyPrompt()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm transition whitespace-nowrap active:scale-95 cursor-pointer">
+          <i class="fa-solid fa-camera"></i>
+          <span>فتح شات Gemini وتصوير الفاتورة ↗</span>
         </button>
       </div>
 
-      <!-- Step 2: Target Document Type and Department -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">نوع المستند المراد إنشاؤه:</label>
-          <select id="gemini-bridge-doc-type" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-            <option value="grn">إذن إضافة وتوريد خامات للمستودع (GRN)</option>
-            <option value="siv">إذن صرف خامات تشغيل للأقسام (SIV)</option>
-            <option value="petty">سند مشتريات نقدية / عهدة يومية</option>
-            <option value="revenue">تقرير مبيعات الكاشير اليومي (POS)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">توجيه القسم الافتراضي (يتعرف عليه آلياً أيضاً):</label>
-          <select id="gemini-bridge-target-dept" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-            <option value="auto">✨ تعرف آلي على القسم من أسماء الخامات</option>
-            <option value="pastry">قسم البيستري والحلويات</option>
-            <option value="lebanese">قسم الآلي واللبناني</option>
-            <option value="italian">قسم الإيطالي والبيتزا</option>
-            <option value="french">قسم الفرنسي والكرواسون</option>
-            <option value="cheese">قسم الأجبان والمعجنات</option>
-            <option value="european">قسم الأفرنجي والمقرمشات</option>
-            <option value="london">قسم لندن والتوست</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Step 3: Paste Box -->
-      <div class="flex flex-col gap-2">
+      <!-- Step 2: Paste Box (Large and Prominent) -->
+      <div class="bg-indigo-50/50 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center text-base font-bold shrink-0">2</div>
             <div>
-              <h4 class="text-xs font-black text-slate-900">الخطوة الثانية: الصق رد شات Gemini هنا</h4>
-              <p class="text-[11px] text-slate-500">انسخ الجدول أو النص كما هو من شات Gemini والصقه هنا أو اضغط زر اللصق المباشر.</p>
+              <h4 class="text-xs sm:text-sm font-black text-slate-900">الخطوة الثانية: الصق نص أو جدول الفاتورة هنا 👇</h4>
+              <p class="text-[11px] text-slate-500">انسخ الرد من شات Gemini واضغط زر اللصق، أو الصق مباشرة في المربع أدناه.</p>
             </div>
           </div>
-          <button type="button" onclick="pasteClipboardToBridgeTextarea()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <button type="button" onclick="pasteClipboardToBridgeTextarea()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm cursor-pointer active:scale-95">
             <i class="fa-solid fa-paste"></i>
-            <span>لصق من الحافظة 📋</span>
+            <span>📋 اضغط هنا للصق من الحافظة (Paste)</span>
           </button>
         </div>
-        <textarea id="gemini-bridge-textarea" rows="6" placeholder="الصق هنا النص أو الجدول المنسوخ من شات Gemini..." class="w-full bg-slate-950 border border-slate-800 text-amber-200 rounded-2xl p-3.5 text-xs font-mono resize-y focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+        
+        <textarea id="gemini-bridge-textarea" rows="7" placeholder="الصق هنا النص أو الجدول الذي نسخته من شات Gemini..." class="w-full bg-white border-2 border-indigo-300 text-slate-900 rounded-2xl p-3.5 text-xs font-mono resize-y focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 leading-relaxed shadow-inner placeholder:text-slate-400"></textarea>
+      </div>
+
+      <!-- Target Destination: Main Central Warehouse -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs font-bold text-amber-900">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-warehouse text-amber-600 text-base"></i>
+          <span>جهة التوريد والإضافة: <strong>المستودع المركزي (المخزن الرئيسي للمصنع) 📦</strong></span>
+        </div>
+        <span class="text-[11px] bg-amber-200/60 text-amber-900 px-2.5 py-1 rounded-full font-black">آلي 100%</span>
       </div>
 
       <!-- Actions -->
       <div class="flex items-center justify-between border-t border-slate-100 pt-3 flex-wrap gap-2">
-        <button type="button" onclick="closeGeminiDirectChatBridge()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+        <button type="button" onclick="closeGeminiDirectChatBridge()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
           إلغاء
         </button>
-        <button type="button" onclick="processGeminiBridgeAndTransferToDoc()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-2 shadow-lg transition transform active:scale-95 cursor-pointer">
-          <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
-          <span>⚡ تفريغ وتوجيه الفاتورة للأقسام فوراً</span>
-        </button>
+        
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button type="button" onclick="processGeminiBridgeAndReview()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>مراجعة يدوية قبل الحفظ</span>
+          </button>
+          <button type="button" onclick="processGeminiBridgeDirectToWarehouse()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-lg transition transform active:scale-95 cursor-pointer">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>⚡ 3. تفريغ وحفظ في المخزن الرئيسي فوراً 📦</span>
+          </button>
+        </div>
       </div>
 
     </div>
@@ -6558,18 +6549,18 @@ async function pasteFromClipboardToAiTextarea() {
 // 🤖 GEMINI DIRECT CHAT BRIDGE (ربط وتفريغ الفواتير عبر شات Gemini المباشر)
 // -----------------------------------------------------------------
 
-function openGeminiDirectChatBridge(defaultType, defaultDept) {
+function openGeminiPurchaseBridge() {
   const modal = document.getElementById('modal-gemini-chat-bridge');
-  const typeSelect = document.getElementById('gemini-bridge-doc-type');
-  const deptSelect = document.getElementById('gemini-bridge-target-dept');
   const textarea = document.getElementById('gemini-bridge-textarea');
-  
-  const currentDocType = document.getElementById('review-doc-type')?.value || defaultType || 'grn';
-  if (typeSelect && currentDocType) typeSelect.value = currentDocType;
-  if (deptSelect && defaultDept) deptSelect.value = defaultDept;
   if (textarea) textarea.value = '';
-
   if (modal) modal.classList.remove('hidden');
+  setTimeout(() => {
+    if (textarea) textarea.focus();
+  }, 150);
+}
+
+function openGeminiDirectChatBridge(defaultType, defaultDept) {
+  openGeminiPurchaseBridge();
 }
 
 function closeGeminiDirectChatBridge() {
@@ -6579,18 +6570,13 @@ function closeGeminiDirectChatBridge() {
 
 async function launchGeminiWebChatAndCopyPrompt() {
   const promptText = `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
-مهمتك: قراءة الفاتورة أو إذن الاستلام/الصرف المرفق بأعلى درجات الدقة الحسابية.
-لكل صنف تم شراؤه أو صرفه، استخرج البيانات في جدول واضح:
-| الصنف | الكمية | الوحدة | السعر | الإجمالي | القسم |
-- اسم الصنف بدقة (مثال: دقيق فاخر زيرو كويتي، سكر ناعم، مانجو سكري، زبدة توريق، جبنة موزاريلا...).
-- الكمية كرقم دقيق والوحدة (كجم، كيس، كرتونة، حبة، باكت، لتر، علبة).
-- سعر الوحدة الواحدة.
-- إجمالي مبلغ الصنف (الكمية × السعر).
-- القسم التابع له (بيستري وحلويات، لبناني وآلي، إيطالي وبيتزا، فرنسي وكرواسون، أجبان ومعجنات، أفرنجي ومقرمشات، لندن وتوست).
+مهمتك: قراءة الفاتورة المرفقة بدقة 100%.
+استخرج بيانات الفاتورة في جدول بهذا الشكل:
+| الصنف | الكمية | الوحدة | السعر | الإجمالي |
 وفي نهاية الرد:
-- المجموع الكلي النهائي للفاتورة (Grand Total).
-- اسم المورد أو المحل إن وجد.
-- تاريخ الفاتورة.`;
+- اسم المورد
+- تاريخ الفاتورة
+- إجمالي الفاتورة`;
 
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -6600,69 +6586,147 @@ async function launchGeminiWebChatAndCopyPrompt() {
     console.warn('Clipboard write failed:', e);
   }
 
-  // Open Gemini Web Chat in a new tab
-  window.open('https://gemini.google.com/app', '_blank');
-
-  alert('✨ تم فتح شات Gemini في تبويب جديد!\n\n📋 تم نسخ أمر التدقيق الذكي لمصنع فتات في الحافظة تلقائياً.\n\nالخطوات:\n1. ارفع أو صوّر الفاتورة في شات Gemini والصق الأمر (Ctrl+V) إن أردت.\n2. بعد أن يفرغ Gemini الفاتورة، انسخ الرد (Copy).\n3. عُد إلى هنا واضغط زر "لصق وتفريغ الفاتورة للأقسام".');
+  // Open Gemini Web Chat in a new tab without blocking mobile alerts
+  try {
+    window.open('https://gemini.google.com/app', '_blank');
+  } catch(e) {
+    window.location.href = 'https://gemini.google.com/app';
+  }
 }
 
 async function pasteClipboardToBridgeTextarea() {
   const textarea = document.getElementById('gemini-bridge-textarea');
   if (!textarea) return;
+
+  // 1. Try Clipboard API
   try {
     if (navigator.clipboard && navigator.clipboard.readText) {
       const text = await navigator.clipboard.readText();
       if (text && text.trim()) {
         textarea.value = text.trim();
+        showSuccessNotice('تم لصق الفاتورة بنجاح! 📋', 'اضغط زر التوريد للمخزن الرئيسي فوراً.');
         return;
       }
     }
   } catch(e) {
     console.warn('Clipboard read failed:', e);
   }
-  const manual = prompt('الصق نص رد شات Gemini هنا:');
+
+  // 2. Fallback for mobile browsers that block clipboard readText
+  const manual = prompt('الصق نص رد شات Gemini هنا (اضغط مطولاً ثم اختر Paste / لصق):');
   if (manual && manual.trim()) {
     textarea.value = manual.trim();
+    showSuccessNotice('تم لصق الفاتورة بنجاح! 📋', 'اضغط زر التوريد للمخزن الرئيسي فوراً.');
+  } else {
+    textarea.focus();
   }
 }
 
-function processGeminiBridgeAndTransferToDoc() {
+function processGeminiBridgeDirectToWarehouse() {
   const textarea = document.getElementById('gemini-bridge-textarea');
-  const typeSelect = document.getElementById('gemini-bridge-doc-type');
-  const deptSelect = document.getElementById('gemini-bridge-target-dept');
-
   const rawText = textarea ? textarea.value.trim() : '';
+
   if (!rawText) {
-    alert('يرجى لصق الرد من شات Gemini أولاً في المربع.');
+    alert('⚠️ يرجى لصق نص أو جدول الفاتورة من شات Gemini في الخانة أولاً.');
     if (textarea) textarea.focus();
     return;
   }
 
-  const docType = typeSelect ? typeSelect.value : 'grn';
-  const preferredDept = (deptSelect && deptSelect.value !== 'auto') ? deptSelect.value : null;
-
-  const parsed = parseGeminiChatInvoiceText(rawText, docType, preferredDept);
+  const parsed = parseGeminiChatInvoiceText(rawText, 'purchase', 'warehouse');
   if (!parsed || !parsed.items || parsed.items.length === 0) {
-    alert('لم يتم العثور على أصناف واضحة في النص الملصوق. تأكد من نسخ جدول الفاتورة كاملاً من شات Gemini.');
+    alert('⚠️ لم يتم العثور على أصناف واضحة في النص الملصوق.\nتأكد من نسخ رد Gemini الذي يحتوي على جدول الأصناف والكميات والأسعار.');
     return;
   }
 
-  // Close bridge modal
+  const date = parsed.date || new Date().toISOString().split('T')[0];
+  const supplier = parsed.person || 'مورد فواتير Gemini';
+  const destination = 'warehouse'; // المستودع المركزي / المخزن الرئيسي
+  const validItems = parsed.items.filter(item => item && item.name && String(item.name).trim() !== '' && (parseFloat(item.qty) || 0) > 0);
+
+  if (validItems.length === 0) {
+    alert('لم يتم العثور على كميات وأصناف صالحة للحفظ.');
+    return;
+  }
+
+  if (!appState.inventory) appState.inventory = [];
+  if (!appState.purchases) appState.purchases = [];
+
+  let grandTotal = 0;
+  const stockLog = [];
+
+  validItems.forEach(item => {
+    const qty = parseFloat(item.qty) || 0;
+    const cost = parseFloat(item.unitCost) || 0;
+    grandTotal += (cost > 0 ? (qty * cost) : (item.lineTotal || 0));
+
+    let invItem = appState.inventory.find(i => i.id === item.id || i.name === item.name) || findMatchingInventoryItem(item.name);
+
+    if (invItem) {
+      const oldQty = invItem.qty || 0;
+      invItem.qty = Number((oldQty + qty).toFixed(2));
+      if (cost > 0) invItem.unitCost = cost;
+      stockLog.push('• ' + invItem.name + ': إضافة ' + qty + ' ' + (invItem.unit || item.unit) + ' (الرصيد بالمخزن: ' + invItem.qty + ')');
+    } else {
+      const nextNum = appState.inventory.length + 1;
+      const newCode = 'RM-' + String(nextNum).padStart(2, '0');
+      const newInv = {
+        id: 'ing-' + nextNum,
+        code: newCode,
+        name: item.name,
+        category: 'توريدات وخامات جديدة',
+        unit: item.unit || 'كجم',
+        qty: qty,
+        minQty: 30,
+        unitCost: cost > 0 ? cost : 5,
+        supplier: supplier
+      };
+      appState.inventory.push(newInv);
+      stockLog.push('• ' + item.name + ' (صنف جديد): إضافة ' + qty + ' ' + newInv.unit + ' للمخزن');
+    }
+  });
+
+  if (grandTotal === 0 && parsed.invoiceTotal > 0) {
+    grandTotal = parsed.invoiceTotal;
+  }
+
+  // Record in purchases
+  const itemsDesc = validItems.map(i => i.name + ' (' + i.qty + ' ' + (i.unit || 'كجم') + ')').join('، ');
+  const purchaseId = 'INV-' + (200 + appState.purchases.length + 1);
+
+  appState.purchases.unshift({
+    id: purchaseId,
+    date: date,
+    supplier: supplier,
+    desc: 'تفريغ وتوريد ذكي (Gemini): ' + itemsDesc,
+    itemsDetail: validItems,
+    amount: grandTotal,
+    type: 'credit',
+    destination: 'warehouse'
+  });
+
+  saveState();
+  updateAllUI();
   closeGeminiDirectChatBridge();
 
-  // If purchase or GRN, route directly to Purchase Invoice Modal (المستودع الرئيسي)
-  if (docType === 'purchase' || docType === 'grn') {
-    openAddPurchaseModal();
-    applyTextToPurchaseInvoice(rawText);
+  showSuccessNotice('تم توريد الفاتورة للمخزن بنجاح! 📦', `تمت إضافة ${validItems.length} صنف إلى المخزن الرئيسي بإجمالي ${grandTotal.toLocaleString('en-US')} ر.س`);
+
+  alert(`🎉 تم بنجاح تفريغ وتوريد الفاتورة للمخزن الرئيسي!\n\n📦 عدد الأصناف الموردة: ${validItems.length} صنف\n🏢 المورد: ${supplier}\n💰 إجمالي الفاتورة: ${grandTotal.toLocaleString('en-US')} ر.س\n\nتمت زيادة رصيد الخامات في المستودع المركزي فوراً.`);
+}
+
+function processGeminiBridgeAndReview() {
+  const textarea = document.getElementById('gemini-bridge-textarea');
+  const rawText = textarea ? textarea.value.trim() : '';
+  if (!rawText) {
+    alert('يرجى لصق نص الفاتورة أولاً.');
     return;
   }
+  closeGeminiDirectChatBridge();
+  openAddPurchaseModal();
+  applyTextToPurchaseInvoice(rawText);
+}
 
-  const banner = {
-    type: 'success',
-    text: `✨ تم تفريغ وتوجيه ${parsed.items.length} صنف من شات Gemini بنجاح 100%! بإجمالي ${parsed.invoiceTotal ? Number(parsed.invoiceTotal).toLocaleString('en-US') : ''} ر.س.`
-  };
-
-  openDocReviewModal(parsed, currentSnapImageData || '', docType, banner, rawText);
+function processGeminiBridgeAndTransferToDoc() {
+  processGeminiBridgeDirectToWarehouse();
 }
 
 function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
@@ -10621,24 +10685,7 @@ let poModalItems = [];
 
 
 function launchGeminiDirectThenPurchase() {
-  // 1. Open Gemini Chat in a new tab immediately
-  try {
-    window.open('https://gemini.google.com/app', '_blank');
-  } catch(e) {
-    console.warn('Window open blocked:', e);
-  }
-
-  // 2. Open the Purchase Invoice Modal (المخزن الرئيسي) ready for pasting
-  openAddPurchaseModal();
-
-  // Focus the quick-paste input box so the user can paste immediately when returning
-  setTimeout(() => {
-    const pasteBox = document.getElementById('po-gemini-quick-paste-input');
-    if (pasteBox) {
-      pasteBox.value = '';
-      pasteBox.focus();
-    }
-  }, 200);
+  openGeminiPurchaseBridge();
 }
 
 function openGeminiPurchaseBridge() {
