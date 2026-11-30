@@ -135,15 +135,9 @@
           <i class="fa-solid fa-sparkles text-sm"></i>
           <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
         </button>
-        <button onclick="testSampleBakeryInvoiceAi()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="تجربة قراءة فاتورة نموذجية بالذكاء الاصطناعي فوراً بنقرة واحدة">
-          <i class="fa-solid fa-file-invoice text-sm"></i>
-          <span>📄 تجربة قراءة فاتورة ذكياً</span>
-        </button>
-        <input type="file" id="topbar-direct-invoice-upload" accept="image/*" class="hidden" onchange="handleDirectInvoiceFileUpload(event)">
-        <button onclick="document.getElementById('topbar-direct-invoice-upload').click()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="رفع صورة فاتورة من الكمبيوتر أو الهاتف لقراءتها فوراً بالذكاء الاصطناعي">
-          <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
-          <span>📁 رفع فاتورة من الكمبيوتر</span>
-        </button>
+        
+        
+        
         <button onclick="openQuickCameraModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-700 hover:to-amber-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="التقاط صورة فاتورة أو إذن صرف أو استلام وتسميعه في قسمه فوراً">
           <i class="fa-solid fa-camera-retro text-sm"></i>
           <span>📸 تصوير بالكاميرا</span>
@@ -2234,10 +2228,7 @@
         </button>
 
         <!-- Sample Invoice Test -->
-        <button type="button" onclick="testSampleBakeryInvoiceAi()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-1.5 border border-emerald-600 shadow-xs" title="تجربة قراءة فاتورة نموذجية فوراً للتأكد">
-          <i class="fa-solid fa-file-invoice text-emerald-200"></i>
-          <span>فاتورة نموذجية 📄</span>
-        </button>
+        
 
         <!-- Big Shutter Snap Button -->
         <button type="button" onclick="captureLiveSnapshot()" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-600/40 active:scale-95 transition transform">
@@ -2305,10 +2296,7 @@
             <i class="fa-solid fa-folder-open"></i>
             <span>رفع صورة 📁</span>
           </button>
-          <button type="button" onclick="testSampleBakeryInvoiceAi()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="تجربة قراءة فاتورة نموذجية فوراً للتأكد">
-            <i class="fa-solid fa-file-invoice"></i>
-            <span>فاتورة نموذجية 📄</span>
-          </button>
+          
           <button type="button" onclick="startVoiceDictation()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="تحدث بصوتك لملء الفاتورة فوراً بالصوت بدون كتابة وبدون أخطاء!">
             <i class="fa-solid fa-microphone"></i>
             <span>إملاء صوتي 🎙️</span>
@@ -2496,35 +2484,7 @@
               </div>
             </div>
 
-            <!-- Department Quick Switcher Tabs & Quick Ingredient Pills -->
-            <div class="flex flex-col gap-2 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-amber-900 flex items-center gap-1.5">
-                  <i class="fa-solid fa-bolt text-amber-600"></i>
-                  <span>أصناف سريعة بنقرة واحدة (اختر القسم لتغيير الخامات):</span>
-                </span>
-                <span class="text-[11px] font-bold text-amber-800 font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300" id="quick-pills-dept-name">قسم البيستري</span>
-              </div>
-              
-              <!-- Department Quick Filter Tabs -->
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs custom-scroll" id="review-dept-chips">
-                <button type="button" onclick="setReviewDepartment('pastry')" id="chip-dept-pastry" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-amber-600 text-white border-amber-600 shadow-xs">🍰 البيستري والحلويات</button>
-                <button type="button" onclick="setReviewDepartment('lebanese')" id="chip-dept-lebanese" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🥖 الآلي واللبناني</button>
-                <button type="button" onclick="setReviewDepartment('french')" id="chip-dept-french" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🥐 الفرنسي والكرواسون</button>
-                <button type="button" onclick="setReviewDepartment('italian')" id="chip-dept-italian" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🍕 الإيطالي والبيتزا</button>
-                <button type="button" onclick="setReviewDepartment('cheese')" id="chip-dept-cheese" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🧀 الأجبان والمعجنات</button>
-                <button type="button" onclick="setReviewDepartment('european')" id="chip-dept-european" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🍞 الأفرنجي والمقرمشات</button>
-                <button type="button" onclick="setReviewDepartment('london')" id="chip-dept-london" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">🥪 لندن والتوست</button>
-              </div>
-
-              <!-- Fast 1-Click Ingredient Pills -->
-              <div id="review-quick-pills" class="flex items-center gap-1.5 flex-wrap pt-1">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Notes & Statement -->
+            <!-- Notes & Statement -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">بيان وملاحظات المستند:</label>
             <input type="text" id="review-notes" placeholder="مثال: صرف خامات تشغيل للطلبيات اليومية المعتمدة..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
@@ -2698,10 +2658,7 @@
             <i class="fa-solid fa-bolt text-amber-600"></i>
             <span>فحص المفتاح ⚡</span>
           </button>
-          <button type="button" onclick="testSampleBakeryInvoiceAi()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black transition flex items-center gap-1.5 shadow-xs" title="تجربة قراءة فاتورة حقيقية فوراً للتأكد من عمل الذكاء الاصطناعي 100%">
-            <i class="fa-solid fa-file-invoice"></i>
-            <span>📄 تجربة قراءة فاتورة نموذجية الآن</span>
-          </button>
+          
         </div>
 
         <div class="flex items-center gap-2">
@@ -7431,6 +7388,34 @@ async function startDocumentAiOcr(imageData, targetCategory) {
   if (scanModal) scanModal.classList.add('hidden');
 
   // Open Document Review Modal with parsed data, banner and raw text
+    const cleanTarget = normalizeDocType(target);
+  if (cleanTarget === 'purchase' || cleanTarget === 'grn' || cleanTarget === 'snap') {
+    openAddPurchaseModal();
+    if (parsedData && parsedData.person) {
+      const supInput = document.getElementById('new-po-supplier');
+      if (supInput) supInput.value = parsedData.person;
+    }
+    if (parsedData && parsedData.date) {
+      const dateInput = document.getElementById('new-po-date');
+      if (dateInput) dateInput.value = parsedData.date;
+    }
+    const destSelect = document.getElementById('new-po-destination');
+    if (destSelect) destSelect.value = 'warehouse';
+    if (parsedData && parsedData.items && parsedData.items.length > 0 && parsedData.items[0].name) {
+      poModalItems = parsedData.items.map(item => ({
+        name: item.name,
+        qty: item.qty || 1,
+        unit: item.unit || 'كجم',
+        unitCost: item.unitCost || 0,
+        total: item.lineTotal || ((item.qty || 1) * (item.unitCost || 0))
+      }));
+    } else {
+      poModalItems = [{ name: '', qty: 1, unit: 'كجم', unitCost: 0, total: 0 }];
+    }
+    populatePoDatalist();
+    renderPoItemRows();
+    return;
+  }
   openDocReviewModal(parsedData, imageData, target, ocrBanner, returnedRawText);
 }
 
