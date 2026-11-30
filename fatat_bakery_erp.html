@@ -131,7 +131,7 @@
             <i class="fa-solid fa-mobile-screen-button"></i>
             <span class="hidden sm:inline">📱 تثبيت التطبيق</span>
           </button>
-          <button onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
+          <button onclick="launchGeminiDirectThenPurchase()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
             <i class="fa-solid fa-sparkles text-base"></i>
             <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
           </button>
@@ -10619,20 +10619,30 @@ function safeAttr(str) {
 // Purchase Modal (تسجيل فاتورة مشتريات وتوريد خامات للمستودع)
 let poModalItems = [];
 
-function openGeminiPurchaseBridge() {
-  openAddPurchaseModal();
-  const pasteBox = document.getElementById('po-gemini-quick-paste-input');
-  if (pasteBox) {
-    pasteBox.focus();
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      navigator.clipboard.readText().then(text => {
-        if (text && text.trim().length > 5) {
-          pasteBox.value = text.trim();
-          applyTextToPurchaseInvoice(text.trim());
-        }
-      }).catch(() => {});
-    }
+
+function launchGeminiDirectThenPurchase() {
+  // 1. Open Gemini Chat in a new tab immediately
+  try {
+    window.open('https://gemini.google.com/app', '_blank');
+  } catch(e) {
+    console.warn('Window open blocked:', e);
   }
+
+  // 2. Open the Purchase Invoice Modal (المخزن الرئيسي) ready for pasting
+  openAddPurchaseModal();
+
+  // Focus the quick-paste input box so the user can paste immediately when returning
+  setTimeout(() => {
+    const pasteBox = document.getElementById('po-gemini-quick-paste-input');
+    if (pasteBox) {
+      pasteBox.value = '';
+      pasteBox.focus();
+    }
+  }, 200);
+}
+
+function openGeminiPurchaseBridge() {
+  openGeminiDirectChatBridge('purchase', 'warehouse');
 }
 
 async function pasteFromClipboardDirectToPo() {
