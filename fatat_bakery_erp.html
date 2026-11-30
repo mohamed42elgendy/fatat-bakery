@@ -131,9 +131,9 @@
           <i class="fa-solid fa-mobile-screen-button text-sm"></i>
           <span>📲 تثبيت التطبيق</span>
         </button>
-        <button onclick="openGeminiDirectChatBridge()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95 animate-pulse" title="فتح شات Gemini بحسابك وتفريغ الفاتورة وتوجيهها للأقسام فوراً بدون API">
+        <button onclick="openGeminiPurchaseBridge()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95 animate-pulse" title="لصق بيانات الفاتورة من شات Gemini وتفريغها وإضافتها للمستودع الرئيسي فوراً">
           <i class="fa-solid fa-sparkles text-sm"></i>
-          <span>🤖 شات Gemini وتفريغ الفاتورة</span>
+          <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
         </button>
         <button onclick="testSampleBakeryInvoiceAi()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="تجربة قراءة فاتورة نموذجية بالذكاء الاصطناعي فوراً بنقرة واحدة">
           <i class="fa-solid fa-file-invoice text-sm"></i>
@@ -3219,6 +3219,39 @@
       </div>
 
       <form onsubmit="handleSavePurchase(event)" class="flex flex-col gap-4">
+        
+        <!-- Gemini Direct Paste Box for Purchases -->
+        <div class="p-3.5 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-2xl flex flex-col gap-2.5 shadow-xs">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                <i class="fa-solid fa-sparkles"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-black text-slate-900">تفريغ الفاتورة تلقائياً من شات Gemini:</h4>
+                <p class="text-[11px] text-slate-500">انسخ الرد من شات Gemini والصقه هنا لتنزل الأصناف والأسعار في الجدول فوراً للمستودع الرئيسي.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="window.open('https://gemini.google.com/app', '_blank')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-300 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>فتح شات Gemini ↗</span>
+              </button>
+              <button type="button" onclick="pasteFromClipboardDirectToPo()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer">
+                <i class="fa-solid fa-paste"></i>
+                <span>لصق من الحافظة وتفريغ فوري 📋</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="po-gemini-quick-paste-input" placeholder="الصق نص أو جدول الفاتورة من شات Gemini هنا واضغط تفريغ..." class="flex-1 bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+            <button type="button" onclick="applyTextToPurchaseInvoice(document.getElementById('po-gemini-quick-paste-input').value)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black transition flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>تفريغ في الفاتورة ⚡</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Top Info Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
           <div>
@@ -6671,12 +6704,19 @@ function processGeminiBridgeAndTransferToDoc() {
   // Close bridge modal
   closeGeminiDirectChatBridge();
 
+  // If purchase or GRN, route directly to Purchase Invoice Modal (المستودع الرئيسي)
+  if (docType === 'purchase' || docType === 'grn') {
+    openAddPurchaseModal();
+    applyTextToPurchaseInvoice(rawText);
+    return;
+  }
+
   const banner = {
     type: 'success',
     text: `✨ تم تفريغ وتوجيه ${parsed.items.length} صنف من شات Gemini بنجاح 100%! بإجمالي ${parsed.invoiceTotal ? Number(parsed.invoiceTotal).toLocaleString('en-US') : ''} ر.س.`
   };
 
-  openDocReviewModal(parsed, currentSnapImageData || generateSampleInvoiceDataUrl(), docType, banner, rawText);
+  openDocReviewModal(parsed, currentSnapImageData || '', docType, banner, rawText);
 }
 
 function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
@@ -10604,6 +10644,85 @@ function safeAttr(str) {
 
 // Purchase Modal (تسجيل فاتورة مشتريات وتوريد خامات للمستودع)
 let poModalItems = [];
+
+function openGeminiPurchaseBridge() {
+  openAddPurchaseModal();
+  const pasteBox = document.getElementById('po-gemini-quick-paste-input');
+  if (pasteBox) {
+    pasteBox.focus();
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(text => {
+        if (text && text.trim().length > 5) {
+          pasteBox.value = text.trim();
+          applyTextToPurchaseInvoice(text.trim());
+        }
+      }).catch(() => {});
+    }
+  }
+}
+
+async function pasteFromClipboardDirectToPo() {
+  const pasteBox = document.getElementById('po-gemini-quick-paste-input');
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim()) {
+        if (pasteBox) pasteBox.value = text.trim();
+        applyTextToPurchaseInvoice(text.trim());
+        return;
+      }
+    }
+  } catch(e) {
+    console.warn('Clipboard read failed:', e);
+  }
+  const manual = prompt('الصق نص الفاتورة من شات Gemini هنا:');
+  if (manual && manual.trim()) {
+    if (pasteBox) pasteBox.value = manual.trim();
+    applyTextToPurchaseInvoice(manual.trim());
+  }
+}
+
+function applyTextToPurchaseInvoice(rawText) {
+  if (!rawText || !rawText.trim()) {
+    alert('يرجى لصق نص الفاتورة أولاً.');
+    return;
+  }
+  
+  const parsed = parseGeminiChatInvoiceText(rawText, 'purchase', 'warehouse');
+  if (!parsed || !parsed.items || parsed.items.length === 0) {
+    alert('لم يتم العثور على أصناف وأرقام واضحة في النص الملصوق. تأكد من نسخ بيانات الفاتورة كاملة من شات Gemini.');
+    return;
+  }
+
+  // Populate supplier if found
+  if (parsed.person) {
+    const supInput = document.getElementById('new-po-supplier');
+    if (supInput) supInput.value = parsed.person;
+  }
+  // Populate date if found
+  if (parsed.date) {
+    const dateInput = document.getElementById('new-po-date');
+    if (dateInput) dateInput.value = parsed.date;
+  }
+
+  // Ensure destination is warehouse (المستودع الرئيسي)
+  const destSelect = document.getElementById('new-po-destination');
+  if (destSelect) destSelect.value = 'warehouse';
+
+  // Map to poModalItems
+  poModalItems = parsed.items.map(item => ({
+    name: item.name,
+    qty: item.qty || 1,
+    unit: item.unit || 'كجم',
+    unitCost: item.unitCost || 0,
+    total: item.lineTotal || (item.qty * item.unitCost)
+  }));
+
+  populatePoDatalist();
+  renderPoItemRows();
+
+  alert(`✅ تم تفريغ ${poModalItems.length} صنف في فاتورة المشتريات بنجاح!\n\n📦 جهة الاستلام: المستودع المركزي (المخزن الرئيسي).\nراجع الأصناف واضغط "حفظ وتوريد الفاتورة للمستودع".`);
+}
 
 function openAddPurchaseModal() {
   const today = new Date().toISOString().split('T')[0];
