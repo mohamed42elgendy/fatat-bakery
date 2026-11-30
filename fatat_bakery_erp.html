@@ -126,32 +126,21 @@
       </div>
 
       <!-- Quick Mobile Camera Snap & App Install Buttons -->
-      <div class="flex items-center gap-2">
-        <button id="btn-install-pwa" onclick="installPwaApp()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95 animate-pulse" title="تثبيت التطبيق على الجوال أو الكمبيوتر كأيقونة رسمية">
-          <i class="fa-solid fa-mobile-screen-button text-sm"></i>
-          <span>📲 تثبيت التطبيق</span>
-        </button>
-        <button onclick="openGeminiPurchaseBridge()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95 animate-pulse" title="لصق بيانات الفاتورة من شات Gemini وتفريغها وإضافتها للمستودع الرئيسي فوراً">
-          <i class="fa-solid fa-sparkles text-sm"></i>
-          <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
-        </button>
-        
-        
-        
-        <button onclick="openQuickCameraModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-700 hover:to-amber-700 text-white text-xs font-black flex items-center gap-2 shadow-sm transition transform active:scale-95" title="التقاط صورة فاتورة أو إذن صرف أو استلام وتسميعه في قسمه فوراً">
-          <i class="fa-solid fa-camera-retro text-sm"></i>
-          <span>📸 تصوير بالكاميرا</span>
-        </button>
-        <button onclick="openGeminiSettingsModal()" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition flex items-center gap-1.5" title="إعداد مفتاح الذكاء الاصطناعي المجاني للقراءة الفائقة">
-          <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
-          <span class="hidden sm:inline">إعدادات AI</span>
-        </button>
-        <button onclick="forceRefreshAppCache()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق فوراً ومسح الذاكرة المؤقتة (Force Cache Refresh)">
-          <i class="fa-solid fa-arrows-rotate"></i>
-        </button>
-      </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-install-pwa" onclick="installPwaApp()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition transform active:scale-95" title="تثبيت التطبيق على الجوال">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span class="hidden sm:inline">📱 تثبيت التطبيق</span>
+          </button>
+          <button onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
+            <i class="fa-solid fa-sparkles text-base"></i>
+            <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
+          </button>
+          <button onclick="forceRefreshAppCache()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق وتفريغ الكاش">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
 
-      <!-- Month & Year Controls (الشهور والسنين) -->
+        <!-- Month & Year Controls (الشهور والسنين) -->
       <div class="flex items-center gap-1.5 bg-amber-50/70 p-1.5 rounded-2xl border border-amber-200/80 shadow-xs">
         <span class="text-xs font-bold text-amber-900 px-2 flex items-center gap-1 hidden sm:inline-flex">
           <i class="fa-regular fa-calendar-check text-amber-600"></i>
