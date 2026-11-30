@@ -6553,10 +6553,13 @@ function openGeminiPurchaseBridge() {
   const modal = document.getElementById('modal-gemini-chat-bridge');
   const textarea = document.getElementById('gemini-bridge-textarea');
   if (textarea) textarea.value = '';
-  if (modal) modal.classList.remove('hidden');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
   setTimeout(() => {
     if (textarea) textarea.focus();
-  }, 150);
+  }, 100);
 }
 
 function openGeminiDirectChatBridge(defaultType, defaultDept) {
@@ -6565,7 +6568,10 @@ function openGeminiDirectChatBridge(defaultType, defaultDept) {
 
 function closeGeminiDirectChatBridge() {
   const modal = document.getElementById('modal-gemini-chat-bridge');
-  if (modal) modal.classList.add('hidden');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
 }
 
 async function launchGeminiWebChatAndCopyPrompt() {
@@ -10686,10 +10692,6 @@ let poModalItems = [];
 
 function launchGeminiDirectThenPurchase() {
   openGeminiPurchaseBridge();
-}
-
-function openGeminiPurchaseBridge() {
-  openGeminiDirectChatBridge('purchase', 'warehouse');
 }
 
 async function pasteFromClipboardDirectToPo() {
