@@ -815,6 +815,11 @@
           <!-- Populated dynamically via renderDepartmentStations() -->
         </div>
       </div>
+
+      <!-- Director Approval Queue for Department Material Requisitions (اعتماد طلبات الصرف من مستر محمد) -->
+      <div id="director-siv-approval-box">
+        <!-- Populated dynamically via renderDirectorSivApprovals() -->
+      </div>
       
       <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col gap-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
@@ -996,6 +1001,11 @@
       <!-- Saved Gemini Invoices & Original Sent Data Archive (أرشيف الفواتير وصور البيانات المرسلة) -->
       <div id="warehouse-gemini-archive-box">
         <!-- Dynamically rendered by renderWarehouseGeminiArchiveBox() -->
+      </div>
+
+      <!-- Approved Department Requisitions Waiting for Warehouse Preparation & Dispatch -->
+      <div id="warehouse-siv-dispatch-box">
+        <!-- Dynamically rendered by renderWarehouseSivDispatchBox() -->
       </div>
 
       <!-- Safety Stock Guard & Emergency Alerts for Warehouse Keeper -->
@@ -1936,8 +1946,8 @@
             <i class="fa-solid fa-truck-ramp-box"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900">إصدار إذن صرف خامات لأي قسم (SIV)</h3>
-            <p class="text-[11px] text-slate-400">إذن الصرف يرسل للقسم ويبقى معلقاً حتى يعتمد الشيف الاستلام الفعلي والمطابقة</p>
+            <h3 class="text-sm font-bold text-slate-900">طلب صرف خامات لقسم إنتاجي (SIV Requisition)</h3>
+            <p class="text-[11px] text-slate-500">يرسل الطلب أولاً لمستر محمد للموافقة، ثم للمستودع الرئيسي، ولا يُخصم من المستودع إلا بعد قبول القسم لإذن الاستلام</p>
           </div>
         </div>
         <button onclick="closeAddSivModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -2037,8 +2047,8 @@
 
         <div class="flex items-center gap-2 pt-2">
           <button type="submit" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-truck-fast"></i>
-            <span>إصدار إذن الصرف وإرساله للقسم (بانتظار استلام ومطابقة الشيف) 🚚</span>
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>📋 إرسال طلب الصرف لمستر محمد للموافقة أولاً</span>
           </button>
           <button type="button" onclick="closeAddSivModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">
             إلغاء
@@ -2066,6 +2076,54 @@
 
       <div id="siv-receipt-details-container" class="flex flex-col gap-3">
         <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Department Workspace: Sub-Inventory + Par Level Bars + Receipts + PWOs -->
+  <div id="modal-dept-workspace" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+          <div id="dept-ws-emoji" class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl shadow-sm">🥖</div>
+          <div>
+            <h3 id="dept-ws-title" class="text-base font-black text-slate-900">محطة ومخزون القسم</h3>
+            <p id="dept-ws-subtitle" class="text-xs text-slate-500">مخزون القسم المنفصل (Par Level)، أذون الاستلام الواردة، وأوامر التصنيع</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="dept-ws-request-siv-btn" onclick="openDeptRequisitionFromWorkspace()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>+ طلب صرف خامات (للمدير)</span>
+          </button>
+          <button type="button" onclick="closeDeptWorkspaceModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark text-base"></i></button>
+        </div>
+      </div>
+
+      <div id="dept-ws-body" class="flex flex-col gap-5">
+        <!-- Rendered dynamically by renderDeptWorkspaceBody(deptId) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Department PWO Inspection & Dept-Inventory Deduction -->
+  <div id="modal-dept-pwo-detail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-fire-burner"></i>
+          </div>
+          <div>
+            <h3 id="dept-pwo-title" class="text-sm sm:text-base font-black text-slate-900">بطاقة تشغيل أمر التصنيع بالقسم</h3>
+            <p id="dept-pwo-subtitle" class="text-[11px] text-slate-500">فحص المقادير مقابل مخزون القسم قبل الخصم والتنفيذ</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeptPwoDetailModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div id="dept-pwo-body" class="flex flex-col gap-4">
+        <!-- Rendered dynamically by openDeptPwoDetailModal(pwoId) -->
       </div>
     </div>
   </div>
@@ -5948,6 +6006,7 @@ function loadStateFromStorage() {
       if (!appState.wasteLogs) appState.wasteLogs = [];
       if (!appState.supplierPayments) appState.supplierPayments = [];
       if (!appState.geminiArchive) appState.geminiArchive = [];
+      if (!appState.deptInventory || typeof appState.deptInventory !== 'object') appState.deptInventory = {};
       if (!appState.showroomStock) {
         appState.showroomStock = [
           { id: 'SH-101', name: 'خبز صامولي أكياس (5 حبات)', category: 'bakery', type: 'internal', supplier: 'مخبوزات المصنع الداخلية', onHand: 280, unit: 'كيس', costPrice: 1.85, sellingPrice: 3.50, location: 'طاولة العرض الأمامية', lastUpdated: '2026-11-26' },
@@ -6035,6 +6094,7 @@ function initDefaultState() {
     supplierPayments: [
       { id: 'SP-101', date: '2026-11-23', supplier: 'مطاحن الدقيق الوطنية', amount: 1000, method: 'تحويل بنكي', notes: 'دفعة سداد فاتورة توريد الدقيق' }
     ],
+    deptInventory: {},
     geminiArchive: [],
     rolePins: {
       director: '1234',
@@ -6557,6 +6617,22 @@ function smartMergeIncomingState(incoming) {
       appState[key] = [...additions, ...localArr];
     }
   });
+
+  // 2b. Merge department sub-inventories per deptId
+  if (incoming.deptInventory && typeof incoming.deptInventory === 'object') {
+    if (!appState.deptInventory || typeof appState.deptInventory !== 'object') appState.deptInventory = {};
+    Object.keys(incoming.deptInventory).forEach(deptId => {
+      const incList = incoming.deptInventory[deptId];
+      if (!Array.isArray(incList)) return;
+      if (!Array.isArray(appState.deptInventory[deptId])) appState.deptInventory[deptId] = [];
+      const localList = appState.deptInventory[deptId];
+      incList.forEach(incIt => {
+        const idx = localList.findIndex(li => li.id === incIt.id || cleanArabicItemText(li.name) === cleanArabicItemText(incIt.name));
+        if (idx !== -1) localList[idx] = incIt;
+        else localList.unshift(incIt);
+      });
+    });
+  }
 
   if (incoming.selectedYear) appState.selectedYear = incoming.selectedYear;
   if (incoming.selectedMonth) appState.selectedMonth = incoming.selectedMonth;
@@ -10548,13 +10624,645 @@ function openDepartmentCamera(deptId) {
   openLiveCamera('siv');
 }
 
-function openDepartmentManualSiv(deptId) {
-  openAddSivModal();
-  const deptSelect = document.getElementById('siv-target-dept');
-  if (deptSelect && deptId) {
-    const dObj = (appState.departments || []).find(d => d.id === deptId);
-    if (dObj) deptSelect.value = dObj.name;
+function openDepartmentManualSiv(deptId, prefillItems) {
+  openAddSivModal(deptId, prefillItems);
+}
+
+// -----------------------------------------------------------------
+// 🏬 TWO-TIER DEPARTMENT SUB-INVENTORY & 4-STAGE SIV APPROVAL ENGINE
+// -----------------------------------------------------------------
+
+function resolveDeptId(deptIdOrName) {
+  if (!deptIdOrName) return 'general';
+  const raw = String(deptIdOrName).trim();
+  const depts = appState.departments || [];
+  const exact = depts.find(d => d.id === raw || d.name === raw);
+  if (exact) return exact.id;
+  const fuzzy = depts.find(d => (d.name && raw.includes(d.name)) || (d.name && d.name.includes(raw)));
+  return fuzzy ? fuzzy.id : raw;
+}
+
+function getDeptObj(deptIdOrName) {
+  const id = resolveDeptId(deptIdOrName);
+  return (appState.departments || []).find(d => d.id === id) || { id: id, name: deptIdOrName || id, headName: 'شيف القسم' };
+}
+
+function ensureDeptInventoryList(deptIdOrName) {
+  if (!appState.deptInventory || typeof appState.deptInventory !== 'object') appState.deptInventory = {};
+  const id = resolveDeptId(deptIdOrName);
+  if (!Array.isArray(appState.deptInventory[id])) appState.deptInventory[id] = [];
+  return appState.deptInventory[id];
+}
+
+function getDeptInventoryList(deptIdOrName) {
+  if (!appState.deptInventory || typeof appState.deptInventory !== 'object') return [];
+  const id = resolveDeptId(deptIdOrName);
+  return Array.isArray(appState.deptInventory[id]) ? appState.deptInventory[id] : [];
+}
+
+function findDeptInventoryItem(deptIdOrName, itemName) {
+  return findMatchingItemInList(getDeptInventoryList(deptIdOrName), itemName);
+}
+
+function doesSivMatchDept(s, deptObj) {
+  if (!s || !deptObj) return false;
+  return s.deptId === deptObj.id ||
+    s.deptName === deptObj.name ||
+    (s.deptName && deptObj.name && (s.deptName.includes(deptObj.name) || deptObj.name.includes(s.deptName)));
+}
+
+function addStockToDeptInventory(deptIdOrName, itemName, qty, unit, unitCost, parQty) {
+  const list = ensureDeptInventoryList(deptIdOrName);
+  const addQty = Math.max(0, Number(qty) || 0);
+  const cleanUnit = unit || 'كجم';
+  const cost = Number(unitCost) || 0;
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const existing = findMatchingItemInList(list, itemName);
+  if (existing) {
+    const addedInUnit = toInventoryUnitQty(addQty, cleanUnit, existing.unit || cleanUnit);
+    const oldQty = Number(existing.qty || 0);
+    const oldVal = oldQty * Number(existing.unitCost || 0);
+    const newVal = addedInUnit * cost;
+    const totalQty = Number((oldQty + addedInUnit).toFixed(3));
+    existing.qty = totalQty;
+    if (totalQty > 0 && cost > 0) {
+      existing.unitCost = Number(((oldVal + newVal) / totalQty).toFixed(2));
+    }
+    if (parQty && Number(parQty) > 0) existing.parQty = Number(parQty);
+    else if (!existing.parQty || existing.parQty < totalQty) existing.parQty = Math.max(Number(existing.parQty || 0), totalQty, 50);
+    existing.lastUpdated = todayStr;
+    return existing;
   }
+
+  const defaultPar = parQty && Number(parQty) > 0 ? Number(parQty) : Math.max(addQty, 50);
+  const created = {
+    id: 'DI-' + resolveDeptId(deptIdOrName) + '-' + Date.now() + '-' + (list.length + 1),
+    name: itemName,
+    qty: Number(addQty.toFixed(3)),
+    unit: cleanUnit,
+    unitCost: cost,
+    parQty: Number(defaultPar.toFixed(2)),
+    minQty: Number((defaultPar * 0.2).toFixed(2)),
+    lastUpdated: todayStr
+  };
+  list.unshift(created);
+  return created;
+}
+
+function setDeptItemParLevel(deptIdOrName, itemName, newPar) {
+  const list = ensureDeptInventoryList(deptIdOrName);
+  const item = findMatchingItemInList(list, itemName);
+  const val = Number(newPar);
+  if (!item || isNaN(val) || val <= 0) return false;
+  item.parQty = Number(val.toFixed(2));
+  item.minQty = Number((val * 0.2).toFixed(2));
+  saveState();
+  updateAllUI();
+  return true;
+}
+
+function editDeptItemParPrompt(deptId, itemName) {
+  const item = findDeptInventoryItem(deptId, itemName);
+  if (!item) return;
+  const currentPar = Number(item.parQty || Math.max(item.qty || 0, 50));
+  const input = prompt('تحديد الحد الأسبوعي المستهدف (Par Level) للخامة (' + item.name + ') بوحدة (' + (item.unit || 'كجم') + '):', String(currentPar));
+  if (input === null) return;
+  const parsed = parseFloat(input);
+  if (isNaN(parsed) || parsed <= 0) {
+    alert('يرجى إدخال رقم صحيح أكبر من صفر.');
+    return;
+  }
+  setDeptItemParLevel(deptId, item.name, parsed);
+}
+
+function getDeptStockHealthSummary(deptIdOrName) {
+  const list = getDeptInventoryList(deptIdOrName);
+  if (list.length === 0) {
+    return { itemCount: 0, totalQty: 0, totalValue: 0, lowCount: 0, avgParPct: 0 };
+  }
+  let pctSum = 0;
+  let totalValue = 0;
+  let lowCount = 0;
+  list.forEach(it => {
+    const qty = Number(it.qty || 0);
+    const par = Math.max(1, Number(it.parQty || Math.max(qty, 50)));
+    const pct = Math.min(100, (qty / par) * 100);
+    pctSum += pct;
+    totalValue += qty * Number(it.unitCost || 0);
+    if (qty <= (it.minQty || par * 0.2)) lowCount++;
+  });
+  return {
+    itemCount: list.length,
+    totalValue: Number(totalValue.toFixed(2)),
+    lowCount: lowCount,
+    avgParPct: Math.round(pctSum / list.length)
+  };
+}
+
+function buildSivItemsDetailedHtml(siv, showCentralBalance) {
+  return '<div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">' +
+    '<table class="w-full text-right text-xs">' +
+      '<thead>' +
+        '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
+          '<th class="py-2 px-3">#</th>' +
+          '<th class="py-2 px-3">اسم الخامة</th>' +
+          '<th class="py-2 px-3 text-center">الكمية المطلوبة</th>' +
+          (showCentralBalance ? '<th class="py-2 px-3 text-center">المتاح بالمستودع الرئيسي</th>' : '') +
+          '<th class="py-2 px-3 text-center">التكلفة التقديرية</th>' +
+        '</tr>' +
+      '</thead>' +
+      '<tbody class="divide-y divide-slate-100">' +
+        (siv.items || []).map((it, idx) => {
+          const inv = findMatchingInventoryItem(it.name);
+          const invQty = inv ? Number(inv.qty || 0) : 0;
+          const reqInInvUnit = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
+          const ok = inv && invQty >= reqInInvUnit;
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-2 px-3 font-mono text-slate-400">' + (idx + 1) + '</td>' +
+            '<td class="py-2 px-3 font-bold text-slate-900">' + escapeHtmlSafe(it.name) + '</td>' +
+            '<td class="py-2 px-3 text-center font-mono font-black text-teal-800">' + it.qty + ' ' + escapeHtmlSafe(it.unit || 'كجم') + '</td>' +
+            (showCentralBalance ? ('<td class="py-2 px-3 text-center font-mono font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-600') + '">' + (inv ? (invQty + ' ' + escapeHtmlSafe(inv.unit || 'كجم')) : 'غير متوفر') + '</td>') : '') +
+            '<td class="py-2 px-3 text-center font-mono text-slate-700">' + Number(it.cost || 0).toFixed(2) + ' ر.س</td>' +
+          '</tr>';
+        }).join('') +
+      '</tbody>' +
+    '</table>' +
+  '</div>';
+}
+
+function renderDirectorSivApprovals() {
+  const box = document.getElementById('director-siv-approval-box');
+  if (!box) return;
+
+  const pending = (appState.issues || []).filter(s => s.status === 'pending_director');
+  if (pending.length === 0) {
+    box.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML =
+    '<div class="bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 border-2 border-indigo-300 rounded-3xl p-5 shadow-sm flex flex-col gap-4">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2 border-b border-indigo-200 pb-3">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-xs"><i class="fa-solid fa-user-shield"></i></div>' +
+          '<div>' +
+            '<h3 class="text-sm sm:text-base font-black text-indigo-950">طلبات صرف خامات بانتظار موافقة مستر محمد (المرحلة 1 من 4)</h3>' +
+            '<p class="text-xs text-indigo-700">مراجعة تفاصيل كل طلب واعتماده لإرساله إلى المستودع الرئيسي للتجهيز (بدون أي خصم قبل استلام القسم)</p>' +
+          '</div>' +
+        '</div>' +
+        '<span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black font-mono">' + pending.length + ' طلب معلق</span>' +
+      '</div>' +
+      '<div class="flex flex-col gap-3">' +
+        pending.map(siv =>
+          '<div class="bg-white border border-indigo-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
+            '<div class="flex items-center justify-between flex-wrap gap-2">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="font-mono font-black text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">' + escapeHtmlSafe(siv.id) + '</span>' +
+                '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
+                '<span class="text-xs text-slate-500">• الشيف/المشرف: <strong class="text-purple-700">' + escapeHtmlSafe(siv.chefName || '-') + '</strong></span>' +
+                '<span class="text-[11px] font-mono text-slate-400">(' + escapeHtmlSafe(siv.date) + ')</span>' +
+              '</div>' +
+              '<span class="text-xs font-mono font-black text-teal-800">الإجمالي التقديري: ' + Number(siv.totalCost || 0).toFixed(2) + ' ر.س</span>' +
+            '</div>' +
+            buildSivItemsDetailedHtml(siv, true) +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<button type="button" onclick="approveSivByDirector(\'' + safeAttr(siv.id) + '\')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">' +
+                '<i class="fa-solid fa-circle-check"></i>' +
+                '<span>✅ موافقة مستر محمد وإرسال الطلب للمستودع الرئيسي للتجهيز</span>' +
+              '</button>' +
+              '<button type="button" onclick="rejectSivByDirector(\'' + safeAttr(siv.id) + '\')" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">' +
+                '<i class="fa-solid fa-xmark ml-1"></i><span>رفض الطلب</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+    '</div>';
+}
+
+function approveSivByDirector(sivId) {
+  if (appState.role === 'owner') return;
+  const siv = (appState.issues || []).find(s => s.id === sivId);
+  if (!siv) return;
+  if (siv.status !== 'pending_director') {
+    alert('تم اعتماد هذا الطلب مسبقاً.');
+    return;
+  }
+  siv.status = 'approved_for_warehouse';
+  siv.approvedByDirectorAt = new Date().toISOString();
+  siv.approvedBy = 'مستر محمد الجندي (المدير)';
+  saveState();
+  updateAllUI();
+  showSuccessNotice('✅ تمت موافقة مستر محمد على الطلب (' + siv.id + ')', 'ظهر الطلب الآن بكامل تفاصيله في شاشة المستودع الرئيسي للتجهيز (بدون أي خصم حتى يستلم القسم).');
+}
+
+function rejectSivByDirector(sivId) {
+  if (appState.role === 'owner') return;
+  const siv = (appState.issues || []).find(s => s.id === sivId);
+  if (!siv) return;
+  const reason = prompt('سبب رفض طلب الصرف (' + siv.id + '):', '');
+  if (reason === null) return;
+  siv.status = 'rejected';
+  siv.notes = (siv.notes ? (siv.notes + ' | ') : '') + 'مرفوض من الإدارة (' + (reason || 'غير معتمد') + ')';
+  saveState();
+  updateAllUI();
+}
+
+function renderWarehouseSivDispatchBox() {
+  const box = document.getElementById('warehouse-siv-dispatch-box');
+  if (!box) return;
+
+  const approvedList = (appState.issues || []).filter(s => s.status === 'approved_for_warehouse');
+  const inTransitList = (appState.issues || []).filter(s => s.status === 'pending_receipt');
+  if (approvedList.length === 0 && inTransitList.length === 0) {
+    box.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  if (approvedList.length > 0) {
+    html +=
+      '<div class="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-400 rounded-3xl p-5 shadow-sm flex flex-col gap-4">' +
+        '<div class="flex items-center justify-between flex-wrap gap-2 border-b border-amber-200 pb-3">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<div class="w-10 h-10 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-lg shadow-xs"><i class="fa-solid fa-dolly"></i></div>' +
+            '<div>' +
+              '<h3 class="text-sm sm:text-base font-black text-amber-950">طلبات صرف معتمدة من مستر محمد — بانتظار تجهيز المستودع (المرحلة 2 ⬅️ 3)</h3>' +
+              '<p class="text-xs text-amber-800">يظهر تفاصيل الطلب كاملة لأمين المستودع؛ عند التجهيز يُرسل إذن استلام للقسم ولا يُخصم الرصيد من المستودع إلا بقبول القسم!</p>' +
+            '</div>' +
+          '</div>' +
+          '<span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-black font-mono">' + approvedList.length + ' طلب للتجهيز</span>' +
+        '</div>' +
+        '<div class="flex flex-col gap-3">' +
+          approvedList.map(siv =>
+            '<div class="bg-white border border-amber-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
+              '<div class="flex items-center justify-between flex-wrap gap-2">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="font-mono font-black text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">' + escapeHtmlSafe(siv.id) + '</span>' +
+                  '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
+                  '<span class="text-xs text-emerald-700 font-bold">✅ معتمد من: ' + escapeHtmlSafe(siv.approvedBy || 'المدير') + '</span>' +
+                '</div>' +
+                '<span class="text-xs font-mono text-slate-500">الشيف المستلم: ' + escapeHtmlSafe(siv.chefName || '-') + '</span>' +
+              '</div>' +
+              buildSivItemsDetailedHtml(siv, true) +
+              '<button type="button" onclick="dispatchSivFromWarehouse(\'' + safeAttr(siv.id) + '\')" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">' +
+                '<i class="fa-solid fa-truck-fast"></i>' +
+                '<span>🚚 تم التجهيز — إرسال إذن استلام للقسم (بانتظار قبول القسم للخصم)</span>' +
+              '</button>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  if (inTransitList.length > 0) {
+    html +=
+      '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs flex items-center justify-between flex-wrap gap-2">' +
+        '<div class="flex items-center gap-2 text-slate-700 font-bold">' +
+          '<i class="fa-solid fa-hourglass-half text-amber-600"></i>' +
+          '<span>يوجد <strong class="text-amber-800">' + inTransitList.length + ' إذن استلام</strong> مُرسل للأقسام وبانتظار مطابقتهم وقبولهم قبل الخصم النهائي من المستودع الرئيسي:</span>' +
+        '</div>' +
+        '<div class="flex items-center gap-1.5 flex-wrap">' +
+          inTransitList.map(s => '<button type="button" onclick="openSivReceiptModal(\'' + safeAttr(s.id) + '\')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-bold hover:bg-amber-50 cursor-pointer">' + escapeHtmlSafe(s.id) + ' (' + escapeHtmlSafe(s.deptName) + ')</button>').join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  box.innerHTML = html;
+}
+
+function dispatchSivFromWarehouse(sivId) {
+  if (appState.role === 'owner') return;
+  const siv = (appState.issues || []).find(s => s.id === sivId);
+  if (!siv) return;
+
+  const missing = [];
+  (siv.items || []).forEach(it => {
+    const inv = findMatchingInventoryItem(it.name);
+    if (!inv) {
+      missing.push('• ' + it.name + ': غير مسجلة بالمستودع الرئيسي');
+    } else {
+      const need = toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم');
+      if (Number(inv.qty || 0) < need) {
+        missing.push('• ' + inv.name + ': المطلوب ' + need + ' ' + (inv.unit || 'كجم') + ' والمتاح ' + inv.qty + ' ' + (inv.unit || 'كجم'));
+      }
+    }
+  });
+
+  if (missing.length > 0) {
+    alert('⛔ تعذر تجهيز وإرسال الإذن!\nالرصيد بالمستودع الرئيسي لا يكفي حالياً:\n\n' + missing.join('\n'));
+    return;
+  }
+
+  siv.status = 'pending_receipt';
+  siv.dispatchedAt = new Date().toISOString();
+  siv.dispatchedBy = 'أمين المستودع المركزي';
+  saveState();
+  updateAllUI();
+  showSuccessNotice('🚚 تم إرسال إذن الاستلام (' + siv.id + ') إلى (' + siv.deptName + ')', 'لم يُخصم أي رصيد من المستودع الرئيسي بعد؛ سيتم الخصم والإضافة لمخزون القسم فور قبول القسم للاستلام.');
+}
+
+function openDeptWorkspaceModal(deptId) {
+  window.activeWorkspaceDeptId = resolveDeptId(deptId);
+  const d = getDeptObj(window.activeWorkspaceDeptId);
+  const meta = deptMeta[d.id] || {};
+  const emojiEl = document.getElementById('dept-ws-emoji');
+  const titleEl = document.getElementById('dept-ws-title');
+  const subEl = document.getElementById('dept-ws-subtitle');
+  if (emojiEl) emojiEl.innerText = d.icon || meta.emoji || '🥐';
+  if (titleEl) titleEl.innerText = 'محطة ومخزون: ' + d.name;
+  if (subEl) subEl.innerText = 'الشيف المسؤول: ' + (d.headName || 'شيف القسم') + ' | مخزون القسم مستقل عن المستودع الرئيسي';
+
+  renderDeptWorkspaceBody(d.id);
+  const m = document.getElementById('modal-dept-workspace');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeDeptWorkspaceModal() {
+  const m = document.getElementById('modal-dept-workspace');
+  if (m) m.classList.add('hidden');
+}
+
+function openDeptRequisitionFromWorkspace() {
+  const deptId = window.activeWorkspaceDeptId;
+  closeDeptWorkspaceModal();
+  openDepartmentManualSiv(deptId);
+}
+
+function renderDeptWorkspaceBody(deptId) {
+  const body = document.getElementById('dept-ws-body');
+  if (!body || !deptId) return;
+  const d = getDeptObj(deptId);
+  const stockList = getDeptInventoryList(d.id);
+  const allDeptSivs = (appState.issues || []).filter(s => doesSivMatchDept(s, d));
+  const incomingReceipts = allDeptSivs.filter(s => s.status === 'pending_receipt');
+  const inProgressReqs = allDeptSivs.filter(s => s.status === 'pending_director' || s.status === 'approved_for_warehouse');
+  const deptPwos = (appState.workOrders || []).filter(o =>
+    o.status !== 'completed' && o.status !== 'cancelled' &&
+    (resolveDeptId(o.deptId || o.deptName) === d.id || o.deptName === d.name)
+  );
+
+  // 1. Incoming Warehouse Receipts Section
+  const receiptsHtml = incomingReceipts.length > 0 ?
+    '<div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex flex-col gap-2.5">' +
+      '<div class="text-xs font-black text-amber-950 flex items-center justify-between">' +
+        '<span>📥 أذون استلام واردة من المستودع الرئيسي (بانتظار القبول والترحيل لمخزون القسم):</span>' +
+        '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white font-mono">' + incomingReceipts.length + '</span>' +
+      '</div>' +
+      incomingReceipts.map(siv =>
+        '<div class="bg-white border border-amber-200 rounded-xl p-3 flex flex-col gap-2">' +
+          '<div class="flex items-center justify-between flex-wrap gap-2 text-xs">' +
+            '<span class="font-mono font-black text-teal-800">' + escapeHtmlSafe(siv.id) + ' — ' + escapeHtmlSafe(siv.date) + '</span>' +
+            '<span class="text-slate-500">' + (siv.items || []).map(i => escapeHtmlSafe(i.name) + ' (' + i.qty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')').join('، ') + '</span>' +
+          '</div>' +
+          '<button type="button" onclick="openSivReceiptModal(\'' + safeAttr(siv.id) + '\')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition cursor-pointer">' +
+            '📥 مراجعة الأصناف وقبول الاستلام (يخصم من المستودع ويضاف لمخزون القسم فوراً)' +
+          '</button>' +
+        '</div>'
+      ).join('') +
+    '</div>' : '';
+
+  // 2. Department Sub-Inventory + Par Level Bars Section
+  const stockHtml =
+    '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2">' +
+        '<h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">' +
+          '<i class="fa-solid fa-layer-group text-teal-600"></i>' +
+          '<span>مخزون القسم الفرعي ومستويات الأمان الأسبوعية (Par Level Bar)</span>' +
+        '</h4>' +
+        '<span class="text-[11px] font-mono text-slate-500">' + stockList.length + ' خامات مسجلة بالقسم</span>' +
+      '</div>' +
+      (stockList.length === 0 ?
+        '<div class="bg-white border border-dashed border-slate-300 rounded-xl p-5 text-center text-xs text-slate-500">' +
+          'لا توجد خامات حالياً بمخزون القسم. اضغط <strong>"+ طلب صرف خامات (للمدير)"</strong> لطلب خامات الأسبوع وتعبئة مخزون القسم.' +
+        '</div>' :
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+          stockList.map(it => {
+            const qty = Number(it.qty || 0);
+            const par = Math.max(1, Number(it.parQty || Math.max(qty, 50)));
+            const pct = Math.min(100, Math.round((qty / par) * 100));
+            const barClass = pct >= 60 ? 'bg-emerald-500' : (pct >= 25 ? 'bg-amber-500' : 'bg-rose-500');
+            return '<div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs font-black text-slate-900">' + escapeHtmlSafe(it.name) + '</span>' +
+                '<button type="button" onclick="editDeptItemParPrompt(\'' + safeAttr(d.id) + '\', \'' + safeAttr(it.name) + '\')" class="text-[10px] text-indigo-700 hover:underline font-bold cursor-pointer">تعديل Par</button>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[11px] font-mono">' +
+                '<span class="font-black text-teal-800">المتوفر: ' + qty + ' ' + escapeHtmlSafe(it.unit || 'كجم') + '</span>' +
+                '<span class="text-slate-500">المستهدف (Par): ' + par + ' ' + escapeHtmlSafe(it.unit || 'كجم') + ' (' + pct + '%)</span>' +
+              '</div>' +
+              '<div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">' +
+                '<div class="h-full ' + barClass + ' transition-all" style="width:' + pct + '%"></div>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>'
+      ) +
+    '</div>';
+
+  // 3. Assigned PWOs for this Department
+  const pwosHtml =
+    '<div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">' +
+      '<div class="flex items-center justify-between">' +
+        '<h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">' +
+          '<i class="fa-solid fa-fire-burner text-amber-600"></i>' +
+          '<span>أوامر التصنيع الواصلة للقسم (' + deptPwos.length + ')</span>' +
+        '</h4>' +
+      '</div>' +
+      (deptPwos.length === 0 ?
+        '<div class="text-center py-4 text-xs text-slate-400">لا توجد أوامر تصنيع مفتوحة حالياً لهذا القسم</div>' :
+        '<div class="flex flex-col gap-2">' +
+          deptPwos.map(pwo =>
+            '<div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2 hover:bg-slate-50">' +
+              '<div>' +
+                '<div class="text-xs font-black text-slate-900">' + escapeHtmlSafe(pwo.recipeName) + ' <span class="font-mono text-amber-700">(' + escapeHtmlSafe(pwo.id) + ')</span></div>' +
+                '<div class="text-[11px] text-slate-600">' + escapeHtmlSafe(pwo.targetQty || '') + '</div>' +
+                '<div class="text-[10px] mt-1">' + (pwo.deductedFromDept || pwo.sivCreated ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">✅ تم قبول الأمر وخصم الخامات من مخزون القسم</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">⏳ بانتظار قبول المشرف وخصم مخزون القسم</span>') + '</div>' +
+              '</div>' +
+              '<button type="button" onclick="openDeptPwoDetailModal(\'' + safeAttr(pwo.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition cursor-pointer">' +
+                '🔍 فتح المقادير وتنفيذ الأمر' +
+              '</button>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) +
+    '</div>';
+
+  // 4. Requisitions in Approval / Dispatch Pipeline
+  const pipelineHtml = inProgressReqs.length > 0 ?
+    '<div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 text-xs flex flex-col gap-1.5">' +
+      '<div class="font-black text-indigo-950">⏳ طلبات صرف جارية لهذا القسم (' + inProgressReqs.length + '):</div>' +
+      inProgressReqs.map(s =>
+        '<div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-indigo-100">' +
+          '<span class="font-mono font-bold text-indigo-800">' + escapeHtmlSafe(s.id) + '</span>' +
+          '<span class="text-slate-600 truncate max-w-xs">' + (s.items || []).map(i => escapeHtmlSafe(i.name) + ' (' + i.qty + ')').join('، ') + '</span>' +
+          '<span class="font-bold ' + (s.status === 'pending_director' ? 'text-indigo-700' : 'text-amber-700') + '">' + (s.status === 'pending_director' ? '⏳ بانتظار موافقة مستر محمد' : '📦 عند المستودع للتجهيز') + '</span>' +
+        '</div>'
+      ).join('') +
+    '</div>' : '';
+
+  body.innerHTML = receiptsHtml + stockHtml + pwosHtml + pipelineHtml;
+}
+
+function getPwoRequiredIngredientsNormalized(order) {
+  if (!order) return [];
+  let rawList = order.calculatedIngredients;
+  if (!rawList || rawList.length === 0) {
+    const recipe = (appState.recipes || []).find(r => r.id === order.recipeId);
+    if (recipe) {
+      const baseIngredients = parseRecipeIngredients(recipe.rawIngredients);
+      rawList = baseIngredients.map(ing => {
+        const rawScaled = ing.amount * (order.multiplier || 1);
+        const inv = findMatchingInventoryItem(ing.name);
+        const targetUnit = inv ? (inv.unit || 'كجم') : ((ing.unit === 'جم' && rawScaled >= 1000) ? 'كجم' : ing.unit);
+        return {
+          name: ing.name,
+          amount: toInventoryUnitQty(rawScaled, ing.unit, targetUnit),
+          unit: targetUnit
+        };
+      });
+    }
+  }
+  return Array.isArray(rawList) ? rawList : [];
+}
+
+function openDeptPwoDetailModal(pwoId) {
+  const order = (appState.workOrders || []).find(o => o.id === pwoId);
+  if (!order) return;
+
+  const deptId = resolveDeptId(order.deptId || order.deptName);
+  const titleEl = document.getElementById('dept-pwo-title');
+  const subEl = document.getElementById('dept-pwo-subtitle');
+  const bodyEl = document.getElementById('dept-pwo-body');
+  if (!bodyEl) return;
+
+  if (titleEl) titleEl.innerText = 'أمر التصنيع: ' + order.recipeName + ' (' + order.id + ')';
+  if (subEl) subEl.innerText = 'القسم: ' + (order.deptName || deptId) + ' | الشيف: ' + (order.chefName || '-') + ' | المطلوب: ' + (order.targetQty || '');
+
+  const required = getPwoRequiredIngredientsNormalized(order);
+  let hasDeptShortage = false;
+
+  const rowsHtml = required.map(ing => {
+    const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+    const deptItem = findDeptInventoryItem(deptId, ing.name);
+    const targetUnit = deptItem ? (deptItem.unit || ing.unit || 'كجم') : (ing.unit || 'كجم');
+    const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', targetUnit);
+    const deptQty = deptItem ? Number(deptItem.qty || 0) : 0;
+    const sufficient = isWater || (deptItem && deptQty >= reqQty);
+    if (!sufficient) hasDeptShortage = true;
+
+    return '<tr class="border-b border-slate-100">' +
+      '<td class="py-2 px-3 font-bold text-slate-900">' + escapeHtmlSafe(ing.name) + '</td>' +
+      '<td class="py-2 px-3 text-center font-mono font-bold text-amber-800">' + reqQty + ' ' + escapeHtmlSafe(targetUnit) + '</td>' +
+      '<td class="py-2 px-3 text-center font-mono font-bold ' + (sufficient ? 'text-emerald-700' : 'text-rose-600') + '">' + (isWater ? 'متوفر دائم' : (deptQty + ' ' + escapeHtmlSafe(targetUnit))) + '</td>' +
+      '<td class="py-2 px-3 text-center">' +
+        (sufficient ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">متاح بالقسم ✅</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">ناقص: ' + Number((reqQty - deptQty).toFixed(3)) + ' ' + escapeHtmlSafe(targetUnit) + '</span>') +
+      '</td>' +
+    '</tr>';
+  }).join('');
+
+  let actionsHtml = '';
+  if (order.deductedFromDept || order.sivCreated) {
+    actionsHtml =
+      '<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs font-bold text-emerald-900 flex items-center justify-between">' +
+        '<span>✅ تم قبول أمر التصنيع وخصم الخامات من مخزون (' + escapeHtmlSafe(order.deptName) + ') بنجاح!</span>' +
+      '</div>' +
+      '<button type="button" onclick="closeDeptPwoDetailModal(); openCompletePwoModal(\'' + safeAttr(order.id) + '\')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition cursor-pointer">' +
+        '🥖 إتمام الإنتاج والترحيل للإنتاج التام (قبل المعرض)' +
+      '</button>';
+  } else if (!hasDeptShortage) {
+    actionsHtml =
+      '<button type="button" onclick="acceptDeptPwoAndDeductStock(\'' + safeAttr(order.id) + '\')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs shadow-md transition cursor-pointer">' +
+        '✅ قبول أمر التصنيع وخصم الخامات من مخزون القسم (' + escapeHtmlSafe(order.deptName) + ') فقط' +
+      '</button>' +
+      '<button type="button" onclick="closeDeptPwoDetailModal(); openCompletePwoModal(\'' + safeAttr(order.id) + '\')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer">' +
+        '⚡ تنفيذ وإتمام مباشر (سيخصم من مخزون القسم ويرحل للإنتاج التام)' +
+      '</button>';
+  } else {
+    actionsHtml =
+      '<div class="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs font-bold text-rose-900">' +
+        '⚠️ مخزون القسم الفرعي (' + escapeHtmlSafe(order.deptName) + ') لا يكفي لتشغيل هذا الأمر. يمنع الخصم من المستودع الرئيسي مباشرة — اطلب إذن صرف من المستودع أولاً:' +
+      '</div>' +
+      '<button type="button" onclick="requestShortageSivForPwo(\'' + safeAttr(order.id) + '\')" class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-md transition cursor-pointer">' +
+        '📋 طلب صرف الخامات الناقصة للقسم (يرسل لمستر محمد للموافقة ثم للمستودع)' +
+      '</button>';
+  }
+
+  bodyEl.innerHTML =
+    '<div class="border border-slate-200 rounded-2xl overflow-hidden">' +
+      '<table class="w-full text-right text-xs">' +
+        '<thead>' +
+          '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
+            '<th class="py-2 px-3">الخامة</th>' +
+            '<th class="py-2 px-3 text-center">المطلوب للأمر</th>' +
+            '<th class="py-2 px-3 text-center">المتاح بمخزون القسم</th>' +
+            '<th class="py-2 px-3 text-center">الحالة بالقسم</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+    '</div>' +
+    actionsHtml;
+
+  const m = document.getElementById('modal-dept-pwo-detail');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeDeptPwoDetailModal() {
+  const m = document.getElementById('modal-dept-pwo-detail');
+  if (m) m.classList.add('hidden');
+}
+
+function acceptDeptPwoAndDeductStock(pwoId) {
+  if (appState.role === 'owner') return false;
+  const order = (appState.workOrders || []).find(o => o.id === pwoId);
+  if (!order) return false;
+  if (order.deductedFromDept || order.sivCreated) return true;
+
+  const ok = executePwoSivDeduction(order, false);
+  if (ok) {
+    if (document.getElementById('modal-dept-pwo-detail') && !document.getElementById('modal-dept-pwo-detail').classList.contains('hidden')) {
+      openDeptPwoDetailModal(order.id);
+    }
+    if (window.activeWorkspaceDeptId) renderDeptWorkspaceBody(window.activeWorkspaceDeptId);
+  }
+  return ok;
+}
+
+function requestShortageSivForPwo(pwoId) {
+  const order = (appState.workOrders || []).find(o => o.id === pwoId);
+  if (!order) return;
+  const deptId = resolveDeptId(order.deptId || order.deptName);
+  const required = getPwoRequiredIngredientsNormalized(order);
+  const prefill = [];
+
+  required.forEach(ing => {
+    const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+    if (isWater) return;
+    const centralInv = findMatchingInventoryItem(ing.name);
+    const deptItem = findDeptInventoryItem(deptId, ing.name);
+    const unit = centralInv ? (centralInv.unit || 'كجم') : (ing.unit || 'كجم');
+    const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', unit);
+    const haveDept = deptItem ? toInventoryUnitQty(deptItem.qty || 0, deptItem.unit || unit, unit) : 0;
+    const deficitRaw = Math.max(0, reqQty - haveDept);
+    const deficit = deficitRaw > 0 ? Number((Math.ceil(deficitRaw * 1000) / 1000).toFixed(3)) : 0;
+    if (deficit > 0) {
+      const unitCost = centralInv ? Number(centralInv.unitCost || 0) : 0;
+      prefill.push({
+        name: centralInv ? centralInv.name : ing.name,
+        availableQty: centralInv ? Number(centralInv.qty || 0) : 0,
+        qty: deficit,
+        unit: unit,
+        unitCost: unitCost,
+        totalCost: Number((deficit * unitCost).toFixed(2))
+      });
+    }
+  });
+
+  closeDeptPwoDetailModal();
+  closeDeptWorkspaceModal();
+  openAddSivModal(deptId, prefill.length > 0 ? prefill : undefined);
 }
 
 // -----------------------------------------------------------------
@@ -10590,10 +11298,11 @@ function renderDepartmentStations() {
     const sub = d.desc || meta.sub || (d.nameEn || 'قسم إنتاجي');
     const chefName = d.headName ? d.headName.split(' ')[0] : 'الشيف';
 
-    const pendingDeptSivs = (appState.issues || []).filter(s => 
-      s.status === 'pending_receipt' && 
-      (s.deptId === d.id || s.deptName === d.name || (s.deptName && s.deptName.includes(d.name)) || (d.name && d.name.includes(s.deptName)))
-    );
+    const pendingDirectorSivs = (appState.issues || []).filter(s => s.status === 'pending_director' && doesSivMatchDept(s, d));
+    const pendingWarehouseSivs = (appState.issues || []).filter(s => s.status === 'approved_for_warehouse' && doesSivMatchDept(s, d));
+    const pendingDeptSivs = (appState.issues || []).filter(s => s.status === 'pending_receipt' && doesSivMatchDept(s, d));
+    const stockSummary = getDeptStockHealthSummary(d.id);
+    const barColor = stockSummary.avgParPct >= 60 ? 'bg-emerald-400' : (stockSummary.avgParPct >= 25 ? 'bg-amber-400' : 'bg-rose-400');
 
     const deptPwos = (appState.workOrders || []).filter(o =>
       o.status !== 'completed' && o.status !== 'cancelled' &&
@@ -10603,14 +11312,14 @@ function renderDepartmentStations() {
     const pwoCardHtml = deptPwos.length > 0
       ? '<div class="bg-emerald-950/70 border border-emerald-500/60 rounded-xl p-2 flex flex-col gap-1.5">' +
           '<div class="text-[10px] font-black text-emerald-300 flex items-center justify-between">' +
-            '<span>🔥 أوامر تصنيع واصلة للقسم:</span>' +
+            '<span>🔥 أوامر تصنيع واصلة:</span>' +
             '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-mono">' + deptPwos.length + '</span>' +
           '</div>' +
           deptPwos.slice(0, 2).map(pwo =>
             '<div class="bg-slate-900/90 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1">' +
               '<div class="text-[10px] font-bold text-white truncate">' + escapeHtmlSafe(pwo.recipeName) + '</div>' +
               '<div class="text-[10px] text-amber-300 font-mono">' + (pwo.bagsCount || pwo.targetBags || '') + ' كيس (' + escapeHtmlSafe(pwo.id) + ')</div>' +
-              '<button type="button" onclick="openCompletePwoModal(\'' + safeAttr(pwo.id) + '\')" class="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[10px] font-black transition cursor-pointer">✅ تنفيذ وإرسال للإنتاج التام</button>' +
+              '<button type="button" onclick="openDeptPwoDetailModal(\'' + safeAttr(pwo.id) + '\')" class="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[10px] font-black transition cursor-pointer">🔍 فتح وتنفيذ من مخزون القسم</button>' +
             '</div>'
           ).join('') +
         '</div>'
@@ -10618,11 +11327,22 @@ function renderDepartmentStations() {
 
     return (
       '<div class="bg-slate-800/90 border ' + (deptPwos.length > 0 ? 'border-emerald-400 ring-2 ring-emerald-400/20' : (pendingDeptSivs.length > 0 ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-700 hover:border-amber-500')) + ' rounded-2xl p-3 flex flex-col justify-between transition shadow-xs group">' +
-        '<div class="flex items-center gap-2 mb-2">' +
-          '<span class="text-2xl">' + emoji + '</span>' +
-          '<div class="overflow-hidden">' +
-            '<h4 class="text-xs font-black text-white truncate" title="' + d.name + '">' + d.name + '</h4>' +
-            '<p class="text-[10px] text-slate-400 truncate" title="' + sub + '">' + sub + '</p>' +
+        '<div>' +
+          '<div class="flex items-center gap-2 mb-2">' +
+            '<span class="text-2xl">' + emoji + '</span>' +
+            '<div class="overflow-hidden">' +
+              '<h4 class="text-xs font-black text-white truncate" title="' + d.name + '">' + d.name + '</h4>' +
+              '<p class="text-[10px] text-slate-400 truncate" title="' + sub + '">' + sub + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2 mb-2">' +
+            '<div class="flex items-center justify-between text-[10px] mb-1">' +
+              '<span class="text-slate-300 font-bold">مخزون القسم (' + stockSummary.itemCount + ')</span>' +
+              '<span class="font-mono font-black text-amber-300">' + stockSummary.avgParPct + '% Par</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">' +
+              '<div class="h-full ' + barColor + '" style="width:' + stockSummary.avgParPct + '%"></div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div class="flex flex-col gap-1.5 mt-1">' +
@@ -10630,16 +11350,19 @@ function renderDepartmentStations() {
           (pendingDeptSivs.length > 0 ? 
             '<button type="button" onclick="openSivReceiptModal(\'' + pendingDeptSivs[0].id + '\')" class="w-full py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-[10px] flex items-center justify-center gap-1 animate-pulse shadow-sm cursor-pointer">' +
               '<i class="fa-solid fa-boxes-packing"></i>' +
-              '<span>📥 استلام خامات معلقة (' + pendingDeptSivs.length + ')</span>' +
+              '<span>📥 إذن استلام وارد (' + pendingDeptSivs.length + ')</span>' +
             '</button>' : ''
           ) +
-          '<button type="button" onclick="openDepartmentCamera(\'' + d.id + '\')" class="w-full py-1.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-xs transition active:scale-95 cursor-pointer">' +
-            '<i class="fa-solid fa-camera"></i>' +
-            '<span>📸 تصوير صرف</span>' +
+          ((pendingDirectorSivs.length + pendingWarehouseSivs.length) > 0 ?
+            '<div class="text-[10px] text-center py-1 rounded-lg bg-indigo-950/70 border border-indigo-500/40 text-indigo-200 font-bold">⏳ ' + (pendingDirectorSivs.length + pendingWarehouseSivs.length) + ' طلب قيد الاعتماد/التجهيز</div>' : ''
+          ) +
+          '<button type="button" onclick="openDeptWorkspaceModal(\'' + safeAttr(d.id) + '\')" class="w-full py-1.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-xs transition cursor-pointer">' +
+            '<i class="fa-solid fa-warehouse"></i>' +
+            '<span>📦 محطة ومخزون القسم</span>' +
           '</button>' +
           '<button type="button" onclick="openDepartmentManualSiv(\'' + d.id + '\')" class="w-full py-1 bg-slate-700/80 hover:bg-slate-600 text-slate-200 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">' +
-            '<i class="fa-solid fa-pen"></i>' +
-            '<span>+ إذن يدوي (' + chefName + ')</span>' +
+            '<i class="fa-solid fa-clipboard-list"></i>' +
+            '<span>+ طلب خامات (' + chefName + ')</span>' +
           '</button>' +
         '</div>' +
       '</div>'
@@ -10877,7 +11600,7 @@ function handleQuickCameraSubmit(event) {
 
 let sivModalItems = [];
 
-function openAddSivModal() {
+function openAddSivModal(prefillDeptId, prefillItems) {
   populateDropdowns();
   currentSivImageData = null;
   const previewBox = document.getElementById('siv-image-preview-box');
@@ -10888,17 +11611,39 @@ function openAddSivModal() {
   if (dateInput) dateInput.value = today;
 
   const notesInput = document.getElementById('siv-notes');
-  if (notesInput) notesInput.value = '';
+  if (notesInput) notesInput.value = prefillItems && prefillItems.length > 0 ? 'طلب صرف خامات لتغطية أمر تصنيع بالقسم' : '';
+
+  if (prefillDeptId) {
+    const deptSelect = document.getElementById('siv-target-dept');
+    const dObj = getDeptObj(prefillDeptId);
+    if (deptSelect && dObj) {
+      deptSelect.value = dObj.name;
+      onSivDeptChange();
+    }
+  } else {
+    onSivDeptChange();
+  }
 
   const recipientInput = document.getElementById('siv-recipient-name');
   if (recipientInput && !recipientInput.value) {
     recipientInput.value = 'شيف القسم';
   }
 
-  // Start with 1 clean item row
-  sivModalItems = [
-    { name: '', availableQty: 0, qty: 10, unit: 'كجم', unitCost: 0, totalCost: 0 }
-  ];
+  // Start with prefilled items or 1 clean item row
+  if (Array.isArray(prefillItems) && prefillItems.length > 0) {
+    sivModalItems = prefillItems.map(it => ({
+      name: it.name || '',
+      availableQty: Number(it.availableQty || 0),
+      qty: Number(it.qty || 1),
+      unit: it.unit || 'كجم',
+      unitCost: Number(it.unitCost || 0),
+      totalCost: Number(it.totalCost || 0)
+    }));
+  } else {
+    sivModalItems = [
+      { name: '', availableQty: 0, qty: 10, unit: 'كجم', unitCost: 0, totalCost: 0 }
+    ];
+  }
 
   populateSivDatalist();
   renderSivItemRows();
@@ -11106,21 +11851,21 @@ function handleSaveManualSiv(event) {
   event.preventDefault();
 
   const deptSelect = document.getElementById('siv-target-dept');
-  const deptId = deptSelect ? deptSelect.value : '';
-  const deptObj = (appState.departments || []).find(d => d.id === deptId || d.name === deptId);
-  const deptName = deptObj ? deptObj.name : ((deptSelect && deptSelect.options && deptSelect.selectedIndex >= 0 && deptSelect.options[deptSelect.selectedIndex]) ? deptSelect.options[deptSelect.selectedIndex].text : 'القسم الإنتاجي');
+  const rawDeptVal = deptSelect ? deptSelect.value : '';
+  const deptObj = getDeptObj(rawDeptVal);
+  const deptId = deptObj.id;
+  const deptName = deptObj.name || ((deptSelect && deptSelect.options && deptSelect.selectedIndex >= 0 && deptSelect.options[deptSelect.selectedIndex]) ? deptSelect.options[deptSelect.selectedIndex].text : 'القسم الإنتاجي');
   const recipient = (document.getElementById('siv-recipient-name')?.value || '').trim() || 'شيف القسم';
   const dateVal = document.getElementById('siv-date')?.value || new Date().toISOString().split('T')[0];
-  const notesVal = (document.getElementById('siv-notes')?.value || '').trim() || 'صرف خامات تشغيل';
+  const notesVal = (document.getElementById('siv-notes')?.value || '').trim() || 'طلب صرف خامات للقسم';
 
   const validItems = sivModalItems.filter(it => it.name && it.name.trim() !== '');
   if (validItems.length === 0) {
-    alert('يرجى إدخال مادة خام واحدة على الأقل لإصدار إذن الصرف.');
+    alert('يرجى إدخال مادة خام واحدة على الأقل لرفع طلب الصرف.');
     return;
   }
 
-  // STRICT INVENTORY VALIDATION:
-  // Check that every single item exists and has sufficient stock in Central Warehouse!
+  // Validate requested item definitions & warehouse existence
   const stockErrors = [];
   validItems.forEach((it, idx) => {
     const inv = findMatchingInventoryItem(it.name);
@@ -11134,9 +11879,9 @@ function handleSaveManualSiv(event) {
     if (!inv) {
       stockErrors.push('• الخامة (' + it.name + '): غير مسجلة في المستودع الرئيسي إطلاقاً!');
     } else if (inv.qty <= 0) {
-      stockErrors.push('• الخامة (' + inv.name + '): رصيدها الحالي في المستودع هو (0 ' + (inv.unit || 'كجم') + ')! لا يمكن الصرف بدون رصيد.');
+      stockErrors.push('• الخامة (' + inv.name + '): رصيدها الحالي في المستودع الرئيسي هو (0 ' + (inv.unit || 'كجم') + ')!');
     } else if (reqQty > inv.qty) {
-      stockErrors.push('• الخامة (' + inv.name + '): الكمية المطلوبة (' + reqQty + ' ' + (inv.unit || 'كجم') + ') أكبر من الرصيد المتوفر بالمستودع (' + inv.qty + ' ' + (inv.unit || 'كجم') + ')! عجز: ' + (reqQty - inv.qty).toFixed(2) + ' ' + (inv.unit || 'كجم'));
+      stockErrors.push('• الخامة (' + inv.name + '): الكمية المطلوبة (' + reqQty + ' ' + (inv.unit || 'كجم') + ') أكبر من المتوفر بالمستودع الرئيسي (' + inv.qty + ' ' + (inv.unit || 'كجم') + ')!');
     } else {
       it.name = inv.name;
       it.unit = inv.unit || 'كجم';
@@ -11147,17 +11892,15 @@ function handleSaveManualSiv(event) {
 
   if (stockErrors.length > 0) {
     alert(
-      '⛔ تعذر إصدار إذن الصرف (SIV) بسبب قيود المخزون والرقابة:\n\n' +
-      stockErrors.join('\n') + '\n\n' +
-      '❌ تمنع سياسة المصنع إصدار أذون صرف لخامات غير متوفرة أو بالسالب.\n' +
-      '💡 الإجراء المطلوب: يرجى استلام وتوريد الخامات أولاً للمستودع عبر إذن استلام بضاعة (GRN).'
+      '⛔ تعذر رفع طلب الصرف بسبب قيود الرصيد بالمستودع الرئيسي:\n\n' +
+      stockErrors.join('\n')
     );
     return;
   }
 
   const grandTotal = validItems.reduce((acc, it) => acc + (it.cost || 0), 0);
 
-  // Create SIV in 'pending_receipt' state (DO NOT deduct inventory yet!)
+  // Stage 1: Pending Director Approval (NO deduction from Central Warehouse or addition to Dept yet!)
   const newSiv = {
     id: 'SIV-' + (500 + appState.issues.length + 1),
     date: dateVal,
@@ -11173,11 +11916,14 @@ function handleSaveManualSiv(event) {
     })),
     totalCost: grandTotal,
     receiver: recipient,
-    issuer: 'أمين المستودع المركزي',
+    issuer: 'مقدم من القسم — بانتظار موافقة مستر محمد',
     notes: notesVal,
     imageAttachment: currentSivImageData,
-    status: 'pending_receipt', // WAITING FOR CHEF ACCEPTANCE!
+    status: 'pending_director', // Stage 1: Goes to Mr. Mohamed FIRST!
+    requestedBy: recipient,
     createdAt: new Date().toISOString(),
+    approvedByDirectorAt: null,
+    dispatchedAt: null,
     receivedAt: null,
     receivedBy: null
   };
@@ -11187,12 +11933,9 @@ function handleSaveManualSiv(event) {
   updateAllUI();
   closeAddSivModal();
 
-  alert(
-    '🚚 تم إصدار إذن صرف الخامات (' + newSiv.id + ') بنجاح!\n\n' +
-    '• القسم المستلم: ' + deptName + ' | الشيف: ' + recipient + '\n' +
-    '• الأصناف: ' + validItems.length + ' خامات بإجمالي تكلفة: ' + grandTotal.toFixed(2) + ' ر.س\n\n' +
-    '⏳ الحالة الحالية: معلق بانتظار استلام ومطابقة الشيف.\n' +
-    '⚠️ تنبيه رقابي: لم يتم خصم الخامات من المستودع بعد، وستظل معلقة حتى يفتح الشيف محضر الاستلام ويضغط (اعتماد الاستلام والمطابقة).'
+  showSuccessNotice(
+    '📋 تم رفع طلب الصرف (' + newSiv.id + ') بنجاح!',
+    'أُرسل الطلب إلى مستر محمد للموافقة أولاً ثم للمستودع الرئيسي للتجهيز (لم يُخصم أي رصيد حتى استلام القسم).'
   );
 }
 
@@ -11207,15 +11950,21 @@ function openSivReceiptModal(sivId) {
   const container = document.getElementById('siv-receipt-details-container');
   if (!container) return;
 
+  const isPendingDirector = (siv.status === 'pending_director');
+  const isApprovedWarehouse = (siv.status === 'approved_for_warehouse');
   const isPending = (siv.status === 'pending_receipt');
   const isReceived = (siv.status === 'received' || siv.status === 'completed' || (!siv.status && siv.id));
   const isRejected = (siv.status === 'rejected');
 
   let statusBadgeHtml = '';
-  if (isPending) {
-    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 animate-pulse"><i class="fa-solid fa-clock ml-1"></i>بانتظار مطابقة واستلام الشيف</span>';
+  if (isPendingDirector) {
+    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-300"><i class="fa-solid fa-user-shield ml-1"></i>المرحلة 1: بانتظار موافقة مستر محمد</span>';
+  } else if (isApprovedWarehouse) {
+    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300"><i class="fa-solid fa-dolly ml-1"></i>المرحلة 2: معتمد — بانتظار تجهيز المستودع الرئيسي</span>';
+  } else if (isPending) {
+    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 animate-pulse"><i class="fa-solid fa-clock ml-1"></i>المرحلة 3: بانتظار مطابقة وقبول القسم</span>';
   } else if (isReceived) {
-    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300"><i class="fa-solid fa-circle-check ml-1"></i>تم الاستلام والخصم من المستودع بنجاح ✅</span>';
+    statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300"><i class="fa-solid fa-circle-check ml-1"></i>تم الاستلام — خُصم من المستودع وأُضيف لمخزون القسم ✅</span>';
   } else if (isRejected) {
     statusBadgeHtml = '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold border border-rose-300"><i class="fa-solid fa-ban ml-1"></i>إذن مرفوض / مرتجع للمستودع</span>';
   }
@@ -11240,6 +11989,47 @@ function openSivReceiptModal(sivId) {
       '</tr>'
     );
   }).join('');
+
+  if (isPendingDirector) {
+    actionsBlock =
+      '<div class="flex flex-col gap-2 pt-2">' +
+        '<button type="button" onclick="approveSivByDirector(\'' + siv.id + '\'); closeSivReceiptModal()" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md transition cursor-pointer">✅ موافقة مستر محمد وإرسال الطلب للمستودع الرئيسي</button>' +
+        '<button type="button" onclick="closeSivReceiptModal()" class="w-full py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">إغلاق</button>' +
+      '</div>';
+  } else if (isApprovedWarehouse) {
+    actionsBlock =
+      '<div class="flex flex-col gap-2 pt-2">' +
+        '<button type="button" onclick="dispatchSivFromWarehouse(\'' + siv.id + '\'); closeSivReceiptModal()" class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-md transition cursor-pointer">🚚 تم التجهيز — إرسال إذن استلام للقسم</button>' +
+        '<button type="button" onclick="closeSivReceiptModal()" class="w-full py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">إغلاق</button>' +
+      '</div>';
+  } else if (isPending) {
+    actionsBlock =
+      '<div class="flex flex-col gap-2 pt-2">' +
+        '<button type="button" onclick="confirmChefSivReceipt(\'' + siv.id + '\')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-98">' +
+          '<i class="fa-solid fa-circle-check text-base"></i>' +
+          '<span>✅ قبول ومطابقة إذن الاستلام (خصم من المستودع وإضافة لمخزون القسم)</span>' +
+        '</button>' +
+        '<div class="flex items-center gap-2">' +
+          '<button type="button" onclick="rejectChefSivReceipt(\'' + siv.id + '\')" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition cursor-pointer">' +
+            '<i class="fa-solid fa-ban ml-1"></i>' +
+            '<span>رفض الاستلام وإرجاع الخامات للمستودع</span>' +
+          '</button>' +
+          '<button type="button" onclick="closeSivReceiptModal()" class="px-5 py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">' +
+            'إغلاق' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  } else {
+    actionsBlock =
+      '<div class="flex items-center justify-between pt-2">' +
+        '<div class="text-xs text-slate-500">' +
+          (siv.receivedAt ? ('تم اعتماد الاستلام بتاريخ: <span class="font-mono font-bold">' + new Date(siv.receivedAt).toLocaleDateString('ar-SA') + '</span> بواسطة: <span class="font-bold text-purple-700">' + (siv.receivedBy || siv.chefName) + '</span>') : '') +
+        '</div>' +
+        '<button type="button" onclick="closeSivReceiptModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition cursor-pointer">' +
+          'إغلاق' +
+        '</button>' +
+      '</div>';
+  }
 
   container.innerHTML = 
     '<!-- Top Summary Card -->' +
@@ -11287,33 +12077,7 @@ function openSivReceiptModal(sivId) {
     '</div>' +
 
     '<!-- Action Buttons -->' +
-    (isPending ? (
-      '<div class="flex flex-col gap-2 pt-2">' +
-        '<button type="button" onclick="confirmChefSivReceipt(\'' + siv.id + '\')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-98">' +
-          '<i class="fa-solid fa-circle-check text-base"></i>' +
-          '<span>اعتماد الاستلام والمطابقة الفورية (خصم الخامات من المستودع) ✅</span>' +
-        '</button>' +
-
-        '<div class="flex items-center gap-2">' +
-          '<button type="button" onclick="rejectChefSivReceipt(\'' + siv.id + '\')" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition cursor-pointer">' +
-            '<i class="fa-solid fa-ban ml-1"></i>' +
-            '<span>رفض الاستلام وإرجاع الخامات للمستودع</span>' +
-          '</button>' +
-          '<button type="button" onclick="closeSivReceiptModal()" class="px-5 py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">' +
-            'إغلاق' +
-          '</button>' +
-        '</div>' +
-      '</div>'
-    ) : (
-      '<div class="flex items-center justify-between pt-2">' +
-        '<div class="text-xs text-slate-500">' +
-          (siv.receivedAt ? ('تم اعتماد الاستلام بتاريخ: <span class="font-mono font-bold">' + new Date(siv.receivedAt).toLocaleDateString('ar-SA') + '</span> بواسطة: <span class="font-bold text-purple-700">' + (siv.receivedBy || siv.chefName) + '</span>') : '') +
-        '</div>' +
-        '<button type="button" onclick="closeSivReceiptModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition cursor-pointer">' +
-          'إغلاق' +
-        '</button>' +
-      '</div>'
-    ));
+    actionsBlock;
 
   document.getElementById('modal-siv-receipt-inspection').classList.remove('hidden');
 }
@@ -11332,12 +12096,13 @@ function confirmChefSivReceipt(sivId) {
     return;
   }
 
-  // Stock check before deduction
+  // Stock check before deduction (with unit conversion!)
   const insufficientItems = [];
   (siv.items || []).forEach(it => {
     const inv = findMatchingInventoryItem(it.name);
-    if (!inv || (inv.qty < it.qty)) {
-      insufficientItems.push('• ' + it.name + ': المطلوب (' + it.qty + ') والمتاح حالياً بالمستودع (' + (inv ? inv.qty : 0) + ')');
+    const need = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
+    if (!inv || (Number(inv.qty || 0) < need)) {
+      insufficientItems.push('• ' + it.name + ': المطلوب (' + need + ') والمتاح حالياً بالمستودع (' + (inv ? inv.qty : 0) + ')');
     }
   });
 
@@ -11350,29 +12115,32 @@ function confirmChefSivReceipt(sivId) {
     return;
   }
 
-  // DEDUCT FROM WAREHOUSE INVENTORY NOW!
+  // Stage 4: DEDUCT FROM CENTRAL WAREHOUSE AND ADD TO DEPARTMENT SUB-INVENTORY NOW!
+  const targetDeptId = resolveDeptId(siv.deptId || siv.deptName);
   const stockLog = [];
   (siv.items || []).forEach(it => {
     const inv = findMatchingInventoryItem(it.name);
     if (inv) {
-      inv.qty = Number(Math.max(0, inv.qty - it.qty).toFixed(2));
-      stockLog.push('• ' + inv.name + ': خصم ' + it.qty + ' ' + (inv.unit || 'كجم') + ' ⬅️ الرصيد المتبقي بالمستودع: ' + inv.qty + ' ' + (inv.unit || 'كجم'));
+      const deductAmt = toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم');
+      inv.qty = Number(Math.max(0, Number(inv.qty || 0) - deductAmt).toFixed(3));
+      const deptItem = addStockToDeptInventory(targetDeptId, inv.name, deductAmt, inv.unit || it.unit || 'كجم', inv.unitCost || it.unitCost || 0);
+      stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ' + (inv.unit || 'كجم') + ' (متبقي بالمستودع: ' + inv.qty + ') ⬅️ أُضيف لمخزون ' + (siv.deptName || targetDeptId) + ' (رصيد القسم الآن: ' + deptItem.qty + ' ' + deptItem.unit + ')');
     }
   });
 
   siv.status = 'received';
   siv.receivedAt = new Date().toISOString();
   siv.receivedBy = siv.chefName || 'شيف القسم';
+  siv.transferredToDeptInventory = true;
 
   saveState();
   updateAllUI();
   closeSivReceiptModal();
+  if (window.activeWorkspaceDeptId) renderDeptWorkspaceBody(window.activeWorkspaceDeptId);
 
-  alert(
-    '🎉 تم بنجاح اعتماد الاستلام والمطابقة من الشيف (' + (siv.chefName || 'شيف القسم') + ')!\n\n' +
-    '📦 بيان خصم الخامات من المستودع الرئيسي:\n' +
-    stockLog.join('\n') + '\n\n' +
-    '✅ تم قيد تكلفة الخامات المنصرفة (' + (siv.totalCost || 0).toFixed(2) + ' ر.س) رسمياً في تكلفة التشغيل (COGS) وقائمة الأرباح والخسائر P&L.'
+  showSuccessNotice(
+    '✅ تم اعتماد استلام (' + siv.id + ') ونقل الخامات لمخزون ' + (siv.deptName || targetDeptId),
+    stockLog[0] || 'خُصم من المستودع الرئيسي وأُضيف لمخزون القسم بنجاح.'
   );
 }
 
@@ -11890,19 +12658,18 @@ function cleanArabicItemText(str) {
     .replace(/ى\b/g, 'ي');
 }
 
-function findMatchingInventoryItem(name) {
-  if (!name) return null;
+function findMatchingItemInList(list, name) {
+  if (!name || !Array.isArray(list) || list.length === 0) return null;
   const raw = String(name).trim();
   const n = cleanArabicItemText(raw);
   const nNoAl = n.replace(/^(ال|وال|فال|بال)/, '');
-  const inv = appState.inventory || [];
 
   // 1. Direct ID match or exact cleaned name match
-  let match = inv.find(i => i.id === raw || cleanArabicItemText(i.name) === n || cleanArabicItemText(i.name) === nNoAl);
+  let match = list.find(i => i.id === raw || cleanArabicItemText(i.name) === n || cleanArabicItemText(i.name) === nNoAl);
   if (match) return match;
 
   // 2. Starts with / prefix
-  match = inv.find(i => {
+  match = list.find(i => {
     const iname = cleanArabicItemText(i.name);
     const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
     return iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl) ||
@@ -11912,7 +12679,7 @@ function findMatchingInventoryItem(name) {
   if (match) return match;
 
   // 3. Substring match
-  match = inv.find(i => {
+  match = list.find(i => {
     const iname = cleanArabicItemText(i.name);
     const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
     return iname.includes(nNoAl) || nNoAl.includes(inameNoAl);
@@ -11923,12 +12690,16 @@ function findMatchingInventoryItem(name) {
   const keywords = ['دقيق', 'طحين', 'خميرة', 'سكر', 'ملح', 'زبدة', 'حليب', 'سمسم', 'زعتر', 'زيت', 'قشقوان', 'حلوم', 'عكاوي', 'شوكولاتة', 'صلصة', 'محسن', 'بيض'];
   for (const kw of keywords) {
     if (n.includes(kw)) {
-      match = inv.find(i => cleanArabicItemText(i.name).includes(kw));
+      match = list.find(i => cleanArabicItemText(i.name).includes(kw));
       if (match) return match;
     }
   }
 
   return null;
+}
+
+function findMatchingInventoryItem(name) {
+  return findMatchingItemInList(appState.inventory || [], name);
 }
 
 function getSelectedPwoRecipeObj() {
@@ -12115,8 +12886,8 @@ function onModalPwoRecipeChange() {
   }
 }
 
-// Calculate Maximum Feasible Production based on Central Warehouse Inventory (Bottleneck Analysis)
-function calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch) {
+// Calculate Maximum Feasible Production based on Department Sub-Inventory (or Central Warehouse if deptId omitted)
+function calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch, deptId) {
   if (!recipe) return { feasibleBatches: 0, feasiblePieces: 0, feasibleBags: 0, bottleneckIng: null };
   const baseIngredients = parseRecipeIngredients(recipe.rawIngredients);
   let minBatches = Infinity;
@@ -12135,17 +12906,17 @@ function calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch) {
       reqPerBatch = reqPerBatch / 1000;
     }
 
-    const inv = findMatchingInventoryItem(ing.name);
-    const availableStock = inv ? inv.qty : 0;
+    const inv = deptId ? findDeptInventoryItem(deptId, ing.name) : findMatchingInventoryItem(ing.name);
+    const availableStock = inv ? toInventoryUnitQty(inv.qty || 0, inv.unit || unit, unit) : 0;
     const canMakeBatches = reqPerBatch > 0 ? (availableStock / reqPerBatch) : 0;
 
     if (canMakeBatches < minBatches) {
       minBatches = canMakeBatches;
       bottleneckIng = {
         name: ing.name,
-        invName: inv ? inv.name : 'غير مسجل بالمستودع',
-        stock: availableStock,
-        unit: inv ? (inv.unit || unit) : unit,
+        invName: inv ? inv.name : (deptId ? 'غير متوفر بمخزون القسم' : 'غير مسجل بالمستودع'),
+        stock: Number(availableStock.toFixed(3)),
+        unit: unit,
         reqPerBatch: Number(reqPerBatch.toFixed(3)),
         canMakeBatches: canMakeBatches
       };
@@ -12163,6 +12934,36 @@ function calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch) {
     feasibleBags,
     bottleneckIng
   };
+}
+
+function requestShortageSivFromPwoDraft() {
+  const deptId = resolveDeptId(document.getElementById('modal-pwo-dept')?.value || '');
+  const rows = window.lastPwoCalculatedIngredients || [];
+  const prefill = [];
+
+  rows.forEach(r => {
+    if (r.hasDeptStock) return;
+    const centralInv = findMatchingInventoryItem(r.name);
+    const unit = centralInv ? (centralInv.unit || r.unit || 'كجم') : (r.unit || 'كجم');
+    const reqInUnit = toInventoryUnitQty(r.amount, r.unit || 'كجم', unit);
+    const haveInUnit = toInventoryUnitQty(r.deptStock || 0, r.unit || 'كجم', unit);
+    const rawDiff = Math.max(0, reqInUnit - haveInUnit);
+    const deficit = rawDiff > 0 ? Number((Math.ceil(rawDiff * 1000) / 1000).toFixed(3)) : 0;
+    if (deficit > 0) {
+      const unitCost = centralInv ? Number(centralInv.unitCost || 0) : Number(r.unitCost || 0);
+      prefill.push({
+        name: centralInv ? centralInv.name : r.name,
+        availableQty: centralInv ? Number(centralInv.qty || 0) : 0,
+        qty: deficit,
+        unit: unit,
+        unitCost: unitCost,
+        totalCost: Number((deficit * unitCost).toFixed(2))
+      });
+    }
+  });
+
+  closeAddPwoModal();
+  openAddSivModal(deptId, prefill.length > 0 ? prefill : undefined);
 }
 
 function applyMaxFeasibleBags(feasibleBags) {
@@ -12201,7 +13002,8 @@ function updateModalRecipePreview() {
   const defaults = getRecipePackagingDefaults(recipe);
   const unitName = defaults.unitName;
 
-  // 1. Calculate and scale ingredients
+  // 1. Calculate and scale ingredients (Compare vs Dept Sub-Inventory AND Central Warehouse)
+  const selectedDeptId = resolveDeptId(document.getElementById('modal-pwo-dept')?.value || (recipe.dept || ''));
   const baseIngredients = parseRecipeIngredients(recipe.rawIngredients);
   let totalCost = 0;
   const rows = [];
@@ -12212,7 +13014,8 @@ function updateModalRecipePreview() {
     const rawUnit = ing.unit || 'كجم';
 
     const invItem = findMatchingInventoryItem(ing.name);
-    const invUnit = invItem ? (invItem.unit || 'كجم') : (rawUnit === 'جم' && rawScaled >= 1000 ? 'كجم' : rawUnit);
+    const deptItem = findDeptInventoryItem(selectedDeptId, ing.name);
+    const invUnit = invItem ? (invItem.unit || 'كجم') : (deptItem ? (deptItem.unit || 'كجم') : (rawUnit === 'جم' && rawScaled >= 1000 ? 'كجم' : rawUnit));
 
     // Exact quantity in inventory unit (so 200g compared against kg inventory = 0.200 kg, NEVER 200 kg!)
     const invQtyNeeded = toInventoryUnitQty(rawScaled, rawUnit, invUnit);
@@ -12226,11 +13029,13 @@ function updateModalRecipePreview() {
     }
 
     const stock = invItem ? Number(invItem.qty || 0) : 0;
-    const unitCost = invItem ? Number(invItem.unitCost || 0) : 0;
+    const deptStock = deptItem ? toInventoryUnitQty(deptItem.qty || 0, deptItem.unit || invUnit, invUnit) : 0;
+    const unitCost = invItem ? Number(invItem.unitCost || 0) : (deptItem ? Number(deptItem.unitCost || 0) : 0);
     const cost = Number((invQtyNeeded * unitCost).toFixed(2));
     totalCost += cost;
 
-    const isSufficient = isWater || (invItem && stock >= invQtyNeeded);
+    const hasDeptStock = isWater || (deptItem && deptStock >= invQtyNeeded);
+    const isSufficient = isWater || hasDeptStock || (invItem && stock >= invQtyNeeded);
 
     rows.push({
       name: ing.name,
@@ -12240,51 +13045,51 @@ function updateModalRecipePreview() {
       displayUnit: displayUnit,
       displayGrams: displayGrams,
       stock: stock,
+      deptStock: deptStock,
+      hasDeptStock: hasDeptStock,
       unitCost: unitCost,
       cost: cost,
       isSufficient: isSufficient,
-      invName: invItem ? invItem.name : (isWater ? 'مياه خط الإنتاج' : 'غير مسجل بالمستودع')
+      invName: invItem ? invItem.name : (deptItem ? deptItem.name : (isWater ? 'مياه خط الإنتاج' : 'غير مسجل بالمستودع'))
     });
   });
 
-  const deficientRows = rows.filter(r => !r.isSufficient);
-  const hasDeficit = deficientRows.length > 0;
+  const deptDeficientRows = rows.filter(r => !r.hasDeptStock);
+  const centralDeficientRows = rows.filter(r => !r.isSufficient);
+  const hasDeptDeficit = deptDeficientRows.length > 0;
+  const hasDeficit = hasDeptDeficit || centralDeficientRows.length > 0;
   const kgVal = Number((parseFloat(document.getElementById('modal-pwo-kg')?.value) || (multiplier * getRecipeBaseFlourKg(recipe))).toFixed(2));
 
-  // 2. Bottleneck Capacity Suggestion Card
+  // 2. Bottleneck Capacity Suggestion + 1-Click Requisition Card
   if (suggestionBox) {
-    if (hasDeficit) {
-      const feasible = calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch);
-      if (feasible.feasibleBags > 0 && feasible.feasibleBags < bags) {
-        suggestionBox.innerHTML = 
-          '<div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-400 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-xs mt-2">' +
-            '<div class="flex items-center gap-2.5">' +
-              '<div class="w-9 h-9 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg font-black shrink-0 shadow-2xs">' +
-                '⚡' +
+    if (hasDeptDeficit) {
+      const feasibleDept = calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch, selectedDeptId);
+      const deptObj = getDeptObj(selectedDeptId);
+      const scaleBtnHtml = (feasibleDept.feasibleBags > 0 && feasibleDept.feasibleBags < bags)
+        ? '<button type="button" onclick="applyMaxFeasibleBags(' + feasibleDept.feasibleBags + ')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-black rounded-xl text-xs shadow-xs transition shrink-0 cursor-pointer">⚡ تصغير لـ ' + feasibleDept.feasibleBags.toLocaleString() + ' كيس (المتاح بالقسم)</button>'
+        : '';
+
+      suggestionBox.innerHTML =
+        '<div class="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-2 border-rose-300 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-xs mt-2">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<div class="w-9 h-9 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-lg font-black shrink-0 shadow-2xs">⛔</div>' +
+            '<div>' +
+              '<div class="font-black text-rose-950 text-xs sm:text-sm">' +
+                'مخزون (' + escapeHtmlSafe(deptObj.name) + ') لا يكفي لإنشاء أمر التصنيع!' +
               '</div>' +
-              '<div>' +
-                '<div class="font-black text-amber-950 text-xs sm:text-sm">' +
-                  'المتاح تصنيعه بالمستودع حالياً: <span class="text-amber-700 underline underline-offset-4">' + feasible.feasibleBags.toLocaleString() + ' كيس فقط</span> (بدلاً من ' + bags.toLocaleString() + ' كيس)' +
-                '</div>' +
-                '<p class="text-[11px] text-amber-800 mt-0.5">' +
-                  'الخامة الحاكمة للحد الأقصى: <strong>' + (feasible.bottleneckIng ? feasible.bottleneckIng.name : 'الخامات') + '</strong> (الرصيد المتاح: ' + (feasible.bottleneckIng ? feasible.bottleneckIng.stock : 0) + ' ' + (feasible.bottleneckIng ? feasible.bottleneckIng.unit : '') + ' يكفي لـ ' + feasible.feasibleBags.toLocaleString() + ' كيس / ' + feasible.feasibleBatches + ' عجنات).' +
-                '</p>' +
-              '</div>' +
+              '<p class="text-[11px] text-rose-800 mt-0.5">' +
+                'يوجد عجز في <strong>' + deptDeficientRows.length + '</strong> خامة بمخزون القسم (الحاكم: <strong>' + (feasibleDept.bottleneckIng ? feasibleDept.bottleneckIng.name : '') + '</strong> — المتاح بالقسم يكفي لـ ' + feasibleDept.feasibleBags.toLocaleString() + ' كيس). يجب طلب إذن صرف من المستودع أولاً.' +
+              '</p>' +
             '</div>' +
-            '<button type="button" onclick="applyMaxFeasibleBags(' + feasible.feasibleBags + ')" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-black rounded-xl text-xs shadow-md transition transform active:scale-95 shrink-0 flex items-center gap-1.5 cursor-pointer">' +
-              '<i class="fa-solid fa-wand-magic-sparkles"></i>' +
-              '<span>تعديل الطلبية إلى ' + feasible.feasibleBags.toLocaleString() + ' كيس تلقائياً ⚡</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 flex-wrap shrink-0">' +
+            '<button type="button" onclick="requestShortageSivFromPwoDraft()" class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 text-white font-black rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">' +
+              '<i class="fa-solid fa-clipboard-list"></i>' +
+              '<span>📋 عمل طلب صرف خامات للقسم الآن</span>' +
             '</button>' +
-          '</div>';
-      } else if (feasible.feasibleBags === 0) {
-        suggestionBox.innerHTML = 
-          '<div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-xs text-rose-950 flex items-center gap-2.5 shadow-xs mt-2 font-bold">' +
-            '<i class="fa-solid fa-triangle-exclamation text-rose-600 text-lg"></i>' +
-            '<span>الرصيد المتوفر بالمستودع هو (0) للخامة الحاكمة: <strong>' + (feasible.bottleneckIng ? feasible.bottleneckIng.name : '') + '</strong>. لا يمكن تصنيع أي كمية حتى يتم استلام وتوريد الخامات (GRN).</span>' +
-          '</div>';
-      } else {
-        suggestionBox.innerHTML = '';
-      }
+            scaleBtnHtml +
+          '</div>' +
+        '</div>';
     } else {
       suggestionBox.innerHTML = '';
     }
@@ -12301,13 +13106,13 @@ function updateModalRecipePreview() {
         '<span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">' + multiplier.toFixed(3) + ' عجنة</span>' +
       '</div>';
 
-    if (hasDeficit) {
+    if (hasDeptDeficit) {
       summaryBox.innerHTML =
         '<div class="flex flex-col gap-2 w-full">' +
           mainSummaryLine +
           '<div class="bg-rose-50 border border-rose-300 text-rose-950 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between">' +
-            '<span class="flex items-center gap-1.5"><i class="fa-solid fa-ban text-rose-600 text-base"></i> ⛔ رقابة المستودع: يوجد عجز في (' + deficientRows.length + ') خامات بالمستودع المركزي - التصنيع محظور حتى التوريد!</span>' +
-            '<span class="text-[10px] bg-rose-200/80 text-rose-950 px-2 py-0.5 rounded-md font-mono font-black">أمر معطل</span>' +
+            '<span class="flex items-center gap-1.5"><i class="fa-solid fa-ban text-rose-600 text-base"></i> ⛔ رقابة مخزون القسم: يوجد عجز في (' + deptDeficientRows.length + ') خامة بمخزون القسم — أمر التصنيع ممنوع حتى يتم الصرف والاستلام بالقسم!</span>' +
+            '<span class="text-[10px] bg-rose-200/80 text-rose-950 px-2 py-0.5 rounded-md font-mono font-black">مخزون القسم غير كافٍ</span>' +
           '</div>' +
         '</div>';
     } else {
@@ -12318,12 +13123,12 @@ function updateModalRecipePreview() {
   // 4. Update Submit Button State
   const submitBtn = document.getElementById('pwo-submit-btn');
   if (submitBtn) {
-    if (hasDeficit) {
+    if (hasDeptDeficit) {
       submitBtn.className = 'w-full mt-2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer';
-      submitBtn.innerHTML = '<i class="fa-solid fa-ban text-sm"></i><span>⛔ عجز في مخزون الخامات بالمستودع - إصدار أمر التصنيع محظور</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-ban text-sm"></i><span>⛔ مخزون القسم غير كافٍ - يلزم طلب إذن صرف خامات للقسم أولاً</span>';
     } else {
       submitBtn.className = 'w-full mt-2 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer';
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i><span>🚀 اعتماد وإصدار أمر التصنيع وتوجيهه للقسم فوراً</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i><span>🚀 اعتماد وإصدار أمر التصنيع (مخزون القسم جاهز ✅)</span>';
     }
   }
 
@@ -12347,7 +13152,7 @@ function updateModalRecipePreview() {
         '<tr class="text-slate-500 border-b border-slate-200 bg-slate-50 font-bold">' +
           '<th class="py-2 px-2.5">الخامة المطلوبة</th>' +
           '<th class="py-2 px-2.5 text-center">الكمية (بالجرام / الكيلو)</th>' +
-          '<th class="py-2 px-2.5 text-center">رصيد المستودع</th>' +
+          '<th class="py-2 px-2.5 text-center">رصيد القسم / المستودع</th>' +
           '<th class="py-2 px-2.5 text-center">حالة التوفر</th>' +
           '<th class="py-2 px-2.5 text-center">التكلفة (ر.س)</th>' +
         '</tr>' +
@@ -12358,6 +13163,9 @@ function updateModalRecipePreview() {
     const qtyLabel = (r.displayGrams !== null && r.displayGrams !== undefined)
       ? (r.displayGrams.toLocaleString() + ' جم (' + Number((r.displayGrams / 1000).toFixed(3)) + ' كجم)')
       : (r.amount.toLocaleString() + ' ' + r.unit);
+    const stockCell = r.invName === 'مياه خط الإنتاج'
+      ? 'متوفر دائم'
+      : ('<span class="font-black ' + (r.hasDeptStock ? 'text-emerald-700' : 'text-amber-700') + '">قسم: ' + (r.deptStock || 0) + '</span> / <span class="text-slate-500">مستودع: ' + r.stock.toLocaleString() + ' ' + r.unit + '</span>');
     tableHtml += 
       '<tr class="hover:bg-amber-50/40 transition">' +
         '<td class="py-2 px-2.5 font-bold text-slate-900">' +
@@ -12367,13 +13175,16 @@ function updateModalRecipePreview() {
         '<td class="py-2 px-2.5 text-center font-mono font-bold text-amber-700 bg-amber-50/30 rounded-lg">' +
           qtyLabel +
         '</td>' +
-        '<td class="py-2 px-2.5 text-center font-mono text-slate-600">' +
-          (r.invName === 'مياه خط الإنتاج' ? 'متوفر دائم' : (r.stock.toLocaleString() + ' ' + r.unit)) +
+        '<td class="py-2 px-2.5 text-center font-mono text-[11px]">' +
+          stockCell +
         '</td>' +
         '<td class="py-2 px-2.5 text-center">' +
-          (r.isSufficient ? 
-            '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check"></i>متوفر ✅</span>' :
-            '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>عجز بالمستودع ⚠️</span>'
+          (r.hasDeptStock ?
+            '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check"></i>جاهز بمخزون القسم ✅</span>' :
+            (r.isSufficient ?
+              '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">متوفر بالمستودع (يحتاج صرف للقسم)</span>' :
+              '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>عجز بالمستودع ⚠️</span>'
+            )
           ) +
         '</td>' +
         '<td class="py-2 px-2.5 text-center font-mono font-bold text-slate-800">' +
@@ -12420,22 +13231,23 @@ function handleCreatePWO(event) {
   const estCost = window.lastPwoEstimatedCost || 0;
   const bagUnitCost = bags > 0 && estCost > 0 ? Number((estCost / bags).toFixed(2)) : 2.0;
 
-  // STRICT INVENTORY GUARD: Block PWO only if an ingredient actually lacks stock
-  const deficientItems = calculated.filter(r => !r.isSufficient);
-  if (deficientItems.length > 0) {
-    const list = deficientItems.map(d => 
-      '• ' + d.name + ': المطلوب ' + d.amount + ' ' + d.unit + ' | المتوفر بالمستودع: ' + (d.stock || 0) + ' ' + d.unit + ' (عجز: ' + ((d.amount || 0) - (d.stock || 0)).toFixed(3) + ' ' + d.unit + ')'
-    ).join('\n');
+  // STRICT DEPARTMENT SUB-INVENTORY GUARD: Cannot create a PWO unless THIS department's own stock is sufficient!
+  const deptDeficientItems = calculated.filter(r => !r.hasDeptStock);
+  if (deptDeficientItems.length > 0) {
+    const deptName = dept ? dept.name : deptId;
+    const list = deptDeficientItems.map(d => {
+      const shortage = Math.max(0, (d.amount || 0) - (d.deptStock || 0)).toFixed(3);
+      return '• ' + d.name + ': المطلوب ' + d.amount + ' ' + d.unit + ' | المتاح بمخزون (' + deptName + '): ' + (d.deptStock || 0) + ' ' + d.unit + ' (عجز بالقسم: ' + shortage + ' ' + d.unit + ')';
+    }).join('\n');
 
     alert(
-      '⛔ حظر إصدار أمر التصنيع!\n' +
-      'قاعدة التشغيل الصارمة لمصنع فتات: لا يمكن إصدار أمر تصنيع بدون توفر رصيد كافٍ من كامل الخامات بالمستودع المركزي.\n\n' +
-      '⚠️ تم رصد عجز في الخامات التالية بالمستودع:\n' +
+      '⛔ ممنوع إنشاء أمر التصنيع!\n' +
+      'قاعدة التشغيل الصارمة: يجب أن يكون مخزون (' + deptName + ') كافياً أولاً قبل إنشاء أي أمر تصنيع.\n\n' +
+      '⚠️ الخامات الناقصة في مخزون القسم:\n' +
       list + '\n\n' +
-      '❌ تم إيقاف أمر التصنيع ولن يخرج للشيف.\n' +
-      '💡 الحل التشغيلي: يرجى استلام وتوريد الخامات الناقصة أولاً عبر إذن استلام بضاعة (GRN) لتغذية المستودع.'
+      '💡 الإجراء المطلوب: اضغط على زر (📋 عمل طلب صرف خامات للقسم الآن) لطلبها من المستودع الرئيسي (موافقة مستر محمد ⬅️ تجهيز المستودع ⬅️ استلام القسم) ثم أعد إصدار أمر التصنيع.'
     );
-    return;
+    return false;
   }
 
   const newId = 'PWO-' + (1000 + appState.workOrders.length + 1);
@@ -13259,10 +14071,10 @@ function handleConfirmCompletePwo(e) {
   const order = appState.workOrders.find(o => o.id === orderId);
   if (!order) return;
 
-  // Auto-issue & deduct raw materials from Warehouse if SIV wasn't already issued manually
-  if (!order.sivCreated) {
-    const okSiv = executePwoSivDeduction(order, true);
-    if (!okSiv) return;
+  // Auto-deduct raw materials strictly from DEPARTMENT SUB-INVENTORY (never Central Warehouse!)
+  if (!order.sivCreated && !order.deductedFromDept) {
+    const okDeptDeduct = executePwoSivDeduction(order, false);
+    if (!okDeptDeduct) return;
   }
 
   const planned = getPwoPlannedBags(order);
@@ -13903,119 +14715,82 @@ function handleSaveSupplierPayment(e) {
 }
 
 function executePwoSivDeduction(order, silent) {
-  if (!order || order.sivCreated) return true;
+  if (!order || order.sivCreated || order.deductedFromDept) return true;
 
-  let itemsToDeduct = order.calculatedIngredients;
-  if (!itemsToDeduct || itemsToDeduct.length === 0) {
-    const recipes = appState.recipes || [];
-    const recipe = recipes.find(r => r.id === order.recipeId);
-    if (recipe) {
-      const baseIngredients = parseRecipeIngredients(recipe.rawIngredients);
-      itemsToDeduct = baseIngredients.map(ing => {
-        const rawScaled = ing.amount * (order.multiplier || 1);
-        const inv = findMatchingInventoryItem(ing.name);
-        const targetUnit = inv ? (inv.unit || 'كجم') : ((ing.unit === 'جم' && rawScaled >= 1000) ? 'كجم' : ing.unit);
-        return {
-          name: ing.name,
-          amount: toInventoryUnitQty(rawScaled, ing.unit, targetUnit),
-          unit: targetUnit
-        };
-      });
-    }
-  }
+  const deptId = resolveDeptId(order.deptId || order.deptName);
+  const deptName = order.deptName || getDeptObj(deptId).name;
+  const itemsToDeduct = getPwoRequiredIngredientsNormalized(order);
 
-  // STRICT INVENTORY GUARD: Verify full stock availability in inventory units
+  // STRICT DEPARTMENT SUB-INVENTORY GUARD: PWO deducts ONLY from this department's own stock!
   const deficits = [];
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
       const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
       if (isWater) return;
 
-      const invItem = findMatchingInventoryItem(ing.name);
-      const reqQty = invItem ? toInventoryUnitQty(ing.amount, ing.unit || 'كجم', invItem.unit || 'كجم') : (Number(ing.amount) || 0);
-      const unit = invItem ? (invItem.unit || ing.unit || 'كجم') : (ing.unit || 'كجم');
+      const deptItem = findDeptInventoryItem(deptId, ing.name);
+      const unit = deptItem ? (deptItem.unit || ing.unit || 'كجم') : (ing.unit || 'كجم');
+      const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', unit);
+      const deptHave = deptItem ? Number(deptItem.qty || 0) : 0;
 
-      if (!invItem) {
-        deficits.push('• ' + ing.name + ': غير مسجلة في المستودع المركزي (المطلوب: ' + reqQty + ' ' + unit + ')');
-      } else if (Number(invItem.qty || 0) < reqQty) {
-        deficits.push('• ' + invItem.name + ': المطلوب ' + reqQty + ' ' + unit + ' | المتاح بالمستودع ' + invItem.qty + ' ' + unit + ' (عجز: ' + (reqQty - invItem.qty).toFixed(3) + ' ' + unit + ')');
+      if (!deptItem || deptHave < reqQty) {
+        deficits.push('• ' + ing.name + ': المطلوب ' + reqQty + ' ' + unit + ' | المتاح بمخزون (' + deptName + '): ' + deptHave + ' ' + unit);
       }
     });
   }
 
   if (deficits.length > 0) {
-    alert(
-      '⛔ تعذر صرف الخامات لأمر التصنيع ' + order.id + '!\n' +
-      'أمين المستودع لا يملك الخامات المطلوبة بالمستودع الرئيسي:\n\n' +
-      deficits.join('\n') + '\n\n' +
-      '❌ تم إلغاء الصرف، ولن يتم خصم أي كميات حتى تتوفر الخامات.'
-    );
+    if (!silent) {
+      alert(
+        '⛔ تعذر تشغيل أمر التصنيع ' + order.id + '!\n' +
+        'يُخصم أمر التصنيع من مخزون القسم (' + deptName + ') فقط — ولا يُخصم مباشرة من المستودع الرئيسي.\n\n' +
+        'الخامات الناقصة داخل مخزون القسم:\n' +
+        deficits.join('\n') + '\n\n' +
+        '💡 اطلب صرف الخامات من المستودع الرئيسي أولاً (يمر بموافقة مستر محمد ⬅️ المستودع ⬅️ قبول الاستلام بالقسم).'
+      );
+      openDeptPwoDetailModal(order.id);
+    }
     return false;
   }
 
   let totalCost = 0;
-  const issuedItems = [];
+  const deptDeductionLog = [];
 
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
-      const invItem = findMatchingInventoryItem(ing.name);
       const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
-      const rawUnit = ing.unit || 'كجم';
-
-      if (invItem) {
-        const deductAmt = toInventoryUnitQty(ing.amount, rawUnit, invItem.unit || 'كجم');
-        invItem.qty = Number(Math.max(0, (Number(invItem.qty) || 0) - deductAmt).toFixed(3));
-        const cost = Number((deductAmt * (invItem.unitCost || 0)).toFixed(2));
+      if (isWater) return;
+      const deptItem = findDeptInventoryItem(deptId, ing.name);
+      if (deptItem) {
+        const deductAmt = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', deptItem.unit || 'كجم');
+        deptItem.qty = Number(Math.max(0, Number(deptItem.qty || 0) - deductAmt).toFixed(3));
+        const cost = Number((deductAmt * Number(deptItem.unitCost || 0)).toFixed(2));
         totalCost += cost;
-        issuedItems.push({
-          name: invItem.name,
+        deptDeductionLog.push({
+          name: deptItem.name,
           qty: deductAmt,
-          unit: invItem.unit || rawUnit,
+          unit: deptItem.unit || 'كجم',
+          remainingDeptQty: deptItem.qty,
           cost: cost
-        });
-      } else if (!isWater) {
-        issuedItems.push({
-          name: ing.name,
-          qty: Number(ing.amount) || 0,
-          unit: rawUnit,
-          cost: 0
         });
       }
     });
   }
 
-  const newSivId = 'SIV-' + (500 + (appState.issues || []).length + 1);
-  if (!appState.issues) appState.issues = [];
-  appState.issues.unshift({
-    id: newSivId,
-    date: order.date,
-    pwoId: order.id,
-    deptName: order.deptName,
-    chefName: order.chefName,
-    items: issuedItems,
-    totalCost: Number(totalCost.toFixed(2)),
-    status: 'received',
-    receiver: order.chefName,
-    issuer: 'أمين المستودع المركزي',
-    notes: 'صرف خامات أمر تصنيع ' + order.id + ' (' + order.targetQty + ')'
-  });
-
   order.sivCreated = true;
+  order.deductedFromDept = true;
+  order.status = 'in_progress';
+  order.deptAcceptedAt = new Date().toISOString();
+  order.deptDeductionLog = deptDeductionLog;
+  if (totalCost > 0) order.actualMaterialCost = Number(totalCost.toFixed(2));
 
   if (!silent) {
     saveState();
     updateAllUI();
-    const report = formatSivStockReport(issuedItems);
-    const lowWarningText = report.lowAlerts.length > 0 ? ('\n\n🚨 تحذيرات حدود الأمان بالمستودع:\n' + report.lowAlerts.join('\n')) : '';
-    alert(
-      '🎉 تم خصم وصرف الخامات بنجاح من المستودع المركزي!\n' +
-      'رقم إذن الصرف: ' + newSivId + ' (أمر تصنيع: ' + order.id + ')\n' +
-      'إجمالي القيمة المصروفة: ' + totalCost.toFixed(2) + ' ر.س\n\n' +
-      '📋 بيان الأرصدة المتبقية بالمستودع:\n' +
-      report.lines.join('\n') +
-      lowWarningText
+    showSuccessNotice(
+      '✅ تم قبول أمر التصنيع (' + order.id + ') والخصم من مخزون (' + deptName + ')',
+      deptDeductionLog.slice(0, 2).map(l => l.name + ': -' + l.qty + ' ' + l.unit + ' (متبقي بالقسم: ' + l.remainingDeptQty + ')').join(' | ')
     );
-    showSuccessNotice('تم صرف الخامات بنجاح من المستودع (' + newSivId + ')', report.lines.slice(0, 3).join(' | '));
   }
   return true;
 }
@@ -14023,11 +14798,7 @@ function executePwoSivDeduction(order, silent) {
 function convertPwoToSiv(pwoId) {
   const order = appState.workOrders.find(o => o.id === pwoId);
   if (!order) return;
-  if (order.sivCreated) {
-    alert('تم بالفعل إصدار إذن صرف خامات لهذا الأمر سابقاً.');
-    return;
-  }
-  executePwoSivDeduction(order, false);
+  openDeptPwoDetailModal(order.id);
 }
 
 function sharePwoWhatsApp(id) {
@@ -14349,7 +15120,7 @@ function printPettySlip(id) {
 function printPnlReport() {
   const periodLabel = MONTH_NAMES_AR[appState.selectedMonth] + ' ' + appState.selectedYear;
   const monthRevenues = appState.revenues.filter(r => matchesSelectedPeriod(r.date));
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!s.status || s.status === 'received' || s.status === 'completed'));
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date));
 
   const rev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
@@ -14436,6 +15207,9 @@ function closePrintModal() {
 function updateAllUI() {
   populateDropdowns();
   renderDepartmentStations();
+  renderDirectorSivApprovals();
+  renderWarehouseSivDispatchBox();
+  if (window.activeWorkspaceDeptId) renderDeptWorkspaceBody(window.activeWorkspaceDeptId);
   renderDashboard();
   renderPnl();
   renderPettyCashTable();
@@ -14458,7 +15232,7 @@ function updateAllUI() {
 
 function renderDashboard() {
   const monthRevenues = appState.revenues.filter(r => matchesSelectedPeriod(r.date));
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!s.status || s.status === 'received' || s.status === 'completed'));
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date));
 
   const totalRev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
@@ -14511,7 +15285,7 @@ function updatePnlCalculations() {
 
 function renderPnl() {
   const monthRevenues = appState.revenues.filter(r => matchesSelectedPeriod(r.date));
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!s.status || s.status === 'received' || s.status === 'completed'));
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date));
 
   const rev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
@@ -14726,10 +15500,10 @@ function renderWorkOrdersTable() {
         '</select>' +
       '</td>' +
       '<td class="py-3 px-3 text-center">' +
-        (o.sivCreated ? 
-          '<span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold"><i class="fa-solid fa-check ml-1"></i>تم صرف الخامات</span>' :
-          '<button onclick="convertPwoToSiv(\'' + o.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition flex items-center gap-1 mx-auto">' +
-            '<i class="fa-solid fa-truck-ramp-box"></i><span>صرف الخامات</span>' +
+        (o.deductedFromDept || o.sivCreated ? 
+          '<button type="button" onclick="openDeptPwoDetailModal(\'' + o.id + '\')" class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-check ml-1"></i>تم الخصم من القسم</button>' :
+          '<button type="button" onclick="openDeptPwoDetailModal(\'' + o.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition flex items-center gap-1 mx-auto cursor-pointer">' +
+            '<i class="fa-solid fa-magnifying-glass"></i><span>تنفيذ / فحص مخزون القسم</span>' +
           '</button>'
         ) +
       '</td>' +
@@ -14902,6 +15676,8 @@ function renderSivTable() {
 
   tbody.innerHTML = monthIssues.map(s => {
     const hasImg = !!s.imageAttachment;
+    const isPendingDirector = (s.status === 'pending_director');
+    const isApprovedWarehouse = (s.status === 'approved_for_warehouse');
     const isPending = (s.status === 'pending_receipt');
     const isReceived = (s.status === 'received' || s.status === 'completed' || (!s.status && s.id));
     const isRejected = (s.status === 'rejected');
@@ -14909,11 +15685,17 @@ function renderSivTable() {
     let statusBadge = '';
     let actionBtn = '';
 
-    if (isPending) {
-      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-300 inline-flex items-center gap-1 animate-pulse"><i class="fa-solid fa-clock-rotate-left"></i>بانتظار استلام الشيف</span>';
+    if (isPendingDirector) {
+      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-300 inline-flex items-center gap-1"><i class="fa-solid fa-user-shield"></i>بانتظار موافقة مستر محمد</span>';
+      actionBtn = '<button type="button" onclick="approveSivByDirector(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>✅ موافقة المدير</span></button>';
+    } else if (isApprovedWarehouse) {
+      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-bold border border-orange-300 inline-flex items-center gap-1"><i class="fa-solid fa-dolly"></i>معتمد — عند المستودع للتجهيز</span>';
+      actionBtn = '<button type="button" onclick="dispatchSivFromWarehouse(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>🚚 تجهيز وإرسال للقسم</span></button>';
+    } else if (isPending) {
+      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-300 inline-flex items-center gap-1 animate-pulse"><i class="fa-solid fa-clock-rotate-left"></i>بانتظار مطابقة واستلام القسم</span>';
       actionBtn = '<button onclick="openSivReceiptModal(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition flex items-center gap-1.5 mx-auto cursor-pointer"><i class="fa-solid fa-clipboard-check"></i><span>مطابقة واستلام 📥</span></button>';
     } else if (isReceived) {
-      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-300 inline-flex items-center gap-1"><i class="fa-solid fa-circle-check"></i>تم الاستلام والخصم ✅</span>';
+      statusBadge = '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-300 inline-flex items-center gap-1"><i class="fa-solid fa-circle-check"></i>تم الاستلام وإضافة لمخزون القسم ✅</span>';
       actionBtn = '<button onclick="openSivReceiptModal(\'' + s.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1 mx-auto cursor-pointer"><i class="fa-solid fa-eye"></i><span>محضر الفحص</span></button>';
     } else if (isRejected) {
       statusBadge = '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold border border-rose-300 inline-flex items-center gap-1"><i class="fa-solid fa-ban"></i>مرفوض / مرتجع</span>';
@@ -15096,7 +15878,7 @@ function initChart() {
   if (!ctx) return;
 
   const monthRevenues = appState.revenues.filter(r => matchesSelectedPeriod(r.date));
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!s.status || s.status === 'received' || s.status === 'completed'));
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date));
 
   const rev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
@@ -15147,7 +15929,7 @@ function initChart() {
 function updateChart() {
   if (!chartInstance) return;
   const monthRevenues = appState.revenues.filter(r => matchesSelectedPeriod(r.date));
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!s.status || s.status === 'received' || s.status === 'completed'));
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date));
 
   const rev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
