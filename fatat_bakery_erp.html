@@ -3148,7 +3148,7 @@
         </h3>
         <button onclick="closeAddPwoModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleCreatePWO(event)" class="flex flex-col gap-3">
+      <form onsubmit="handleCreatePWO(event)" novalidate class="flex flex-col gap-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">القسم الإنتاجي:</label>
@@ -3235,31 +3235,35 @@
           </div>
 
           <!-- Unit Selector Tabs -->
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="pwo-unit-btn-bag" onclick="setPwoActiveUnit('bag')" class="py-2 px-3 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1.5 bg-amber-600 text-white border-amber-600 shadow-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" id="pwo-unit-btn-bag" onclick="setPwoActiveUnit('bag')" class="py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-amber-600 text-white border-amber-600 shadow-xs">
               <i class="fa-solid fa-box-archive"></i>
               <span>بالكيس (Bags)</span>
             </button>
-            <button type="button" id="pwo-unit-btn-piece" onclick="setPwoActiveUnit('piece')" class="py-2 px-3 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+            <button type="button" id="pwo-unit-btn-piece" onclick="setPwoActiveUnit('piece')" class="py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
               <i class="fa-solid fa-bread-slice"></i>
               <span>بالرغيف / الحبة</span>
             </button>
-            <button type="button" id="pwo-unit-btn-batch" onclick="setPwoActiveUnit('batch')" class="py-2 px-3 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+            <button type="button" id="pwo-unit-btn-kg" onclick="setPwoActiveUnit('kg')" class="py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+              <i class="fa-solid fa-weight-scale"></i>
+              <span>بوزن العجنة (كجم)</span>
+            </button>
+            <button type="button" id="pwo-unit-btn-batch" onclick="setPwoActiveUnit('batch')" class="py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
               <i class="fa-solid fa-blender"></i>
-              <span>بالعجنة (Batches)</span>
+              <span>بعد العجنات</span>
             </button>
           </div>
 
-          <!-- Synchronized Input Fields -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <!-- Synchronized 4-Way Translation Inputs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
             
             <!-- 1. Bags Count Input -->
             <div id="pwo-box-bags">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                <span>عدد الأكياس المطلوبة:</span>
+                <span>عدد الأكياس:</span>
               </label>
               <div class="relative">
-                <input type="number" id="modal-pwo-bags" min="1" step="1" value="1000" oninput="onPwoBagsChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-10 py-2 text-xs font-mono font-black text-amber-900 focus:border-amber-500 ring-2 ring-amber-400">
+                <input type="number" id="modal-pwo-bags" min="1" step="any" value="1000" oninput="onPwoBagsChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-10 py-2 text-xs font-mono font-black text-amber-900 focus:border-amber-500 ring-2 ring-amber-400">
                 <span class="absolute left-2.5 top-2 text-[11px] font-bold text-amber-700 pointer-events-none">كيس</span>
               </div>
             </div>
@@ -3267,21 +3271,32 @@
             <!-- 2. Pieces / Loaves Count Input -->
             <div id="pwo-box-pieces">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                <span>إجمالي الأرغفة / القطع:</span>
+                <span>عدد الأرغفة/الحبات:</span>
               </label>
               <div class="relative">
-                <input type="number" id="modal-pwo-pieces" min="1" step="1" value="5000" oninput="onPwoPiecesChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-12 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+                <input type="number" id="modal-pwo-pieces" min="1" step="any" value="5000" oninput="onPwoPiecesChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-12 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
                 <span id="pwo-piece-unit-badge" class="absolute left-2.5 top-2 text-[11px] font-bold text-slate-500 pointer-events-none">رغيف</span>
               </div>
             </div>
 
-            <!-- 3. Batches Count (Multiplier) Input -->
-            <div id="pwo-box-batches">
+            <!-- 3. Dough / Flour Weight in Kg Input -->
+            <div id="pwo-box-kg">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                <span>عدد العجنات المحسوبة:</span>
+                <span>وزن العجنة (كجم):</span>
               </label>
               <div class="relative">
-                <input type="number" id="modal-pwo-multiplier" min="0.1" step="0.1" value="10" oninput="onPwoMultiplierChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-12 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+                <input type="number" id="modal-pwo-kg" min="0.1" step="any" value="100" oninput="onPwoKgChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-10 py-2 text-xs font-mono font-bold text-indigo-800 focus:border-amber-500">
+                <span class="absolute left-2.5 top-2 text-[11px] font-bold text-indigo-600 pointer-events-none">كجم</span>
+              </div>
+            </div>
+
+            <!-- 4. Batches Count (Multiplier) Input -->
+            <div id="pwo-box-batches">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                <span>نسبة العجنات (آلياً):</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="modal-pwo-multiplier" min="0.001" step="any" value="10" oninput="onPwoMultiplierChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl pr-3 pl-12 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
                 <span class="absolute left-2.5 top-2 text-[11px] font-bold text-slate-500 pointer-events-none">عجنة</span>
               </div>
             </div>
@@ -10580,8 +10595,29 @@ function renderDepartmentStations() {
       (s.deptId === d.id || s.deptName === d.name || (s.deptName && s.deptName.includes(d.name)) || (d.name && d.name.includes(s.deptName)))
     );
 
+    const deptPwos = (appState.workOrders || []).filter(o =>
+      o.status !== 'completed' && o.status !== 'cancelled' &&
+      (o.deptId === d.id || o.deptName === d.name || (o.deptName && o.deptName.includes(d.name)) || (d.name && d.name.includes(o.deptName)))
+    );
+
+    const pwoCardHtml = deptPwos.length > 0
+      ? '<div class="bg-emerald-950/70 border border-emerald-500/60 rounded-xl p-2 flex flex-col gap-1.5">' +
+          '<div class="text-[10px] font-black text-emerald-300 flex items-center justify-between">' +
+            '<span>🔥 أوامر تصنيع واصلة للقسم:</span>' +
+            '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-mono">' + deptPwos.length + '</span>' +
+          '</div>' +
+          deptPwos.slice(0, 2).map(pwo =>
+            '<div class="bg-slate-900/90 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1">' +
+              '<div class="text-[10px] font-bold text-white truncate">' + escapeHtmlSafe(pwo.recipeName) + '</div>' +
+              '<div class="text-[10px] text-amber-300 font-mono">' + (pwo.bagsCount || pwo.targetBags || '') + ' كيس (' + escapeHtmlSafe(pwo.id) + ')</div>' +
+              '<button type="button" onclick="openCompletePwoModal(\'' + safeAttr(pwo.id) + '\')" class="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[10px] font-black transition cursor-pointer">✅ تنفيذ وإرسال للإنتاج التام</button>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      : '';
+
     return (
-      '<div class="bg-slate-800/90 border ' + (pendingDeptSivs.length > 0 ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-700 hover:border-amber-500') + ' rounded-2xl p-3 flex flex-col justify-between transition shadow-xs group">' +
+      '<div class="bg-slate-800/90 border ' + (deptPwos.length > 0 ? 'border-emerald-400 ring-2 ring-emerald-400/20' : (pendingDeptSivs.length > 0 ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-700 hover:border-amber-500')) + ' rounded-2xl p-3 flex flex-col justify-between transition shadow-xs group">' +
         '<div class="flex items-center gap-2 mb-2">' +
           '<span class="text-2xl">' + emoji + '</span>' +
           '<div class="overflow-hidden">' +
@@ -10590,6 +10626,7 @@ function renderDepartmentStations() {
           '</div>' +
         '</div>' +
         '<div class="flex flex-col gap-1.5 mt-1">' +
+          pwoCardHtml +
           (pendingDeptSivs.length > 0 ? 
             '<button type="button" onclick="openSivReceiptModal(\'' + pendingDeptSivs[0].id + '\')" class="w-full py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-[10px] flex items-center justify-center gap-1 animate-pulse shadow-sm cursor-pointer">' +
               '<i class="fa-solid fa-boxes-packing"></i>' +
@@ -11719,44 +11756,68 @@ function handleSaveRevenue(e) {
 // PWO Modal & Smart Unit Translation
 let activePwoUnit = 'bag'; // 'bag' | 'piece' | 'batch'
 
+function toInventoryUnitQty(amount, recipeUnit, invUnit) {
+  const amt = Number(amount) || 0;
+  const rUnit = String(recipeUnit || 'كجم').trim();
+  const iUnit = String(invUnit || 'كجم').trim();
+  if ((rUnit === 'جم' || rUnit === 'جرام' || rUnit === 'ج') && (iUnit === 'كجم' || iUnit === 'كيلو')) {
+    return Number((amt / 1000).toFixed(4));
+  }
+  if ((rUnit === 'كجم' || rUnit === 'كيلو') && (iUnit === 'جم' || iUnit === 'جرام' || iUnit === 'ج')) {
+    return Number((amt * 1000).toFixed(2));
+  }
+  return Number(amt.toFixed(4));
+}
+
+function getRecipeBaseFlourKg(recipe) {
+  if (!recipe || !recipe.rawIngredients) return 10;
+  const ings = parseRecipeIngredients(recipe.rawIngredients);
+  let flourKg = 0;
+  let nonWaterDryKg = 0;
+  ings.forEach(ing => {
+    const n = String(ing.name || '');
+    const isWater = n.includes('ماء') || n.includes('مياه');
+    if (isWater) return;
+    const kg = toInventoryUnitQty(ing.amount, ing.unit, 'كجم');
+    nonWaterDryKg += kg;
+    if (n.includes('دقيق') || n.includes('طحين')) {
+      flourKg += kg;
+    }
+  });
+  const base = flourKg > 0 ? flourKg : (nonWaterDryKg > 0 ? nonWaterDryKg : 10);
+  return Number(Math.max(0.1, base).toFixed(3));
+}
+
 function setPwoActiveUnit(unit) {
   activePwoUnit = unit;
   const btnBag = document.getElementById('pwo-unit-btn-bag');
   const btnPiece = document.getElementById('pwo-unit-btn-piece');
+  const btnKg = document.getElementById('pwo-unit-btn-kg');
   const btnBatch = document.getElementById('pwo-unit-btn-batch');
 
-  const activeCls = 'py-2 px-3 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1.5 bg-amber-600 text-white border-amber-600 shadow-xs';
-  const inactiveCls = 'py-2 px-3 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+  const activeCls = 'py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-amber-600 text-white border-amber-600 shadow-xs';
+  const inactiveCls = 'py-2 px-2.5 rounded-xl border text-xs font-black transition flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
 
   if (btnBag) btnBag.className = unit === 'bag' ? activeCls : inactiveCls;
   if (btnPiece) btnPiece.className = unit === 'piece' ? activeCls : inactiveCls;
+  if (btnKg) btnKg.className = unit === 'kg' ? activeCls : inactiveCls;
   if (btnBatch) btnBatch.className = unit === 'batch' ? activeCls : inactiveCls;
 
   const inputBags = document.getElementById('modal-pwo-bags');
   const inputPieces = document.getElementById('modal-pwo-pieces');
+  const inputKg = document.getElementById('modal-pwo-kg');
   const inputMultiplier = document.getElementById('modal-pwo-multiplier');
 
-  if (inputBags) {
-    if (unit === 'bag') {
-      inputBags.classList.add('ring-2', 'ring-amber-400');
-    } else {
-      inputBags.classList.remove('ring-2', 'ring-amber-400');
-    }
-  }
-  if (inputPieces) {
-    if (unit === 'piece') {
-      inputPieces.classList.add('ring-2', 'ring-amber-400');
-    } else {
-      inputPieces.classList.remove('ring-2', 'ring-amber-400');
-    }
-  }
-  if (inputMultiplier) {
-    if (unit === 'batch') {
-      inputMultiplier.classList.add('ring-2', 'ring-amber-400');
-    } else {
-      inputMultiplier.classList.remove('ring-2', 'ring-amber-400');
-    }
-  }
+  [
+    [inputBags, 'bag'],
+    [inputPieces, 'piece'],
+    [inputKg, 'kg'],
+    [inputMultiplier, 'batch']
+  ].forEach(([el, key]) => {
+    if (!el) return;
+    if (unit === key) el.classList.add('ring-2', 'ring-amber-400');
+    else el.classList.remove('ring-2', 'ring-amber-400');
+  });
 }
 
 function getRecipePackagingDefaults(recipe) {
@@ -11870,50 +11931,95 @@ function findMatchingInventoryItem(name) {
   return null;
 }
 
+function getSelectedPwoRecipeObj() {
+  const recipeId = document.getElementById('modal-pwo-recipe')?.value;
+  return (appState.recipes || []).find(r => r.id === recipeId) || null;
+}
+
 function onPwoBagsChange(val) {
-  const bags = Math.max(1, parseFloat(val) || 1);
-  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag').value) || 5);
-  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch').value) || 500);
+  const raw = parseFloat(val);
+  if (isNaN(raw) || raw <= 0) return;
+  const bags = Math.max(1, raw);
+  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag')?.value) || 5);
+  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch')?.value) || 500);
+  const baseKg = getRecipeBaseFlourKg(getSelectedPwoRecipeObj());
 
   const pieces = Math.round(bags * piecesPerBag);
-  const multiplier = Number((pieces / yieldPerBatch).toFixed(2));
+  const multiplier = Number((pieces / yieldPerBatch).toFixed(4));
+  const kgVal = Number((multiplier * baseKg).toFixed(2));
 
   const pInput = document.getElementById('modal-pwo-pieces');
+  const kInput = document.getElementById('modal-pwo-kg');
   const mInput = document.getElementById('modal-pwo-multiplier');
   if (pInput) pInput.value = pieces;
-  if (mInput) mInput.value = multiplier;
+  if (kInput) kInput.value = kgVal;
+  if (mInput) mInput.value = Number(multiplier.toFixed(3));
 
   updateModalRecipePreview();
 }
 
 function onPwoPiecesChange(val) {
-  const pieces = Math.max(1, parseFloat(val) || 1);
-  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag').value) || 5);
-  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch').value) || 500);
+  const raw = parseFloat(val);
+  if (isNaN(raw) || raw <= 0) return;
+  const pieces = Math.max(1, raw);
+  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag')?.value) || 5);
+  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch')?.value) || 500);
+  const baseKg = getRecipeBaseFlourKg(getSelectedPwoRecipeObj());
 
   const bags = Math.max(1, Math.round(pieces / piecesPerBag));
-  const multiplier = Number((pieces / yieldPerBatch).toFixed(2));
+  const multiplier = Number((pieces / yieldPerBatch).toFixed(4));
+  const kgVal = Number((multiplier * baseKg).toFixed(2));
 
   const bInput = document.getElementById('modal-pwo-bags');
+  const kInput = document.getElementById('modal-pwo-kg');
   const mInput = document.getElementById('modal-pwo-multiplier');
   if (bInput) bInput.value = bags;
-  if (mInput) mInput.value = multiplier;
+  if (kInput) kInput.value = kgVal;
+  if (mInput) mInput.value = Number(multiplier.toFixed(3));
+
+  updateModalRecipePreview();
+}
+
+function onPwoKgChange(val) {
+  const raw = parseFloat(val);
+  if (isNaN(raw) || raw <= 0) return;
+  const kgVal = Math.max(0.1, raw);
+  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag')?.value) || 5);
+  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch')?.value) || 500);
+  const baseKg = getRecipeBaseFlourKg(getSelectedPwoRecipeObj());
+
+  const multiplier = Number((kgVal / baseKg).toFixed(4));
+  const pieces = Math.max(1, Math.round(multiplier * yieldPerBatch));
+  const bags = Math.max(1, Math.round(pieces / piecesPerBag));
+
+  const bInput = document.getElementById('modal-pwo-bags');
+  const pInput = document.getElementById('modal-pwo-pieces');
+  const mInput = document.getElementById('modal-pwo-multiplier');
+  if (bInput) bInput.value = bags;
+  if (pInput) pInput.value = pieces;
+  if (mInput) mInput.value = Number(multiplier.toFixed(3));
 
   updateModalRecipePreview();
 }
 
 function onPwoMultiplierChange(val) {
-  const multiplier = Math.max(0.1, parseFloat(val) || 1);
-  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag').value) || 5);
-  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch').value) || 500);
+  const raw = parseFloat(val);
+  if (isNaN(raw) || raw <= 0) return;
+  const multiplier = Math.max(0.001, raw);
+  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag')?.value) || 5);
+  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch')?.value) || 500);
+  const baseKg = getRecipeBaseFlourKg(getSelectedPwoRecipeObj());
 
-  const pieces = Math.round(multiplier * yieldPerBatch);
+  const pieces = Math.max(1, Math.round(multiplier * yieldPerBatch));
   const bags = Math.max(1, Math.round(pieces / piecesPerBag));
+  const kgVal = Number((multiplier * baseKg).toFixed(2));
 
   const bInput = document.getElementById('modal-pwo-bags');
   const pInput = document.getElementById('modal-pwo-pieces');
+  const kInput = document.getElementById('modal-pwo-kg');
   if (bInput) bInput.value = bags;
   if (pInput) pInput.value = pieces;
+  if (kInput) kInput.value = kgVal;
 
   updateModalRecipePreview();
 }
@@ -11923,6 +12029,8 @@ function onPwoPackSettingsChange() {
     onPwoBagsChange(document.getElementById('modal-pwo-bags').value);
   } else if (activePwoUnit === 'piece') {
     onPwoPiecesChange(document.getElementById('modal-pwo-pieces').value);
+  } else if (activePwoUnit === 'kg') {
+    onPwoKgChange(document.getElementById('modal-pwo-kg').value);
   } else {
     onPwoMultiplierChange(document.getElementById('modal-pwo-multiplier').value);
   }
@@ -12099,29 +12207,38 @@ function updateModalRecipePreview() {
   const rows = [];
 
   baseIngredients.forEach(ing => {
-    let scaledAmount = ing.amount * multiplier;
-    let unit = ing.unit;
-
-    if (unit === 'جم' && scaledAmount >= 1000) {
-      scaledAmount = scaledAmount / 1000;
-      unit = 'كجم';
-    }
-
-    scaledAmount = Number(scaledAmount.toFixed(2));
+    const isWater = ing.name.includes('ماء') || ing.name.includes('مياه');
+    const rawScaled = ing.amount * multiplier;
+    const rawUnit = ing.unit || 'كجم';
 
     const invItem = findMatchingInventoryItem(ing.name);
-    const isWater = ing.name.includes('ماء') || ing.name.includes('مياه');
-    const stock = invItem ? invItem.qty : 0;
-    const unitCost = invItem ? (invItem.unitCost || 0) : 0;
-    const cost = scaledAmount * unitCost;
+    const invUnit = invItem ? (invItem.unit || 'كجم') : (rawUnit === 'جم' && rawScaled >= 1000 ? 'كجم' : rawUnit);
+
+    // Exact quantity in inventory unit (so 200g compared against kg inventory = 0.200 kg, NEVER 200 kg!)
+    const invQtyNeeded = toInventoryUnitQty(rawScaled, rawUnit, invUnit);
+    const displayGrams = rawUnit === 'جم' ? Number(rawScaled.toFixed(1)) : (rawUnit === 'كجم' ? Number((rawScaled * 1000).toFixed(1)) : null);
+
+    let displayAmount = Number(rawScaled.toFixed(2));
+    let displayUnit = rawUnit;
+    if (rawUnit === 'جم' && rawScaled >= 1000) {
+      displayAmount = Number((rawScaled / 1000).toFixed(3));
+      displayUnit = 'كجم';
+    }
+
+    const stock = invItem ? Number(invItem.qty || 0) : 0;
+    const unitCost = invItem ? Number(invItem.unitCost || 0) : 0;
+    const cost = Number((invQtyNeeded * unitCost).toFixed(2));
     totalCost += cost;
 
-    const isSufficient = isWater || (invItem && stock >= scaledAmount);
+    const isSufficient = isWater || (invItem && stock >= invQtyNeeded);
 
     rows.push({
       name: ing.name,
-      amount: scaledAmount,
-      unit: unit,
+      amount: invQtyNeeded,
+      unit: invUnit,
+      displayAmount: displayAmount,
+      displayUnit: displayUnit,
+      displayGrams: displayGrams,
       stock: stock,
       unitCost: unitCost,
       cost: cost,
@@ -12132,6 +12249,7 @@ function updateModalRecipePreview() {
 
   const deficientRows = rows.filter(r => !r.isSufficient);
   const hasDeficit = deficientRows.length > 0;
+  const kgVal = Number((parseFloat(document.getElementById('modal-pwo-kg')?.value) || (multiplier * getRecipeBaseFlourKg(recipe))).toFixed(2));
 
   // 2. Bottleneck Capacity Suggestion Card
   if (suggestionBox) {
@@ -12172,32 +12290,28 @@ function updateModalRecipePreview() {
     }
   }
 
-  // 3. Update Summary Banner with Inventory Status
+  // 3. Update Summary Banner with Inventory Status (Bags + Loaves + Weight Kg + Batches)
   if (summaryBox) {
+    const mainSummaryLine =
+      '<div class="flex items-center justify-between flex-wrap gap-2 w-full">' +
+        '<div class="flex items-center gap-2">' +
+          '<span class="text-base">🎯</span>' +
+          '<span>أمر التصنيع: <strong class="text-amber-900 underline underline-offset-4">' + bags.toLocaleString() + ' كيس</strong> = <strong class="text-slate-900">' + pieces.toLocaleString() + ' ' + unitName + '</strong> = <strong class="text-indigo-800">' + kgVal + ' كجم دقيق</strong> (' + multiplier + ' عجنة)</span>' +
+        '</div>' +
+        '<span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">' + multiplier.toFixed(3) + ' عجنة</span>' +
+      '</div>';
+
     if (hasDeficit) {
-      summaryBox.innerHTML = 
+      summaryBox.innerHTML =
         '<div class="flex flex-col gap-2 w-full">' +
-          '<div class="flex items-center justify-between">' +
-            '<div class="flex items-center gap-2">' +
-              '<span class="text-base">🎯</span>' +
-              '<span>أمر التصنيع: <strong class="text-amber-900 underline underline-offset-4">' + bags.toLocaleString() + ' كيس</strong> = <strong class="text-slate-900">' + pieces.toLocaleString() + ' ' + unitName + '</strong> (' + multiplier + ' عجنة عجين كاملة)</span>' +
-            '</div>' +
-            '<span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">' + multiplier.toFixed(2) + ' Batches</span>' +
-          '</div>' +
+          mainSummaryLine +
           '<div class="bg-rose-50 border border-rose-300 text-rose-950 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between">' +
             '<span class="flex items-center gap-1.5"><i class="fa-solid fa-ban text-rose-600 text-base"></i> ⛔ رقابة المستودع: يوجد عجز في (' + deficientRows.length + ') خامات بالمستودع المركزي - التصنيع محظور حتى التوريد!</span>' +
             '<span class="text-[10px] bg-rose-200/80 text-rose-950 px-2 py-0.5 rounded-md font-mono font-black">أمر معطل</span>' +
           '</div>' +
         '</div>';
     } else {
-      summaryBox.innerHTML = 
-        '<div class="flex items-center justify-between w-full">' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="text-base">🎯</span>' +
-            '<span>أمر التصنيع: <strong class="text-amber-900 underline underline-offset-4">' + bags.toLocaleString() + ' كيس</strong> = <strong class="text-slate-900">' + pieces.toLocaleString() + ' ' + unitName + '</strong> (' + multiplier + ' عجنة عجين كاملة)</span>' +
-          '</div>' +
-          '<span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">' + multiplier.toFixed(2) + ' Batches</span>' +
-        '</div>';
+      summaryBox.innerHTML = mainSummaryLine;
     }
   }
 
@@ -12209,12 +12323,12 @@ function updateModalRecipePreview() {
       submitBtn.innerHTML = '<i class="fa-solid fa-ban text-sm"></i><span>⛔ عجز في مخزون الخامات بالمستودع - إصدار أمر التصنيع محظور</span>';
     } else {
       submitBtn.className = 'w-full mt-2 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer';
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i><span>🚀 اعتماد وإصدار أمر التصنيع (كامل الخامات متوفرة بالمستودع)</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i><span>🚀 اعتماد وإصدار أمر التصنيع وتوجيهه للقسم فوراً</span>';
     }
   }
 
   if (calcTitle) {
-    calcTitle.innerText = 'الخامات المطلوبة لـ ' + bags.toLocaleString() + ' كيس (' + multiplier + ' عجنة) ومطابقتها بمخزون المستودع:';
+    calcTitle.innerText = 'خامات الوصفة بالجرام والكيلو لـ ' + bags.toLocaleString() + ' كيس (' + kgVal + ' كجم / ' + multiplier + ' عجنة):';
   }
 
   if (cogsBadge) {
@@ -12232,7 +12346,7 @@ function updateModalRecipePreview() {
       '<thead>' +
         '<tr class="text-slate-500 border-b border-slate-200 bg-slate-50 font-bold">' +
           '<th class="py-2 px-2.5">الخامة المطلوبة</th>' +
-          '<th class="py-2 px-2.5 text-center">الكمية لـ ' + bags.toLocaleString() + ' كيس</th>' +
+          '<th class="py-2 px-2.5 text-center">الكمية (بالجرام / الكيلو)</th>' +
           '<th class="py-2 px-2.5 text-center">رصيد المستودع</th>' +
           '<th class="py-2 px-2.5 text-center">حالة التوفر</th>' +
           '<th class="py-2 px-2.5 text-center">التكلفة (ر.س)</th>' +
@@ -12241,6 +12355,9 @@ function updateModalRecipePreview() {
       '<tbody class="divide-y divide-slate-100 font-medium">';
 
   rows.forEach(r => {
+    const qtyLabel = (r.displayGrams !== null && r.displayGrams !== undefined)
+      ? (r.displayGrams.toLocaleString() + ' جم (' + Number((r.displayGrams / 1000).toFixed(3)) + ' كجم)')
+      : (r.amount.toLocaleString() + ' ' + r.unit);
     tableHtml += 
       '<tr class="hover:bg-amber-50/40 transition">' +
         '<td class="py-2 px-2.5 font-bold text-slate-900">' +
@@ -12248,7 +12365,7 @@ function updateModalRecipePreview() {
           '<div class="text-[10px] text-slate-400 font-normal">' + r.invName + '</div>' +
         '</td>' +
         '<td class="py-2 px-2.5 text-center font-mono font-bold text-amber-700 bg-amber-50/30 rounded-lg">' +
-          r.amount.toLocaleString() + ' ' + r.unit +
+          qtyLabel +
         '</td>' +
         '<td class="py-2 px-2.5 text-center font-mono text-slate-600">' +
           (r.invName === 'مياه خط الإنتاج' ? 'متوفر دائم' : (r.stock.toLocaleString() + ' ' + r.unit)) +
@@ -12275,6 +12392,7 @@ function updateModalRecipePreview() {
 
 function handleCreatePWO(event) {
   event.preventDefault();
+  updateModalRecipePreview();
 
   const depts = appState.departments || [];
   const recipes = appState.recipes || [];
@@ -12285,26 +12403,28 @@ function handleCreatePWO(event) {
   const recipeId = document.getElementById('modal-pwo-recipe').value;
   const recipe = recipes.find(r => r.id === recipeId);
 
-  const bags = parseFloat(document.getElementById('modal-pwo-bags').value) || 1000;
-  const pieces = parseFloat(document.getElementById('modal-pwo-pieces').value) || 5000;
-  const multiplier = parseFloat(document.getElementById('modal-pwo-multiplier').value) || 10;
-  const piecesPerBag = parseFloat(document.getElementById('modal-pwo-pieces-per-bag').value) || 5;
-  const yieldPerBatch = parseFloat(document.getElementById('modal-pwo-yield-per-batch').value) || 500;
+  const bags = Math.max(1, parseFloat(document.getElementById('modal-pwo-bags').value) || 1);
+  const pieces = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces').value) || 1);
+  const multiplier = Math.max(0.001, parseFloat(document.getElementById('modal-pwo-multiplier').value) || 0.1);
+  const kgWeight = Math.max(0.1, parseFloat(document.getElementById('modal-pwo-kg')?.value) || Number((multiplier * getRecipeBaseFlourKg(recipe)).toFixed(2)));
+  const piecesPerBag = Math.max(1, parseFloat(document.getElementById('modal-pwo-pieces-per-bag').value) || 5);
+  const yieldPerBatch = Math.max(1, parseFloat(document.getElementById('modal-pwo-yield-per-batch').value) || 500);
 
   const notes = document.getElementById('modal-pwo-notes').value || 'أمر تشغيل معتمد';
   const defaults = getRecipePackagingDefaults(recipe);
   const unitName = defaults.unitName;
 
-  const targetQtyText = bags.toLocaleString() + ' كيس (' + pieces.toLocaleString() + ' ' + unitName + ' - ' + multiplier + ' عجنات)';
+  const targetQtyText = bags.toLocaleString() + ' كيس (' + pieces.toLocaleString() + ' ' + unitName + ' - ' + kgWeight + ' كجم / ' + multiplier + ' عجنة)';
 
   const calculated = window.lastPwoCalculatedIngredients || [];
   const estCost = window.lastPwoEstimatedCost || 0;
+  const bagUnitCost = bags > 0 && estCost > 0 ? Number((estCost / bags).toFixed(2)) : 2.0;
 
-  // STRICT INVENTORY GUARD: Block PWO if any raw material is missing or insufficient
+  // STRICT INVENTORY GUARD: Block PWO only if an ingredient actually lacks stock
   const deficientItems = calculated.filter(r => !r.isSufficient);
   if (deficientItems.length > 0) {
     const list = deficientItems.map(d => 
-      '• ' + d.name + ': المطلوب ' + d.amount + ' ' + d.unit + ' | المتوفر بالمستودع: ' + (d.stock || 0) + ' ' + d.unit + ' (عجز: ' + ((d.amount || 0) - (d.stock || 0)).toFixed(2) + ' ' + d.unit + ')'
+      '• ' + d.name + ': المطلوب ' + d.amount + ' ' + d.unit + ' | المتوفر بالمستودع: ' + (d.stock || 0) + ' ' + d.unit + ' (عجز: ' + ((d.amount || 0) - (d.stock || 0)).toFixed(3) + ' ' + d.unit + ')'
     ).join('\n');
 
     alert(
@@ -12331,7 +12451,10 @@ function handleCreatePWO(event) {
     recipeName: recipe ? recipe.name : 'وصفة عجن',
     unitType: activePwoUnit,
     bagsCount: bags,
+    targetBags: bags,
+    plannedBags: bags,
     piecesCount: pieces,
+    kgWeight: kgWeight,
     piecesPerBag: piecesPerBag,
     yieldPerBatch: yieldPerBatch,
     multiplier: multiplier,
@@ -12341,7 +12464,8 @@ function handleCreatePWO(event) {
     notes: notes,
     calculatedIngredients: calculated,
     estimatedCost: estCost,
-    ingredientsDesc: calculated.map(i => '• ' + i.name + ': ' + i.amount + ' ' + i.unit + ' (' + (i.isSufficient ? 'متوفر' : 'نقص') + ')').join('\n')
+    unitCost: bagUnitCost,
+    ingredientsDesc: calculated.map(i => '• ' + i.name + ': ' + (i.displayGrams ? (i.displayGrams + ' جم (' + i.amount + ' ' + i.unit + ')') : (i.amount + ' ' + i.unit))).join('\n')
   };
 
   appState.workOrders.unshift(newOrder);
@@ -12349,7 +12473,7 @@ function handleCreatePWO(event) {
   updateAllUI();
   closeAddPwoModal();
 
-  showSuccessNotice('تم إصدار أمر التصنيع بنجاح برقم: ' + newId + ' لـ ' + targetQtyText + ' وتوجيهه للشيف: ' + chefName);
+  showSuccessNotice('🚀 تم إصدار أمر التصنيع وتوجيهه للقسم بنجاح!', `أمر ${newId}: ${bags} كيس إلى (${newOrder.deptName}) للشيف: ${chefName}.`);
 }
 
 // Recipe Modal
@@ -13073,15 +13197,20 @@ function changePwoStatus(id, newStatus) {
   updateAllUI();
 }
 
+function getPwoPlannedBags(order) {
+  if (!order) return 500;
+  return Number(order.bagsCount || order.targetBags || order.plannedBags || (order.targetUnit === 'كيس' ? parseFloat(order.targetQty) : Math.round((parseFloat(order.targetQty) || 2500) / 5)) || 500);
+}
+
 function openCompletePwoModal(orderId) {
   const order = appState.workOrders.find(o => o.id === orderId);
   if (!order) return;
 
-  const planned = order.targetBags || order.plannedBags || (order.targetUnit === 'كيس' ? order.targetQty : Math.round(order.targetQty / 5)) || 500;
+  const planned = getPwoPlannedBags(order);
 
   document.getElementById('complete-pwo-id').value = order.id;
   document.getElementById('complete-pwo-planned-qty').innerText = planned + ' كيس';
-  document.getElementById('complete-pwo-recipe-label').innerText = order.recipeName || 'أمر تصنيع';
+  document.getElementById('complete-pwo-recipe-label').innerText = (order.recipeName || 'أمر تصنيع') + ' — (' + (order.deptName || '') + ')';
   document.getElementById('complete-pwo-actual-bags').value = planned;
   document.getElementById('complete-pwo-notes').value = '';
 
@@ -13102,7 +13231,7 @@ function calculateYieldPreview() {
   const order = appState.workOrders.find(o => o.id === orderId);
   if (!order) return;
 
-  const planned = order.targetBags || order.plannedBags || (order.targetUnit === 'كيس' ? order.targetQty : Math.round(order.targetQty / 5)) || 500;
+  const planned = getPwoPlannedBags(order);
   const actual = Number(document.getElementById('complete-pwo-actual-bags').value) || 0;
 
   const pct = planned > 0 ? ((actual / planned) * 100).toFixed(1) : 0;
@@ -13130,7 +13259,13 @@ function handleConfirmCompletePwo(e) {
   const order = appState.workOrders.find(o => o.id === orderId);
   if (!order) return;
 
-  const planned = order.targetBags || order.plannedBags || (order.targetUnit === 'كيس' ? order.targetQty : Math.round(order.targetQty / 5)) || 500;
+  // Auto-issue & deduct raw materials from Warehouse if SIV wasn't already issued manually
+  if (!order.sivCreated) {
+    const okSiv = executePwoSivDeduction(order, true);
+    if (!okSiv) return;
+  }
+
+  const planned = getPwoPlannedBags(order);
   const actual = Number(document.getElementById('complete-pwo-actual-bags').value) || planned;
   const notes = document.getElementById('complete-pwo-notes').value.trim();
 
@@ -13141,23 +13276,32 @@ function handleConfirmCompletePwo(e) {
   order.yieldEfficiency = pct + '%';
   if (notes) order.completionNotes = notes;
 
-  // Feed Finished Goods Inventory!
+  // Feed Finished Goods Inventory (المخزن الجاهز قبل المعرض)!
   if (!appState.finishedGoods) appState.finishedGoods = [];
-  let fg = appState.finishedGoods.find(f => f.recipeId === order.recipeId || f.name === order.recipeName);
-  const cost = order.unitCost || 2.0;
-  if (fg) {
-    fg.bagsOnHand += actual;
-    fg.lastUpdated = new Date().toISOString().split('T')[0];
+  let fgIdx = appState.finishedGoods.findIndex(f => f.recipeId === order.recipeId || f.name === order.recipeName);
+  const cost = Number(order.unitCost || (order.estimatedCost && actual > 0 ? (order.estimatedCost / actual) : 2.0)).toFixed(2) * 1;
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  if (fgIdx !== -1) {
+    const fg = appState.finishedGoods[fgIdx];
+    fg.bagsOnHand = Number(((fg.bagsOnHand || 0) + actual).toFixed(2));
+    if (cost > 0) fg.unitCost = cost;
+    fg.lastUpdated = todayStr;
+    fg.lastProducedFromPwo = order.id;
+    // Move to top so user immediately sees it in مستودع المخبوزات التامة!
+    appState.finishedGoods.splice(fgIdx, 1);
+    appState.finishedGoods.unshift(fg);
   } else {
-    appState.finishedGoods.push({
-      id: 'FG-' + (appState.finishedGoods.length + 1),
+    appState.finishedGoods.unshift({
+      id: 'FG-' + Date.now() + '-' + (appState.finishedGoods.length + 1),
       recipeId: order.recipeId,
       name: order.recipeName,
       dept: order.deptName,
       bagsOnHand: actual,
       unitCost: cost,
-      sellingPrice: cost * 1.5,
-      lastUpdated: new Date().toISOString().split('T')[0]
+      sellingPrice: Number((cost * 1.5).toFixed(2)),
+      lastUpdated: todayStr,
+      lastProducedFromPwo: order.id
     });
   }
 
@@ -13168,20 +13312,23 @@ function handleConfirmCompletePwo(e) {
     if (!appState.wasteLogs) appState.wasteLogs = [];
     appState.wasteLogs.unshift({
       id: 'WST-' + (100 + appState.wasteLogs.length + 1),
-      date: new Date().toISOString().split('T')[0],
+      date: todayStr,
       dept: order.deptName,
       category: 'عجين زائد أو تالف قبل الخبز',
       itemName: order.recipeName + ' (' + deficitBags + ' كيس عجز)',
       cost: estDeficitCost,
       reason: notes || 'عجز إنتاج بين المخطط والفعلي بأمر التصنيع ' + order.id,
-      reporter: order.assignedChef || 'شيف الخط'
+      reporter: order.chefName || 'شيف القسم'
     });
   }
 
   saveState();
   updateAllUI();
   closeCompletePwoModal();
-  showSuccessNotice('🎉 تم اعتماد إتمام وتعبئة أمر التصنيع بنجاح!', 'تمت إضافة ' + actual + ' كيس إلى مستودع المنتجات التامة بكفاءة تشغيل ' + pct + '%.');
+  if (typeof switchTab === 'function') {
+    switchTab('tab-finished-goods');
+  }
+  showSuccessNotice('🎉 تم تنفيذ التصنيع وترحيله للإنتاج التام (قبل المعرض)!', 'تمت إضافة ' + actual + ' كيس (' + order.recipeName + ') وجاهزة الآن للضغط على "إضافة للمعرض".');
 }
 
 // -----------------------------------------------------------------
@@ -13224,8 +13371,8 @@ function renderFinishedGoodsTable() {
       <td class="py-3 px-3 text-center font-mono font-bold text-slate-700">${(fg.unitCost || 2).toFixed(2)} ر.س</td>
       <td class="py-3 px-3 text-center font-mono font-bold text-emerald-700">${(fg.sellingPrice || 3.5).toFixed(2)} ر.س</td>
       <td class="py-3 px-3 text-center">
-        <button type="button" onclick="openAddTransferModal('${fg.id}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold shadow-xs transition active:scale-95">
-          <i class="fa-solid fa-truck-arrow-right ml-1"></i>تحويل للمعرض
+        <button type="button" onclick="openAddTransferModal('${fg.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-black shadow-xs transition active:scale-95 cursor-pointer">
+          <i class="fa-solid fa-store ml-1"></i>➕ إضافة في المعرض
         </button>
       </td>
     </tr>
@@ -13755,16 +13902,9 @@ function handleSaveSupplierPayment(e) {
   showSuccessNotice('💸 تم تسجيل سداد الدفعة بنجاح', `تم دفع ${amount.toFixed(2)} ر.س لصالح (${sup}) | المتبقي: ${remainingSupDue.toFixed(2)} ر.س`);
 }
 
-function convertPwoToSiv(pwoId) {
-  const order = appState.workOrders.find(o => o.id === pwoId);
-  if (!order) return;
+function executePwoSivDeduction(order, silent) {
+  if (!order || order.sivCreated) return true;
 
-  if (order.sivCreated) {
-    alert('تم بالفعل إصدار إذن صرف خامات لهذا الأمر سابقاً.');
-    return;
-  }
-
-  // Retrieve or compute exact recipe ingredients
   let itemsToDeduct = order.calculatedIngredients;
   if (!itemsToDeduct || itemsToDeduct.length === 0) {
     const recipes = appState.recipes || [];
@@ -13772,22 +13912,19 @@ function convertPwoToSiv(pwoId) {
     if (recipe) {
       const baseIngredients = parseRecipeIngredients(recipe.rawIngredients);
       itemsToDeduct = baseIngredients.map(ing => {
-        let scaledAmount = ing.amount * (order.multiplier || 1);
-        let unit = ing.unit;
-        if (unit === 'جم' && scaledAmount >= 1000) {
-          scaledAmount = scaledAmount / 1000;
-          unit = 'كجم';
-        }
+        const rawScaled = ing.amount * (order.multiplier || 1);
+        const inv = findMatchingInventoryItem(ing.name);
+        const targetUnit = inv ? (inv.unit || 'كجم') : ((ing.unit === 'جم' && rawScaled >= 1000) ? 'كجم' : ing.unit);
         return {
           name: ing.name,
-          amount: Number(scaledAmount.toFixed(2)),
-          unit: unit
+          amount: toInventoryUnitQty(rawScaled, ing.unit, targetUnit),
+          unit: targetUnit
         };
       });
     }
   }
 
-  // STRICT INVENTORY GUARD: Verify full stock availability before any deduction
+  // STRICT INVENTORY GUARD: Verify full stock availability in inventory units
   const deficits = [];
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
@@ -13795,13 +13932,13 @@ function convertPwoToSiv(pwoId) {
       if (isWater) return;
 
       const invItem = findMatchingInventoryItem(ing.name);
-      const reqQty = Number(ing.amount) || 0;
-      const unit = ing.unit || 'كجم';
+      const reqQty = invItem ? toInventoryUnitQty(ing.amount, ing.unit || 'كجم', invItem.unit || 'كجم') : (Number(ing.amount) || 0);
+      const unit = invItem ? (invItem.unit || ing.unit || 'كجم') : (ing.unit || 'كجم');
 
       if (!invItem) {
         deficits.push('• ' + ing.name + ': غير مسجلة في المستودع المركزي (المطلوب: ' + reqQty + ' ' + unit + ')');
-      } else if (invItem.qty < reqQty) {
-        deficits.push('• ' + invItem.name + ': المطلوب ' + reqQty + ' ' + (invItem.unit || unit) + ' | المتاح بالمستودع ' + invItem.qty + ' ' + (invItem.unit || unit) + ' (عجز: ' + (reqQty - invItem.qty).toFixed(2) + ' ' + (invItem.unit || unit) + ')');
+      } else if (Number(invItem.qty || 0) < reqQty) {
+        deficits.push('• ' + invItem.name + ': المطلوب ' + reqQty + ' ' + unit + ' | المتاح بالمستودع ' + invItem.qty + ' ' + unit + ' (عجز: ' + (reqQty - invItem.qty).toFixed(3) + ' ' + unit + ')');
       }
     });
   }
@@ -13809,12 +13946,11 @@ function convertPwoToSiv(pwoId) {
   if (deficits.length > 0) {
     alert(
       '⛔ تعذر صرف الخامات لأمر التصنيع ' + order.id + '!\n' +
-      'أمين المستودع لا يملك الخامات المطلوبة بالمستودع الرئيسي، وقاعدة المصنع تمنع الصرف بدون رصيد:\n\n' +
+      'أمين المستودع لا يملك الخامات المطلوبة بالمستودع الرئيسي:\n\n' +
       deficits.join('\n') + '\n\n' +
-      '❌ تم إلغاء الصرف، ولن يتم خصم أي كميات حتى تتوفر الخامات.\n' +
-      '💡 الحل: استلام وتوريد الخامات أولاً عبر إذن استلام بضاعة (GRN).'
+      '❌ تم إلغاء الصرف، ولن يتم خصم أي كميات حتى تتوفر الخامات.'
     );
-    return;
+    return false;
   }
 
   let totalCost = 0;
@@ -13823,76 +13959,75 @@ function convertPwoToSiv(pwoId) {
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
       const invItem = findMatchingInventoryItem(ing.name);
-      const isWater = ing.name.includes('ماء') || ing.name.includes('مياه');
-      const amount = Number(ing.amount) || 0;
-      const unit = ing.unit || 'كجم';
-      let cost = 0;
+      const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+      const rawUnit = ing.unit || 'كجم';
 
       if (invItem) {
-        invItem.qty = Math.max(0, invItem.qty - amount);
-        cost = amount * (invItem.unitCost || 0);
+        const deductAmt = toInventoryUnitQty(ing.amount, rawUnit, invItem.unit || 'كجم');
+        invItem.qty = Number(Math.max(0, (Number(invItem.qty) || 0) - deductAmt).toFixed(3));
+        const cost = Number((deductAmt * (invItem.unitCost || 0)).toFixed(2));
         totalCost += cost;
         issuedItems.push({
           name: invItem.name,
-          qty: amount,
-          unit: invItem.unit || unit,
+          qty: deductAmt,
+          unit: invItem.unit || rawUnit,
           cost: cost
         });
       } else if (!isWater) {
         issuedItems.push({
           name: ing.name,
-          qty: amount,
-          unit: unit,
+          qty: Number(ing.amount) || 0,
+          unit: rawUnit,
           cost: 0
         });
       }
     });
   }
 
-  // Fallback if empty
-  if (issuedItems.length === 0) {
-    const flour = appState.inventory.find(i => i.name.includes('دقيق'));
-    if (flour) {
-      const flourQty = 50 * (order.multiplier || 1);
-      flour.qty = Math.max(0, flour.qty - flourQty);
-      const cost = flourQty * flour.unitCost;
-      totalCost += cost;
-      issuedItems.push({ name: flour.name, qty: flourQty, unit: flour.unit, cost: cost });
-    }
-  }
-
-  const newSivId = 'SIV-' + (500 + appState.issues.length + 1);
-  const newSiv = {
+  const newSivId = 'SIV-' + (500 + (appState.issues || []).length + 1);
+  if (!appState.issues) appState.issues = [];
+  appState.issues.unshift({
     id: newSivId,
     date: order.date,
     pwoId: order.id,
     deptName: order.deptName,
     chefName: order.chefName,
     items: issuedItems,
-    totalCost: totalCost,
+    totalCost: Number(totalCost.toFixed(2)),
+    status: 'received',
     receiver: order.chefName,
     issuer: 'أمين المستودع المركزي',
     notes: 'صرف خامات أمر تصنيع ' + order.id + ' (' + order.targetQty + ')'
-  };
+  });
 
-  appState.issues.unshift(newSiv);
   order.sivCreated = true;
-  saveState();
-  updateAllUI();
 
-  const report = formatSivStockReport(issuedItems);
-  const lowWarningText = report.lowAlerts.length > 0 ? ('\n\n🚨 تحذيرات حدود الأمان بالمستودع:\n' + report.lowAlerts.join('\n')) : '';
+  if (!silent) {
+    saveState();
+    updateAllUI();
+    const report = formatSivStockReport(issuedItems);
+    const lowWarningText = report.lowAlerts.length > 0 ? ('\n\n🚨 تحذيرات حدود الأمان بالمستودع:\n' + report.lowAlerts.join('\n')) : '';
+    alert(
+      '🎉 تم خصم وصرف الخامات بنجاح من المستودع المركزي!\n' +
+      'رقم إذن الصرف: ' + newSivId + ' (أمر تصنيع: ' + order.id + ')\n' +
+      'إجمالي القيمة المصروفة: ' + totalCost.toFixed(2) + ' ر.س\n\n' +
+      '📋 بيان الأرصدة المتبقية بالمستودع:\n' +
+      report.lines.join('\n') +
+      lowWarningText
+    );
+    showSuccessNotice('تم صرف الخامات بنجاح من المستودع (' + newSivId + ')', report.lines.slice(0, 3).join(' | '));
+  }
+  return true;
+}
 
-  alert(
-    '🎉 تم خصم وصرف الخامات بنجاح من المستودع المركزي!\n' +
-    'رقم إذن الصرف: ' + newSivId + ' (أمر تصنيع: ' + order.id + ')\n' +
-    'إجمالي القيمة المصروفة: ' + totalCost.toFixed(2) + ' ر.س\n\n' +
-    '📋 بيان الأرصدة المتبقية بالمستودع لأمين المستودع:\n' +
-    report.lines.join('\n') +
-    lowWarningText
-  );
-
-  showSuccessNotice('تم صرف الخامات بنجاح من المستودع (' + newSivId + ')', report.lines.slice(0, 3).join(' | '));
+function convertPwoToSiv(pwoId) {
+  const order = appState.workOrders.find(o => o.id === pwoId);
+  if (!order) return;
+  if (order.sivCreated) {
+    alert('تم بالفعل إصدار إذن صرف خامات لهذا الأمر سابقاً.');
+    return;
+  }
+  executePwoSivDeduction(order, false);
 }
 
 function sharePwoWhatsApp(id) {
