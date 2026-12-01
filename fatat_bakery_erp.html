@@ -2910,8 +2910,8 @@
             <i class="fa-solid fa-cloud-arrow-up"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-black text-slate-900">مزامنة البيانات بين الجوال والكمبيوتر ☁️</h3>
-            <p class="text-[11px] text-slate-500">ربط أرصدة المستودع والفواتير لتظهر تلقائياً على جميع أجهزتك</p>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">الربط السحابي التلقائي بين كل أجهزة المصنع ☁️⚡</h3>
+            <p class="text-[11px] text-slate-500">اجعل أي إذن صرف أو استلام أو مبيعات يظهر تلقائياً على جميع الهواتف والكمبيوتر كل 4 ثوانٍ بدون واتساب</p>
           </div>
         </div>
         <button type="button" onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
@@ -2919,65 +2919,28 @@
         </button>
       </div>
 
-      <!-- Important Truth Explanation Box -->
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 leading-relaxed font-medium">
-        <strong>💡 معلومة مهمة:</strong> موقع GitHub يحفظ شكل البرنامج فقط، أما البيانات (الفواتير والمخزون) فتُحفظ على كل جهاز محلياً. لكي تنزل فاتورة الموبايل تلقائياً على الكمبيوتر، اختر إحدى الطريقتين أدناه:
-      </div>
-
-      <!-- SECTION 1: Instant Transfer (No setup needed - 5 seconds) -->
-      <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col gap-3">
-        <h4 class="text-xs sm:text-sm font-black text-indigo-950 flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
-          <span>النقل السريع والفوري بين الجوال والكمبيوتر (بدون أي مفاتيح أو حسابات):</span>
-        </h4>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="sendDirectSyncLinkViaWhatsApp()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
-            <i class="fa-brands fa-whatsapp text-sm"></i>
-            <span>🔗 إرسال رابط مباشر واتساب</span>
-          </button>
-          <button type="button" onclick="shareOrCopySyncToOtherDevice()" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
-            <i class="fa-solid fa-file-export"></i>
-            <span>📤 مشاركة ملف البيانات</span>
-          </button>
-          <button type="button" onclick="copySyncTextCode()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i class="fa-solid fa-copy"></i>
-            <span>📋 نسخ كود مختصر</span>
-          </button>
-        </div>
-
-        <div class="border-t border-indigo-200/70 pt-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <label class="text-[11px] font-bold text-slate-700">📥 استلام البيانات على هذا الجهاز (الصق الكود أو الرابط أو اختر الملف):</label>
-            <button type="button" onclick="pasteSyncCodeFromClipboard()" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold cursor-pointer">📋 لصق من الحافظة</button>
-          </div>
-          <textarea id="quick-sync-paste-code" rows="3" placeholder="الصق هنا كود المزامنة (FATAT-SYNC:...) أو رابط المزامنة القادم من واتساب..." class="w-full bg-white border border-indigo-300 rounded-xl p-2.5 text-xs font-mono resize-y focus:outline-none focus:border-indigo-600"></textarea>
-          <div class="flex gap-2 flex-wrap justify-end">
-            <button type="button" onclick="triggerImportBackup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
-              أو استيراد ملف 📁
-            </button>
-            <button type="button" onclick="applyPastedSyncCode()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">
-              استلام ودمج البيانات الآن ✅
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 2: True Automatic Live Cloud Sync -->
-      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+      <!-- SECTION 1 (PRIMARY): True Automatic Live Cloud Sync Across All Devices -->
+      <div class="bg-gradient-to-br from-sky-50 via-indigo-50 to-white border-2 border-indigo-300 rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs">2</span>
-            <span>الربط السحابي التلقائي الدائم (اختياري للمتقدمين):</span>
+          <h4 class="text-xs sm:text-sm font-black text-indigo-950 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+            <span>التزامن اللحظي التلقائي (بدون إرسال أي روابط عند الشغل):</span>
           </h4>
-          <span id="cloud-sync-config-badge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">غير مربوط بعد</span>
+          <span id="cloud-sync-config-badge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">محلي فقط (غير مربوط)</span>
         </div>
-        <p class="text-[11px] text-slate-600">يتطلب <strong>مفتاح سري خاص</strong> من GitHub (يبدأ بـ <code class="bg-slate-200 px-1 rounded" dir="ltr">ghp_</code> — وليس كلمة guest) أو رابط قاعدة بيانات Firebase مباشر.</p>
+
+        <div class="bg-white/90 border border-indigo-200 rounded-xl p-3 text-[11px] text-slate-700 leading-relaxed flex flex-col gap-1.5">
+          <div class="font-black text-indigo-950">📌 خطوات تفعيل المزامنة المجانية الدائمة بين كل الأجهزة (مرة واحدة فقط في العمر):</div>
+          <div>1) افتح مجاناً <a href="https://console.firebase.google.com/" target="_blank" class="font-black text-sky-700 underline">console.firebase.google.com ↗</a> ⬅️ Create project ⬅️ Build ⬅️ <strong>Realtime Database</strong> ⬅️ Create Database (اختر Start in test mode).</div>
+          <div>2) انسخ الرابط الظاهر بالأعلى (مثل <code dir="ltr" class="bg-slate-100 px-1 rounded">https://fatat-bakery-default-rtdb.firebaseio.com</code>) والصقه في الخانة أدناه ثم اضغط <strong>حفظ وربط السحابة</strong>.</div>
+          <div>3) اضغط <strong>📲 نسخ رابط ربط كل أجهزة المصنع</strong> وأرسله <strong>مرة واحدة فقط</strong> لرؤساء الأقسام وأمين المستودع والكاشير — بمجرد فتحه مرة واحدة ترتبط أجهزتهم تلقائياً للأبد!</div>
+        </div>
 
         <div class="grid grid-cols-1 gap-2.5 text-xs">
           <div>
             <label class="block font-bold text-slate-700 mb-1">نوع السحابة:</label>
             <select id="cloud-sync-provider" onchange="toggleCloudSyncProviderFields()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold">
-              <option value="firebase_rtdb">Firebase Realtime Database URL (الأسهل — رابط قاعدة بيانات جوجل فقط)</option>
+              <option value="firebase_rtdb">Firebase Realtime Database URL (الأسهل والأسرع — تزامن لحظي مجاني)</option>
               <option value="github_gist">GitHub Gist (يتطلب Personal Access Token يبدأ بـ ghp_)</option>
             </select>
           </div>
@@ -2985,31 +2948,77 @@
           <div id="cloud-fields-gist" class="hidden flex flex-col gap-2">
             <div>
               <label class="block font-bold text-slate-700 mb-1">مفتاح GitHub السري (Personal Access Token يبدأ بـ ghp_ أو github_pat_):</label>
-              <input type="password" id="cloud-gist-token" placeholder="مثال: ghp_xxxxxxxxxxxxxxxxxxxx (لا تكتب guest)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+              <input type="password" id="cloud-gist-token" placeholder="مثال: ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">معرف السحابة Gist ID (اتركه فارغاً في أول جهاز وسيتم إنشاؤه تلقائياً):</label>
+              <label class="block font-bold text-slate-700 mb-1">معرف السحابة Gist ID (اتركه فارغاً في أول جهاز):</label>
               <input type="text" id="cloud-gist-id" placeholder="اتركه فارغاً عند أول ربط" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
             </div>
           </div>
 
           <div id="cloud-fields-firebase" class="flex flex-col gap-2">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">رابط Firebase Realtime DB URL:</label>
-              <input type="text" id="cloud-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+              <label class="block font-bold text-slate-700 mb-1">رابط قاعدة بيانات Firebase Realtime DB URL:</label>
+              <input type="text" id="cloud-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-white border-2 border-indigo-300 rounded-xl px-3 py-2.5 font-mono text-xs" dir="ltr">
             </div>
           </div>
         </div>
 
         <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
           <button type="button" onclick="disconnectCloudSync()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">فصل السحابة</button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="syncCloudNow(true)" id="btn-sync-now" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">🔄 مزامنة الآن</button>
-            <button type="button" onclick="saveAndConnectCloudSync()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition cursor-pointer">🔗 حفظ وربط السحابة</button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="syncCloudNow(true)" id="btn-sync-now" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">🔄 مزامنة الآن</button>
+            <button type="button" onclick="saveAndConnectCloudSync()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition cursor-pointer shadow-sm">🔗 حفظ وربط السحابة</button>
           </div>
         </div>
-        <div id="cloud-sync-last-log" class="text-[11px] font-bold text-slate-500"></div>
+
+        <button type="button" id="btn-copy-team-cloud-link" onclick="copyCloudTeamInviteLink()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>📲 نسخ رابط ربط كل أجهزة المصنع تلقائياً (يُفتح مرة واحدة فقط عند كل مشرف!)</span>
+        </button>
+
+        <div id="cloud-sync-last-log" class="text-[11px] font-bold text-slate-600"></div>
       </div>
+
+      <!-- SECTION 2 (FALLBACK ONLY): Manual Sync Export / Paste -->
+      <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-3">
+        <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
+          <span>⚙️ خيار يدوي احتياطي (نسخ كود أو ملف بدون سحابة) — اضغط للفتح</span>
+          <span class="text-[10px] text-slate-400">للطوارئ فقط</span>
+        </summary>
+        <div class="pt-3 flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="sendDirectSyncLinkViaWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>🔗 رابط يدوي واتساب</span>
+            </button>
+            <button type="button" onclick="shareOrCopySyncToOtherDevice()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-file-export"></i>
+              <span>📤 مشاركة ملف البيانات</span>
+            </button>
+            <button type="button" onclick="copySyncTextCode()" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-copy"></i>
+              <span>📋 نسخ كود مختصر</span>
+            </button>
+          </div>
+
+          <div class="border-t border-slate-200 pt-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-[11px] font-bold text-slate-700">📥 استلام يدوي (الصق الكود أو اختر ملف):</label>
+              <button type="button" onclick="pasteSyncCodeFromClipboard()" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold cursor-pointer">📋 لصق من الحافظة</button>
+            </div>
+            <textarea id="quick-sync-paste-code" rows="2" placeholder="الصق هنا كود المزامنة..." class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs font-mono resize-y focus:outline-none focus:border-indigo-600"></textarea>
+            <div class="flex gap-2 flex-wrap justify-end">
+              <button type="button" onclick="triggerImportBackup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+                استيراد ملف 📁
+              </button>
+              <button type="button" onclick="applyPastedSyncCode()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">
+                استلام ودمج البيانات الآن ✅
+              </button>
+            </div>
+          </div>
+        </div>
+      </details>
 
       <div class="flex items-center justify-end border-t border-slate-100 pt-2">
         <button type="button" onclick="closeCloudSyncModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">إغلاق</button>
@@ -6060,8 +6069,31 @@ window.addEventListener('DOMContentLoaded', () => {
   updateAllUI();
   initChart();
   refreshCloudSyncStatusUI();
-  setTimeout(() => { checkUrlSyncHash(); }, 200);
-  setTimeout(() => { autoPullFromCloudOnStartup(); }, 450);
+  setTimeout(async () => {
+    const joinedCloud = await checkUrlSyncHash();
+    if (!joinedCloud) await autoPullFromCloudOnStartup();
+    startLiveCloudSyncLoop();
+  }, 200);
+});
+
+window.addEventListener('storage', (e) => {
+  if (e && e.key === 'FATAT_ERP_STATE_V3' && e.newValue) {
+    try {
+      const parsed = JSON.parse(e.newValue);
+      if (parsed && parsed.inventory) {
+        appState = parsed;
+        initPeriodSelectors();
+        updateAllUI();
+      }
+    } catch (_) {}
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (getCloudSyncConfig()) syncCloudNow(false);
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && getCloudSyncConfig()) syncCloudNow(false);
 });
 
 // Check if a date string matches the currently selected Year & Month
@@ -6492,19 +6524,19 @@ function refreshCloudSyncStatusUI() {
   if (btn && lbl) {
     if (connected) {
       btn.className = 'px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer';
-      lbl.textContent = '☁️ متصل بالسحابة';
+      lbl.textContent = '🟢 متزامن لحظياً (كل الأجهزة)';
     } else {
-      btn.className = 'px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer';
-      lbl.textContent = '☁️ مزامنة الأجهزة';
+      btn.className = 'px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer animate-pulse';
+      lbl.textContent = '🔴 محلي فقط — اضغط لربط الأجهزة';
     }
   }
   if (badge) {
     if (connected) {
       badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-      badge.textContent = '✅ مربوط ومُفعل (' + (cfg.provider === 'github_gist' ? 'GitHub Gist' : 'Firebase') + ')';
+      badge.textContent = '✅ متزامن لحظياً كل 4 ثوانٍ (' + (cfg.provider === 'github_gist' ? 'GitHub Gist' : 'Firebase') + ')';
     } else {
-      badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
-      badge.textContent = 'غير مربوط بعد';
+      badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      badge.textContent = 'محلي فقط (غير مربوط بعد)';
     }
   }
 }
@@ -6863,10 +6895,45 @@ async function applyPastedSyncCode() {
   }
 }
 
+async function copyCloudTeamInviteLink() {
+  const cfg = getCloudSyncConfig();
+  if (!cfg || (cfg.provider === 'firebase_rtdb' && !cfg.firebaseUrl) || (cfg.provider === 'github_gist' && (!cfg.token || !cfg.gistId))) {
+    alert('⚠️ اربط السحابة واحفظها على هذا الجهاز أولاً بالضغط على "🔗 حفظ وربط السحابة" بالأعلى، ثم انسخ رابط ربط الفريق.');
+    return;
+  }
+  const cleanCfg = {
+    provider: cfg.provider,
+    firebaseUrl: cfg.firebaseUrl || '',
+    token: cfg.token || '',
+    gistId: cfg.gistId || ''
+  };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cleanCfg))));
+  const baseUrl = window.location.href.split('#')[0];
+  const joinUrl = baseUrl + '#cloudcfg=' + encoded;
+  try {
+    await navigator.clipboard.writeText(joinUrl);
+    showSuccessNotice('✅ تم نسخ رابط ربط كل أجهزة المصنع!', 'افتح هذا الرابط مرة واحدة فقط على موبايل كل مشرف أو كاشير ليصبح النظام حياً وتلقائياً للأبد.');
+  } catch (e) {
+    prompt('انسخ رابط الربط الدائم التالي وأرسله مرة واحدة فقط لباقي الأجهزة:', joinUrl);
+  }
+}
+
 async function checkUrlSyncHash() {
   try {
     const h = window.location.hash || '';
-    if (!h.includes('sync=')) return;
+    if (h.includes('cloudcfg=')) {
+      const rawCfg = decodeURIComponent(h.split('cloudcfg=')[1].split('&')[0]);
+      const cfg = JSON.parse(decodeURIComponent(escape(atob(rawCfg))));
+      if (cfg && (cfg.firebaseUrl || (cfg.token && cfg.gistId))) {
+        setCloudSyncConfig(cfg);
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch(e) {}
+        await syncCloudNow(false);
+        startLiveCloudSyncLoop();
+        showSuccessNotice('🟢 تم ربط هذا الجهاز بسحابة المصنع تلقائياً للأبد!', 'سيتم تحديث الأذون والمبيعات والمخزون بين كل الأجهزة تلقائياً كل 4 ثوانٍ.');
+        return true;
+      }
+    }
+    if (!h.includes('sync=')) return false;
     const rawParam = h.split('sync=')[1];
     const incoming = await decodeSyncCodeAsync(rawParam);
     if (incoming && (incoming.inventory || incoming.purchases || incoming.geminiArchive)) {
@@ -6878,10 +6945,12 @@ async function checkUrlSyncHash() {
       if (typeof switchTab === 'function') switchTab('tab-warehouse');
       showSuccessNotice('🎉 تم استلام الفواتير والمخزون من الجوال بنجاح!', 'تم تحديث المستودع والأرشيف فوراً.');
       alert('🎉 تم استلام البيانات من رابط المزامنة المباشر بنجاح!\nجميع الفواتير والأرصدة الجديدة أصبحت في المستودع الآن.');
+      return true;
     }
   } catch(e) {
     console.warn('URL sync hash parse failed:', e);
   }
+  return false;
 }
 
 async function pushStateToCloud(cfg) {
@@ -6964,44 +7033,48 @@ async function fetchStateFromCloud(cfg) {
   return null;
 }
 
+let liveCloudSyncIntervalId = null;
+let cloudSyncInFlight = false;
+let lastMergedRemoteTs = 0;
+
+function startLiveCloudSyncLoop() {
+  if (liveCloudSyncIntervalId) {
+    clearInterval(liveCloudSyncIntervalId);
+    liveCloudSyncIntervalId = null;
+  }
+  const cfg = getCloudSyncConfig();
+  if (!cfg) return;
+  liveCloudSyncIntervalId = setInterval(() => {
+    if (!document.hidden && getCloudSyncConfig() && !cloudSyncInFlight) {
+      syncCloudNow(false);
+    }
+  }, 4000);
+}
+
 function scheduleBackgroundCloudPush() {
   const cfg = getCloudSyncConfig();
   if (!cfg) return;
   if (cloudPushTimer) clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(async () => {
+    if (cloudSyncInFlight) return;
+    cloudSyncInFlight = true;
     try {
       await pushStateToCloud(cfg);
+      lastMergedRemoteTs = Math.max(lastMergedRemoteTs, Number(appState._lastUpdatedAt || 0));
       const logEl = document.getElementById('cloud-sync-last-log');
-      if (logEl) logEl.textContent = '☁️ آخر رفع سحابي تلقائي: ' + new Date().toLocaleTimeString('ar-EG');
+      if (logEl) logEl.textContent = '🟢 آخر تحديث لحظي تلقائي للسحابة: ' + new Date().toLocaleTimeString('ar-EG');
     } catch(e) {
       console.warn('Background cloud push failed:', e);
+    } finally {
+      cloudSyncInFlight = false;
     }
-  }, 600);
+  }, 250);
 }
 
 async function autoPullFromCloudOnStartup() {
   const cfg = getCloudSyncConfig();
   if (!cfg) return;
-  try {
-    const remote = await fetchStateFromCloud(cfg);
-    if (remote && (remote.inventory || remote.purchases)) {
-      const localTs = Number(appState._lastUpdatedAt || 0);
-      const remoteTs = Number(remote._lastUpdatedAt || 0);
-      const localArchiveCount = (appState.geminiArchive || []).length;
-      const remoteArchiveCount = (remote.geminiArchive || []).length;
-
-      if (remoteTs > localTs || (remoteArchiveCount > localArchiveCount && localTs === 0)) {
-        appState = remote;
-        if (!appState.geminiArchive) appState.geminiArchive = [];
-        localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
-        initPeriodSelectors();
-        updateAllUI();
-        showSuccessNotice('☁️ تم جلب أحدث البيانات من السحابة تلقائياً!', 'أصبح الجهاز متطابقاً مع آخر فواتير وأرصدة الجوال/الكمبيوتر.');
-      }
-    }
-  } catch(e) {
-    console.warn('Startup cloud pull skipped:', e);
-  }
+  await syncCloudNow(false);
 }
 
 async function saveAndConnectCloudSync() {
@@ -7055,7 +7128,8 @@ async function saveAndConnectCloudSync() {
     }
 
     setCloudSyncConfig(cfg);
-    if (logEl) logEl.textContent = '✅ تم الربط بنجاح! المعرف الحالي: ' + (cfg.gistId || cfg.firebaseUrl);
+    startLiveCloudSyncLoop();
+    if (logEl) logEl.textContent = '🟢 تم الربط بنجاح! التزامن اللحظي كل 4 ثوانٍ مفعل الآن — انسخ رابط الفريق بالأسفل لباقي الأجهزة.';
     showSuccessNotice('☁️ تم ربط المزامنة السحابية التلقائية بنجاح!', (cfg.gistId ? ('استخدم نفس التوكن ومعرف Gist ID: ' + cfg.gistId + ' على الجهاز الآخر.') : 'اربط نفس الرابط على الجهاز الآخر لتزامن فوري.'));
     if (cfg.gistId) {
       alert(`✅ تم إنشاء سحابة المزامنة الخاصة بك بنجاح!\n\nلربط الجهاز الآخر (الكمبيوتر أو الموبايل):\n1. افتح "☁️ مزامنة الأجهزة" في الجهاز الآخر.\n2. أدخل نفس التوكن.\n3. أدخل معرف السحابة (Gist ID) التالي:\n\n${cfg.gistId}\n\nبعدها ستنتقل كل الفواتير والأرصدة أوتوماتيكياً بين الجهازين!`);
@@ -7070,39 +7144,51 @@ async function syncCloudNow(interactive) {
   const cfg = getCloudSyncConfig();
   const logEl = document.getElementById('cloud-sync-last-log');
   if (!cfg) {
-    if (interactive) alert('⚠️ لم يتم ربط سحابة تلقائية بعد. استخدم الطريقة رقم 1 للنقل الفوري أو اربط السحابة من الأسفل.');
+    if (interactive) alert('⚠️ لم يتم ربط السحابة على هذا الجهاز بعد. ضع رابط Firebase URL أو مفتاح GitHub واضغط "حفظ وربط السحابة".');
     return;
   }
+  if (cloudSyncInFlight && !interactive) return;
+  cloudSyncInFlight = true;
 
   try {
-    if (logEl) logEl.textContent = '⏳ جاري المزامنة الآن...';
+    if (logEl && interactive) logEl.textContent = '⏳ جاري المزامنة اللحظية الآن...';
     const remote = await fetchStateFromCloud(cfg);
     const localTs = Number(appState._lastUpdatedAt || 0);
     const remoteTs = remote ? Number(remote._lastUpdatedAt || 0) : 0;
 
-    if (remote && remoteTs > localTs) {
-      appState = remote;
-      if (!appState.geminiArchive) appState.geminiArchive = [];
+    if (remote && (remote.inventory || remote.purchases) && remoteTs > lastMergedRemoteTs && remoteTs > localTs) {
+      smartMergeIncomingState(remote);
+      lastMergedRemoteTs = remoteTs;
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       initPeriodSelectors();
       updateAllUI();
-      if (logEl) logEl.textContent = '✅ تم سحب أحدث البيانات من السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
-      if (interactive) showSuccessNotice('☁️ تم سحب التحديثات من الجهاز الآخر!', 'كل الفواتير والأرصدة محدثة الآن.');
-    } else {
-      appState._lastUpdatedAt = Date.now();
+      if (logEl) logEl.textContent = '🟢 تم استلام تحديث تلقائي من جهاز آخر (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      showSuccessNotice('🔄 وصل تحديث تلقائي من جهاز آخر!', 'تم تحديث الأذون والمبيعات والأرصدة لحظياً.');
+    } else if (!remote || localTs > remoteTs) {
+      if (!appState._lastUpdatedAt) appState._lastUpdatedAt = Date.now();
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       await pushStateToCloud(cfg);
-      if (logEl) logEl.textContent = '✅ تم رفع بياناتك للسحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
-      if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'افتح الجهاز الآخر ليتم تحميلها تلقائياً.');
+      lastMergedRemoteTs = Number(appState._lastUpdatedAt || 0);
+      if (logEl) logEl.textContent = '🟢 متزامن لحظياً مع السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'ستظهر تلقائياً على جميع الأجهزة المربوطة خلال 4 ثوانٍ.');
+    } else {
+      lastMergedRemoteTs = remoteTs;
+      if (logEl && interactive) logEl.textContent = '🟢 جميع الأجهزة متزامنة ومحدثة (' + new Date().toLocaleTimeString('ar-EG') + ')';
     }
   } catch(e) {
     if (logEl) logEl.textContent = '❌ خطأ بالمزامنة: ' + e.message;
     if (interactive) alert('❌ خطأ أثناء المزامنة: ' + e.message);
+  } finally {
+    cloudSyncInFlight = false;
   }
 }
 
 function disconnectCloudSync() {
   if (confirm('هل تريد فصل المزامنة السحابية التلقائية على هذا الجهاز؟ (لن تُمسح بياناتك المحلية)')) {
+    if (liveCloudSyncIntervalId) {
+      clearInterval(liveCloudSyncIntervalId);
+      liveCloudSyncIntervalId = null;
+    }
     setCloudSyncConfig(null);
     const logEl = document.getElementById('cloud-sync-last-log');
     if (logEl) logEl.textContent = 'تم فصل المزامنة السحابية.';
