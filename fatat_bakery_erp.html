@@ -2738,28 +2738,35 @@
       <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col gap-3">
         <h4 class="text-xs sm:text-sm font-black text-indigo-950 flex items-center gap-2">
           <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
-          <span>النقل السريع الآن (بدون أي إعدادات — في 5 ثوانٍ):</span>
+          <span>النقل السريع والفوري بين الجوال والكمبيوتر (بدون أي مفاتيح أو حسابات):</span>
         </h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="shareOrCopySyncToOtherDevice()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>📤 إرسال بيانات هذا الجهاز (واتساب / ملف)</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="sendDirectSyncLinkViaWhatsApp()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>🔗 إرسال رابط مباشر واتساب</span>
           </button>
-          <button type="button" onclick="copySyncTextCode()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer">
+          <button type="button" onclick="shareOrCopySyncToOtherDevice()" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-file-export"></i>
+            <span>📤 مشاركة ملف البيانات</span>
+          </button>
+          <button type="button" onclick="copySyncTextCode()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer">
             <i class="fa-solid fa-copy"></i>
-            <span>📋 نسخ كود المزامنة النصي</span>
+            <span>📋 نسخ كود مختصر</span>
           </button>
         </div>
 
         <div class="border-t border-indigo-200/70 pt-2.5 flex flex-col gap-2">
-          <label class="text-[11px] font-bold text-slate-700">📥 استلام البيانات على الجهاز الآخر (الصق كود المزامنة أو اختر الملف):</label>
-          <div class="flex gap-2 flex-wrap">
-            <input type="text" id="quick-sync-paste-code" placeholder="الصق كود المزامنة (FATAT-SYNC:...) هنا" class="flex-1 min-w-[200px] bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-mono">
-            <button type="button" onclick="applyPastedSyncCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">
-              استلام ودمج البيانات ✅
-            </button>
-            <button type="button" onclick="triggerImportBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="text-[11px] font-bold text-slate-700">📥 استلام البيانات على هذا الجهاز (الصق الكود أو الرابط أو اختر الملف):</label>
+            <button type="button" onclick="pasteSyncCodeFromClipboard()" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold cursor-pointer">📋 لصق من الحافظة</button>
+          </div>
+          <textarea id="quick-sync-paste-code" rows="3" placeholder="الصق هنا كود المزامنة (FATAT-SYNC:...) أو رابط المزامنة القادم من واتساب..." class="w-full bg-white border border-indigo-300 rounded-xl p-2.5 text-xs font-mono resize-y focus:outline-none focus:border-indigo-600"></textarea>
+          <div class="flex gap-2 flex-wrap justify-end">
+            <button type="button" onclick="triggerImportBackup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
               أو استيراد ملف 📁
+            </button>
+            <button type="button" onclick="applyPastedSyncCode()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">
+              استلام ودمج البيانات الآن ✅
             </button>
           </div>
         </div>
@@ -2770,33 +2777,33 @@
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs">2</span>
-            <span>الربط السحابي التلقائي الدائم (Auto-Sync أوتوماتيك):</span>
+            <span>الربط السحابي التلقائي الدائم (اختياري للمتقدمين):</span>
           </h4>
           <span id="cloud-sync-config-badge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">غير مربوط بعد</span>
         </div>
-        <p class="text-[11px] text-slate-600">بمجرد ربط السحابة مرة واحدة على الموبايل والكمبيوتر، أي فاتورة تضيفها على الموبايل تظهر أوتوماتيك على الكمبيوتر فور فتحه!</p>
+        <p class="text-[11px] text-slate-600">يتطلب <strong>مفتاح سري خاص</strong> من GitHub (يبدأ بـ <code class="bg-slate-200 px-1 rounded" dir="ltr">ghp_</code> — وليس كلمة guest) أو رابط قاعدة بيانات Firebase مباشر.</p>
 
         <div class="grid grid-cols-1 gap-2.5 text-xs">
           <div>
             <label class="block font-bold text-slate-700 mb-1">نوع السحابة:</label>
             <select id="cloud-sync-provider" onchange="toggleCloudSyncProviderFields()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold">
-              <option value="github_gist">GitHub Gist (باستخدام حسابك على GitHub — مجاني وآمن وخاص)</option>
-              <option value="firebase_rtdb">Firebase Realtime Database URL (رابط قاعدة بيانات جوجل المباشر)</option>
+              <option value="firebase_rtdb">Firebase Realtime Database URL (الأسهل — رابط قاعدة بيانات جوجل فقط)</option>
+              <option value="github_gist">GitHub Gist (يتطلب Personal Access Token يبدأ بـ ghp_)</option>
             </select>
           </div>
 
-          <div id="cloud-fields-gist" class="flex flex-col gap-2">
+          <div id="cloud-fields-gist" class="hidden flex flex-col gap-2">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">GitHub Personal Access Token (صلاحية gist):</label>
-              <input type="password" id="cloud-gist-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+              <label class="block font-bold text-slate-700 mb-1">مفتاح GitHub السري (Personal Access Token يبدأ بـ ghp_ أو github_pat_):</label>
+              <input type="password" id="cloud-gist-token" placeholder="مثال: ghp_xxxxxxxxxxxxxxxxxxxx (لا تكتب guest)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">معرف السحابة Gist ID (اتركه فارغاً في أول جهاز وسيتم إنشاؤه تلقائياً):</label>
-              <input type="text" id="cloud-gist-id" placeholder="سيتم إنشاؤه تلقائياً ثم انسخه للجهاز الثاني" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+              <input type="text" id="cloud-gist-id" placeholder="اتركه فارغاً عند أول ربط" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
             </div>
           </div>
 
-          <div id="cloud-fields-firebase" class="hidden flex flex-col gap-2">
+          <div id="cloud-fields-firebase" class="flex flex-col gap-2">
             <div>
               <label class="block font-bold text-slate-700 mb-1">رابط Firebase Realtime DB URL:</label>
               <input type="text" id="cloud-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
@@ -5800,7 +5807,8 @@ window.addEventListener('DOMContentLoaded', () => {
   updateAllUI();
   initChart();
   refreshCloudSyncStatusUI();
-  setTimeout(() => { autoPullFromCloudOnStartup(); }, 400);
+  setTimeout(() => { checkUrlSyncHash(); }, 200);
+  setTimeout(() => { autoPullFromCloudOnStartup(); }, 450);
 });
 
 // Check if a date string matches the currently selected Year & Month
@@ -6251,7 +6259,7 @@ function openCloudSyncModal() {
   const fbEl = document.getElementById('cloud-firebase-url');
   const pasteEl = document.getElementById('quick-sync-paste-code');
 
-  if (provEl) provEl.value = cfg.provider || 'github_gist';
+  if (provEl) provEl.value = cfg.provider || 'firebase_rtdb';
   if (tokenEl) tokenEl.value = cfg.token || '';
   if (gistEl) gistEl.value = cfg.gistId || '';
   if (fbEl) fbEl.value = cfg.firebaseUrl || '';
@@ -6275,7 +6283,7 @@ function closeCloudSyncModal() {
 }
 
 function toggleCloudSyncProviderFields() {
-  const prov = document.getElementById('cloud-sync-provider')?.value || 'github_gist';
+  const prov = document.getElementById('cloud-sync-provider')?.value || 'firebase_rtdb';
   const gistBox = document.getElementById('cloud-fields-gist');
   const fbBox = document.getElementById('cloud-fields-firebase');
   if (gistBox) gistBox.classList.toggle('hidden', prov !== 'github_gist');
@@ -6338,22 +6346,130 @@ function utf8ToBase64(str) {
   return btoa(bin);
 }
 
-function base64ToUtf8(b64) {
+function bytesToBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBytes(str) {
+  let b64 = String(str || '').replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+async function encodeSyncCodeAsync(obj) {
+  const json = JSON.stringify(obj);
+  const rawBytes = new TextEncoder().encode(json);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return 'FATAT-SYNC:v2:' + bytesToBase64Url(new Uint8Array(buf));
+    } catch(e) {}
+  }
+  return 'FATAT-SYNC:v1:' + bytesToBase64Url(rawBytes);
+}
+
+async function decodeSyncCodeAsync(rawInput) {
+  let text = String(rawInput || '').trim();
+  // Handle full URL containing #sync=...
+  if (text.includes('#sync=')) {
+    text = text.split('#sync=')[1];
+    try { text = decodeURIComponent(text); } catch(e) {}
+  }
+  // Remove invisible WhatsApp RTL/LTR marks, whitespace, and newlines
+  const cleaned = text.replace(/[\s\u200B-\u200F\u202A-\u202E\uFEFF]/g, '');
+
+  const v2Match = cleaned.match(/FATAT-SYNC:v2:([A-Za-z0-9+/=_-]+)/);
+  if (v2Match && v2Match[1]) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('المتصفح لا يدعم فك ضغط v2 — استخدم استيراد الملف.');
+    }
+    const gzBytes = base64UrlToBytes(v2Match[1]);
+    const ds = new DecompressionStream('gzip');
+    const writer = ds.writable.getWriter();
+    writer.write(gzBytes);
+    writer.close();
+    const outBuf = await new Response(ds.readable).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(outBuf));
+  }
+
+  const v1Match = cleaned.match(/FATAT-SYNC:v1:([A-Za-z0-9+/=_-]+)/);
+  if (v1Match && v1Match[1]) {
+    const utf8Bytes = base64UrlToBytes(v1Match[1]);
+    return JSON.parse(new TextDecoder().decode(utf8Bytes));
+  }
+
+  // Fallback: Raw JSON object
+  const jsonStart = text.indexOf('{');
+  const jsonEnd = text.lastIndexOf('}');
+  if (jsonStart !== -1 && jsonEnd > jsonStart) {
+    const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+    return parsed.state || parsed;
+  }
+  throw new Error('لم يتم العثور على كود FATAT-SYNC أو ملف JSON صالح داخل النص.');
 }
 
 async function copySyncTextCode() {
   const compact = buildCompactSyncObject(true, true);
-  const code = 'FATAT-SYNC:v1:' + utf8ToBase64(JSON.stringify(compact));
+  const code = await encodeSyncCodeAsync(compact);
   try {
     await navigator.clipboard.writeText(code);
-    showSuccessNotice('تم نسخ كود المزامنة! 📋', 'أرسل الكود لنفسك على واتساب ثم الصقه في الكمبيوتر داخل "مزامنة الأجهزة".');
+    showSuccessNotice('تم نسخ كود المزامنة المختصر! 📋', 'أرسله على واتساب ثم اضغط لصق في الكمبيوتر.');
   } catch(e) {
     prompt('انسخ هذا الكود وأرسله للجهاز الآخر:', code);
   }
+}
+
+async function sendDirectSyncLinkViaWhatsApp() {
+  const compact = buildCompactSyncObject(true, true);
+  const code = await encodeSyncCodeAsync(compact);
+  const baseUrl = window.location.href.split('#')[0].split('?')[0];
+
+  // Use WhatsApp link if hosted on web and link isn't too huge
+  const isWeb = baseUrl.startsWith('http://') || baseUrl.startsWith('https://');
+  const fullUrl = baseUrl + '#sync=' + code;
+
+  if (isWeb && fullUrl.length <= 7500) {
+    const msg = '📦 رابط مزامنة بيانات مصنع فتات (افتح الرابط على الكمبيوتر لتنزل الفواتير والمخزون تلقائياً):\n' + fullUrl;
+    try { await navigator.clipboard.writeText(fullUrl); } catch(e) {}
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    showSuccessNotice('تم تجهيز رابط المزامنة المباشر! 🔗', 'أرسله لنفسك في واتساب وافتحه على الكمبيوتر بضغطة واحدة.');
+  } else {
+    // Fallback to WhatsApp code or file share if offline file:// or too large
+    try { await navigator.clipboard.writeText(code); } catch(e) {}
+    if (code.length <= 6000) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(code), '_blank');
+      showSuccessNotice('تم فتح واتساب بكود المزامنة! 📋', 'أرسله لنفسك وانسخه في خانة الاستلام على الكمبيوتر.');
+    } else {
+      alert('حجم البيانات كبير على رابط واتساب — سيتم الآن مشاركة/تحميل ملف النسخة لإرساله على واتساب بأمان 100%.');
+      shareOrCopySyncToOtherDevice();
+    }
+  }
+}
+
+async function pasteSyncCodeFromClipboard() {
+  const el = document.getElementById('quick-sync-paste-code');
+  if (!el) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = await navigator.clipboard.readText();
+      if (txt && txt.trim()) {
+        el.value = txt.trim();
+        showSuccessNotice('تم اللصق بنجاح! 📋', 'اضغط الآن على زر "استلام ودمج البيانات الآن ✅".');
+        return;
+      }
+    }
+  } catch(e) {}
+  el.focus();
+  alert('اضغط داخل المربع الأبيض ثم اضغط Ctrl+V (أو لصق) ثم اضغط "استلام ودمج البيانات الآن".');
 }
 
 function smartMergeIncomingState(incoming) {
@@ -6377,7 +6493,7 @@ function smartMergeIncomingState(incoming) {
     appState.inventory = mergedInv;
   }
 
-  // 2. Merge arrays uniquely by id (purchases, geminiArchive, issues, revenues, pettyExpenses, workOrders, wasteLogs, supplierPayments)
+  // 2. Merge arrays uniquely by id
   const arrayKeys = ['purchases', 'geminiArchive', 'issues', 'revenues', 'pettyExpenses', 'workOrders', 'wasteLogs', 'supplierPayments', 'transfers', 'dailySalesLogs', 'showroomRemovals'];
   arrayKeys.forEach(key => {
     if (Array.isArray(incoming[key])) {
@@ -6395,7 +6511,7 @@ function smartMergeIncomingState(incoming) {
   return true;
 }
 
-function applyPastedSyncCode() {
+async function applyPastedSyncCode() {
   const input = document.getElementById('quick-sync-paste-code');
   const raw = input ? input.value.trim() : '';
   if (!raw) {
@@ -6405,21 +6521,13 @@ function applyPastedSyncCode() {
   }
 
   try {
-    let incoming = null;
-    if (raw.startsWith('FATAT-SYNC:v1:')) {
-      const b64 = raw.slice('FATAT-SYNC:v1:'.length).trim();
-      incoming = JSON.parse(base64ToUtf8(b64));
-    } else {
-      const parsed = JSON.parse(raw);
-      incoming = parsed.state || parsed;
-    }
-
+    const incoming = await decodeSyncCodeAsync(raw);
     if (!incoming || (!incoming.inventory && !incoming.purchases && !incoming.geminiArchive)) {
-      alert('❌ كود المزامنة غير صالح.');
+      alert('❌ الكود الملصوق لا يحتوي على بيانات صالحة لمصنع فتات.');
       return;
     }
 
-    const replaceAll = confirm('تم قراءة بيانات الجهاز الآخر بنجاح!\n\n• اضغط (OK) لاستبدال كافة البيانات الحالية ببيانات الجهاز الآخر.\n• اضغط (Cancel) لدمج الفواتير والأصناف الجديدة فقط مع ما هو موجود هنا.');
+    const replaceAll = confirm('تم قراءة بيانات الجهاز الآخر بنجاح!\n\n• اضغط (OK) لاستبدال كافة البيانات الحالية ببيانات الجهاز الآخر (تطابق كامل).\n• اضغط (Cancel) لدمج الفواتير والأصناف الجديدة فقط مع البيانات الموجودة هنا.');
     if (replaceAll) {
       appState = incoming;
       const master = window.ERP_MASTER_DATA || {};
@@ -6434,9 +6542,31 @@ function applyPastedSyncCode() {
     initPeriodSelectors();
     updateAllUI();
     closeCloudSyncModal();
+    if (typeof switchTab === 'function') switchTab('tab-warehouse');
     showSuccessNotice('✅ تمت مزامنة واستلام البيانات بنجاح!', 'كل الفواتير والأرصدة أصبحت متطابقة الآن.');
   } catch(e) {
-    alert('❌ تعذر قراءة كود المزامنة: تأكد من نسخه بالكامل من بدايته لنهايته.');
+    alert('❌ تعذر قراءة الكود: ' + (e.message || 'تأكد من نسخ الرسالة كاملة دون نقص، أو استخدم "مشاركة ملف البيانات" عبر واتساب.'));
+  }
+}
+
+async function checkUrlSyncHash() {
+  try {
+    const h = window.location.hash || '';
+    if (!h.includes('sync=')) return;
+    const rawParam = h.split('sync=')[1];
+    const incoming = await decodeSyncCodeAsync(rawParam);
+    if (incoming && (incoming.inventory || incoming.purchases || incoming.geminiArchive)) {
+      smartMergeIncomingState(incoming);
+      localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+      initPeriodSelectors();
+      updateAllUI();
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch(e) {}
+      if (typeof switchTab === 'function') switchTab('tab-warehouse');
+      showSuccessNotice('🎉 تم استلام الفواتير والمخزون من الجوال بنجاح!', 'تم تحديث المستودع والأرشيف فوراً.');
+      alert('🎉 تم استلام البيانات من رابط المزامنة المباشر بنجاح!\nجميع الفواتير والأرصدة الجديدة أصبحت في المستودع الآن.');
+    }
+  } catch(e) {
+    console.warn('URL sync hash parse failed:', e);
   }
 }
 
@@ -6566,9 +6696,15 @@ async function saveAndConnectCloudSync() {
   const gistId = document.getElementById('cloud-gist-id')?.value.trim() || '';
   const firebaseUrl = document.getElementById('cloud-firebase-url')?.value.trim() || '';
 
-  if (provider === 'github_gist' && !token) {
-    alert('⚠️ يرجى إدخال GitHub Token (صلاحية gist) أولاً.');
-    return;
+  if (provider === 'github_gist') {
+    if (!token) {
+      alert('⚠️ يرجى إدخال مفتاح GitHub السري (Personal Access Token) أولاً.\n💡 أو استخدم أزرار الواتساب في القسم رقم (1) بالأعلى بدون أي مفاتيح!');
+      return;
+    }
+    if (token.toLowerCase() === 'guest' || token.toLowerCase() === 'gist' || (!token.startsWith('ghp_') && !token.startsWith('github_pat_') && token.length < 20)) {
+      alert('⚠️ ما كتبته ("' + token + '") ليس مفتاح GitHub!\n\nالمقصود هو مفتاح سري من إعدادات حسابك في GitHub يبدأ دائماً بـ ghp_ أو github_pat_.\n\n💡 الأسهل الآن: استخدم القسم رقم (1) بالأعلى ("🔗 إرسال رابط مباشر واتساب" أو "📤 مشاركة ملف البيانات") بدون أي مفاتيح أو حسابات نهائياً!');
+      return;
+    }
   }
   if (provider === 'firebase_rtdb' && !firebaseUrl.startsWith('https://')) {
     alert('⚠️ يرجى إدخال رابط Firebase Realtime Database صحيح يبدأ بـ https://');
