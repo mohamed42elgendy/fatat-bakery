@@ -6731,34 +6731,73 @@ async function pasteSyncCodeFromClipboard() {
   alert('اضغط داخل المربع الأبيض ثم اضغط Ctrl+V (أو لصق) ثم اضغط "استلام ودمج البيانات الآن".');
 }
 
+function mergeStockArrayByNameOrId(localArr, incomingArr, incomingIsNewer) {
+  const local = Array.isArray(localArr) ? localArr : [];
+  const merged = [...local];
+  if (!Array.isArray(incomingArr)) return merged;
+
+  incomingArr.forEach(incItem => {
+    if (!incItem) return;
+    const idx = merged.findIndex(li =>
+      (incItem.id && li.id === incItem.id) ||
+      (incItem.name && li.name && cleanArabicItemText(li.name) === cleanArabicItemText(incItem.name))
+    );
+    if (idx !== -1) {
+      if (incomingIsNewer) merged[idx] = incItem;
+    } else {
+      merged.unshift(incItem);
+    }
+  });
+  return merged;
+}
+
 function smartMergeIncomingState(incoming) {
   if (!incoming || typeof incoming !== 'object') return false;
+  const incomingIsNewer = Number(incoming._lastUpdatedAt || 0) >= Number(appState._lastUpdatedAt || 0);
 
-  // 1. Merge inventory without losing local items or creating duplicates
+  // 1. Merge Central Inventory, Showroom Stock, Finished Goods, and B2B Stock
   if (Array.isArray(incoming.inventory)) {
-    const localInv = appState.inventory || [];
-    const mergedInv = [...localInv];
-    incoming.inventory.forEach(incItem => {
-      const existingIdx = mergedInv.findIndex(li =>
-        li.id === incItem.id ||
-        cleanArabicItemText(li.name) === cleanArabicItemText(incItem.name)
+    appState.inventory = mergeStockArrayByNameOrId(appState.inventory, incoming.inventory, true);
+  }
+  if (Array.isArray(incoming.showroomStock)) {
+    appState.showroomStock = mergeStockArrayByNameOrId(appState.showroomStock, incoming.showroomStock, incomingIsNewer);
+  }
+  if (Array.isArray(incoming.finishedGoods)) {
+    appState.finishedGoods = mergeStockArrayByNameOrId(appState.finishedGoods, incoming.finishedGoods, incomingIsNewer);
+  }
+  if (Array.isArray(incoming.b2bStock)) {
+    const localB2b = Array.isArray(appState.b2bStock) ? appState.b2bStock : [];
+    const mergedB2b = [...localB2b];
+    incoming.b2bStock.forEach(inc => {
+      if (!inc) return;
+      const idx = mergedB2b.findIndex(li =>
+        (inc.id && li.id === inc.id) ||
+        (li.name === inc.name && li.vehiclePlate === inc.vehiclePlate)
       );
-      if (existingIdx !== -1) {
-        mergedInv[existingIdx] = incItem;
+      if (idx !== -1) {
+        if (incomingIsNewer) mergedB2b[idx] = inc;
       } else {
-        mergedInv.unshift(incItem);
+        mergedB2b.unshift(inc);
       }
     });
-    appState.inventory = mergedInv;
+    appState.b2bStock = mergedB2b;
   }
 
-  // 2. Merge arrays uniquely by id
-  const arrayKeys = ['purchases', 'geminiArchive', 'issues', 'revenues', 'pettyExpenses', 'workOrders', 'wasteLogs', 'supplierPayments', 'transfers', 'dailySalesLogs', 'showroomRemovals', 'fleetVehicles', 'b2bStock'];
+  // 2. Merge transactional & workflow arrays (updating existing records like SIV/PWO status when incoming is newer)
+  const arrayKeys = ['purchases', 'geminiArchive', 'issues', 'revenues', 'pettyExpenses', 'workOrders', 'wasteLogs', 'supplierPayments', 'transfers', 'dailySalesLogs', 'showroomRemovals', 'fleetVehicles'];
   arrayKeys.forEach(key => {
     if (Array.isArray(incoming[key])) {
-      const localArr = appState[key] || [];
-      const seenIds = new Set(localArr.map(x => x && x.id).filter(Boolean));
-      const additions = incoming[key].filter(x => !x || !x.id || !seenIds.has(x.id));
+      const localArr = Array.isArray(appState[key]) ? [...appState[key]] : [];
+      const additions = [];
+      incoming[key].forEach(incItem => {
+        if (!incItem) return;
+        const existIdx = incItem.id ? localArr.findIndex(x => x && x.id === incItem.id) : -1;
+        if (existIdx !== -1) {
+          if (incomingIsNewer) localArr[existIdx] = incItem;
+        } else {
+          additions.push(incItem);
+        }
+      });
       appState[key] = [...additions, ...localArr];
     }
   });
