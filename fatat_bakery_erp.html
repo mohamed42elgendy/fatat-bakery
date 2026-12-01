@@ -1498,9 +1498,13 @@
           <p class="text-xs text-slate-300">إدارة مبيعات الكاشير اليومية، المعلبات والألبان الموردة، وسحب المتبقي والإكسباير ⚡</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="openShowroomSalesCamera()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5 animate-pulse">
+          <button type="button" onclick="openGeminiShowroomSalesBridge()" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-black text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5 animate-pulse cursor-pointer">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>🤖 تفريغ فاتورة مبيعات الكاشير (Gemini) وخصمها من المعرض</span>
+          </button>
+          <button type="button" onclick="openShowroomSalesCamera()" class="px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-camera"></i>
-            <span>📸 تصوير تقرير الكاشير (Z-Report)</span>
+            <span>📸 تصوير تقرير الكاشير</span>
           </button>
           <button type="button" onclick="openAddDailySalesModal()" class="px-3.5 py-2.5 bg-slate-700/80 hover:bg-slate-600 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
             <i class="fa-solid fa-receipt"></i>
@@ -2698,8 +2702,8 @@
             <i class="fa-solid fa-sparkles"></i>
           </div>
           <div>
-            <h3 class="text-base font-black text-slate-900">تفريغ فاتورة مشتريات عبر شات Gemini 🤖</h3>
-            <p class="text-xs text-slate-500 font-medium">تفريغ فوري للأصناف والكميات والأسعار وتوريدها للمخزن الرئيسي (المستودع المركزي)</p>
+            <h3 id="gemini-bridge-title" class="text-base font-black text-slate-900">تفريغ فاتورة مشتريات عبر شات Gemini 🤖</h3>
+            <p id="gemini-bridge-subtitle" class="text-xs text-slate-500 font-medium">تفريغ فوري للأصناف والكميات والأسعار وتوريدها للمخزن الرئيسي (المستودع المركزي)</p>
           </div>
         </div>
         <button type="button" onclick="closeGeminiDirectChatBridge()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
@@ -2753,11 +2757,11 @@
         </div>
       </div>
 
-      <!-- Target Destination: Main Central Warehouse -->
+      <!-- Target Destination Banner -->
       <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs font-bold text-amber-900">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-warehouse text-amber-600 text-base"></i>
-          <span>جهة التوريد والإضافة: <strong>المستودع المركزي (المخزن الرئيسي للمصنع) 📦</strong></span>
+          <span id="gemini-bridge-target-banner">جهة التوريد والإضافة: <strong>المستودع المركزي (المخزن الرئيسي للمصنع) 📦</strong></span>
         </div>
         <span class="text-[11px] bg-amber-200/60 text-amber-900 px-2.5 py-1 rounded-full font-black">حفظ وأرشفة 100%</span>
       </div>
@@ -2775,7 +2779,7 @@
           </button>
           <button type="button" onclick="processGeminiBridgeDirectToWarehouse()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-lg transition transform active:scale-95 cursor-pointer">
             <i class="fa-solid fa-boxes-stacked"></i>
-            <span>⚡ 3. تفريغ وحفظ في المخزن الرئيسي فوراً 📦</span>
+            <span id="gemini-bridge-submit-label">⚡ 3. تفريغ وحفظ في المخزن الرئيسي فوراً 📦</span>
           </button>
         </div>
       </div>
@@ -7665,11 +7669,31 @@ async function pasteFromClipboardToAiTextarea() {
 // 🤖 GEMINI DIRECT CHAT BRIDGE (ربط وتفريغ الفواتير عبر شات Gemini المباشر)
 // -----------------------------------------------------------------
 
-function openGeminiPurchaseBridge() {
+let currentGeminiBridgeMode = 'purchase';
+
+function openGeminiBridgeWithMode(mode) {
+  currentGeminiBridgeMode = (mode === 'showroom_sales') ? 'showroom_sales' : 'purchase';
   const modal = document.getElementById('modal-gemini-chat-bridge');
   const textarea = document.getElementById('gemini-bridge-textarea');
   const imgInput = document.getElementById('gemini-bridge-image-input');
   const imgStatus = document.getElementById('gemini-bridge-image-status');
+  const titleEl = document.getElementById('gemini-bridge-title');
+  const subEl = document.getElementById('gemini-bridge-subtitle');
+  const bannerEl = document.getElementById('gemini-bridge-target-banner');
+  const submitEl = document.getElementById('gemini-bridge-submit-label');
+
+  if (currentGeminiBridgeMode === 'showroom_sales') {
+    if (titleEl) titleEl.innerText = 'تفريغ فاتورة مبيعات الكاشير عبر Gemini 🤖🏪';
+    if (subEl) subEl.innerText = 'صوّر فاتورة الكاشير أو تقرير Z-Report ليتم خصم الكميات المباعة تلقائياً من رصيد المعرض';
+    if (bannerEl) bannerEl.innerHTML = 'جهة الخصم المباشر: <strong>رصيد صالة المعرض الرئيسية (خصم المباع وتسجيل الإيراد) 🏪</strong>';
+    if (submitEl) submitEl.innerText = '⚡ 3. تفريغ وخصم المباع من رصيد المعرض فوراً 🏪';
+  } else {
+    if (titleEl) titleEl.innerText = 'تفريغ فاتورة مشتريات عبر شات Gemini 🤖';
+    if (subEl) subEl.innerText = 'تفريغ فوري للأصناف والكميات والأسعار وتوريدها للمخزن الرئيسي (المستودع المركزي)';
+    if (bannerEl) bannerEl.innerHTML = 'جهة التوريد والإضافة: <strong>المستودع المركزي (المخزن الرئيسي للمصنع) 📦</strong>';
+    if (submitEl) submitEl.innerText = '⚡ 3. تفريغ وحفظ في المخزن الرئيسي فوراً 📦';
+  }
+
   currentGeminiBridgeImageData = null;
   if (imgInput) imgInput.value = '';
   if (imgStatus) imgStatus.textContent = 'سيتم حفظ صورة كاملة من النص المرسل تلقائياً';
@@ -7682,6 +7706,14 @@ function openGeminiPurchaseBridge() {
   setTimeout(() => {
     if (textarea) textarea.focus();
   }, 100);
+}
+
+function openGeminiPurchaseBridge() {
+  openGeminiBridgeWithMode('purchase');
+}
+
+function openGeminiShowroomSalesBridge() {
+  openGeminiBridgeWithMode('showroom_sales');
 }
 
 function handleGeminiBridgeImageSelect(event) {
@@ -7743,7 +7775,16 @@ function closeGeminiDirectChatBridge() {
 }
 
 async function launchGeminiWebChatAndCopyPrompt() {
-  const promptText = `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
+  const promptText = (currentGeminiBridgeMode === 'showroom_sales')
+    ? `أنت مراجع مبيعات وكاشير خبير لمخبز ومعرض فتات.
+مهمتك: قراءة فاتورة مبيعات الكاشير أو تقرير المبيعات اليومي (Z-Report) المرفق بدقة 100%.
+استخرج جميع الأصناف المباعة في جدول بهذا الشكل:
+| الصنف | الكمية | الوحدة | السعر | الإجمالي |
+وفي نهاية الرد:
+- تاريخ الفاتورة
+- طريقة الدفع
+- إجمالي المبيعات`
+    : `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
 مهمتك: قراءة الفاتورة المرفقة بدقة 100%.
 استخرج بيانات الفاتورة في جدول بهذا الشكل:
 | الصنف | الكمية | الوحدة | السعر | الإجمالي |
@@ -7897,6 +7938,197 @@ function checkDuplicateInvoiceFingerprint(rawText, supplier, date, total) {
   return sameMeta || null;
 }
 
+function findMatchingShowroomItem(soldName) {
+  if (!soldName) return null;
+  const list = appState.showroomStock || [];
+  if (list.length === 0) return null;
+
+  const exact = findMatchingItemInList(list, soldName);
+  if (exact) return exact;
+
+  // Similarity fallback for slight POS abbreviations (e.g. "جبلي عسل" vs "عسل جبلي")
+  let best = null;
+  let bestScore = 0;
+  list.forEach(item => {
+    const score = computeInventoryNameSimilarity(soldName, item.name);
+    if (score >= 0.55 && score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  });
+  return best;
+}
+
+function deductSoldItemsFromShowroomStock(items, date) {
+  if (!appState.showroomStock) appState.showroomStock = [];
+  const deductedSummary = [];
+  const stockChanges = [];
+  const unmatchedNames = [];
+
+  (items || []).forEach(sold => {
+    const qty = Number(sold.qty) || 0;
+    const sh = findMatchingShowroomItem(sold.name);
+    if (sh) {
+      const prev = Number(sh.onHand || 0);
+      const after = Math.max(0, Number((prev - qty).toFixed(2)));
+      sh.onHand = after;
+      sh.lastUpdated = date;
+      if ((!sold.price || sold.price <= 0) && sh.sellingPrice) {
+        sold.price = Number(sh.sellingPrice);
+        sold.total = Number((qty * sold.price).toFixed(2));
+      }
+      deductedSummary.push('• ' + sh.name + ': بيع ' + qty + ' ' + (sh.unit || 'كيس') + ' | المتبقي بالمعرض: ' + after);
+      stockChanges.push({
+        name: sh.name,
+        unit: sh.unit || 'كيس',
+        qtyAdded: -qty,
+        unitCost: sold.price || sh.sellingPrice || 0,
+        rowTotal: sold.total || (qty * (sold.price || sh.sellingPrice || 0)),
+        stockBefore: prev,
+        stockAfter: after,
+        action: 'خصم مبيعات معرض'
+      });
+    } else {
+      unmatchedNames.push(sold.name);
+      deductedSummary.push('• ' + sold.name + ': بيع ' + qty + ' (⚠️ غير موجود في رصيد المعرض)');
+      stockChanges.push({
+        name: sold.name,
+        unit: sold.unit || 'كيس',
+        qtyAdded: -qty,
+        unitCost: sold.price || 0,
+        rowTotal: sold.total || 0,
+        stockBefore: '-',
+        stockAfter: 'غير مدرج بالمعرض',
+        action: 'غير مطابق'
+      });
+    }
+  });
+
+  return { deductedSummary, stockChanges, unmatchedNames };
+}
+
+function recordShowroomSalesEntry(opts) {
+  const { items, date, channel, client, method, notes, rawText, imageAttachment } = opts;
+  const { deductedSummary, stockChanges, unmatchedNames } = deductSoldItemsFromShowroomStock(items, date);
+
+  let grandTotal = Number(opts.grandTotal || 0);
+  if (grandTotal <= 0) {
+    grandTotal = items.reduce((acc, i) => acc + (Number(i.total) || ((Number(i.qty) || 0) * (Number(i.price) || 0))), 0);
+  }
+
+  if (!appState.dailySalesLogs) appState.dailySalesLogs = [];
+  const saleId = 'SL-' + (100 + appState.dailySalesLogs.length + 1);
+  appState.dailySalesLogs.unshift({
+    id: saleId,
+    date: date,
+    channel: channel || 'showroom',
+    client: client || 'كاشير المعرض الرئيسي',
+    grandTotal: Number(grandTotal.toFixed(2)),
+    method: method || 'كاش / شبكة مدى',
+    itemsCount: items.length,
+    notes: notes || '',
+    items: items,
+    stockChanges: stockChanges,
+    unmatchedCount: unmatchedNames.length,
+    rawGeminiText: rawText || '',
+    imageAttachment: imageAttachment || ''
+  });
+
+  if (rawText) {
+    if (!appState.geminiArchive) appState.geminiArchive = [];
+    appState.geminiArchive.unshift({
+      id: saleId,
+      type: 'showroom_sales',
+      date: date,
+      supplier: 'مبيعات المعرض (' + (client || 'كاشير المعرض') + ')',
+      amount: Number(grandTotal.toFixed(2)),
+      paymentType: 'cash',
+      itemsCount: items.length,
+      items: items,
+      stockChanges: stockChanges,
+      rawGeminiText: rawText,
+      imageAttachment: imageAttachment || '',
+      savedAt: new Date().toISOString()
+    });
+  }
+
+  if (!appState.revenues) appState.revenues = [];
+  appState.revenues.unshift({
+    id: 'REV-' + (appState.revenues.length + 1),
+    date: date,
+    source: channel === 'b2b' ? ('توريد خارجي B2B (' + client + ')') : 'صالة المعرض الرئيسية',
+    amount: Number(grandTotal.toFixed(2)),
+    desc: 'مبيعات ' + (channel === 'b2b' ? 'B2B' : 'معرض') + ': ' + items.map(i => i.name + ' (' + i.qty + ')').join('، ')
+  });
+
+  if (method !== 'آجل (مديونية عميل B2B)') {
+    appState.cashBalance = Number(((appState.cashBalance || 0) + grandTotal).toFixed(2));
+  }
+
+  return { saleId, grandTotal, deductedSummary, stockChanges, unmatchedNames };
+}
+
+function processGeminiShowroomSalesDirect(rawText) {
+  const parsed = parseGeminiChatInvoiceText(rawText, 'sales', 'showroom');
+  if (!parsed || !parsed.items || parsed.items.length === 0) {
+    alert('⚠️ لم يتم العثور على أصناف مبيعات واضحة في النص الملصوق.\nتأكد من نسخ جدول الأصناف المباعة من شات Gemini.');
+    return;
+  }
+
+  const date = parsed.date || new Date().toISOString().split('T')[0];
+  const validItems = parsed.items.filter(item => item && item.name && String(item.name).trim() !== '' && (parseFloat(item.qty) || 0) > 0);
+  if (validItems.length === 0) {
+    alert('لم يتم العثور على كميات مباعة صالحة.');
+    return;
+  }
+
+  const dup = checkDuplicateInvoiceFingerprint(rawText, 'مبيعات المعرض', date, parsed.invoiceTotal);
+  if (dup) {
+    const proceed = confirm(
+      `⚠️ تنبيه — فاتورة مبيعات الكاشير هذه مسجلة مسبقاً برقم: ${dup.id}\nهل تريد المتابعة وخصمها من رصيد المعرض مرة أخرى؟`
+    );
+    if (!proceed) return;
+  }
+
+  const saleItems = validItems.map(it => {
+    const qty = Number((parseFloat(it.qty) || 0).toFixed(2));
+    const price = Number((parseFloat(it.unitCost) || 0).toFixed(2));
+    const lineTot = Number((parseFloat(it.lineTotal) || (qty * price)).toFixed(2));
+    return {
+      name: it.name,
+      qty: qty,
+      unit: it.unit || 'كيس',
+      price: price > 0 ? price : (qty > 0 && lineTot > 0 ? Number((lineTot / qty).toFixed(2)) : 0),
+      total: lineTot
+    };
+  });
+
+  const res = recordShowroomSalesEntry({
+    items: saleItems,
+    date: date,
+    channel: 'showroom',
+    client: 'كاشير المعرض (Gemini POS)',
+    method: parsed.paymentMethod || 'كاش / شبكة مدى',
+    notes: 'تفريغ فاتورة كاشير عبر Gemini وخصم من المعرض',
+    grandTotal: Number(parsed.invoiceTotal || 0),
+    rawText: rawText,
+    imageAttachment: currentGeminiBridgeImageData || ''
+  });
+
+  saveState();
+  updateAllUI();
+  closeGeminiDirectChatBridge();
+  if (typeof switchTab === 'function') switchTab('tab-showroom');
+
+  const warnMsg = res.unmatchedNames.length > 0
+    ? ('\n⚠️ أصناف لم تُطابق في رصيد المعرض: ' + res.unmatchedNames.join('، '))
+    : '';
+  showSuccessNotice(
+    '🏪 تم خصم المبيعات من المعرض بنجاح (' + res.saleId + ')',
+    'تم خصم ' + (saleItems.length - res.unmatchedNames.length) + ' صنف بإجمالي ' + res.grandTotal.toFixed(2) + ' ر.س' + warnMsg
+  );
+}
+
 function processGeminiBridgeDirectToWarehouse() {
   const textarea = document.getElementById('gemini-bridge-textarea');
   const rawText = textarea ? textarea.value.trim() : '';
@@ -7904,6 +8136,11 @@ function processGeminiBridgeDirectToWarehouse() {
   if (!rawText) {
     alert('⚠️ يرجى لصق نص أو جدول الفاتورة من شات Gemini في الخانة أولاً.');
     if (textarea) textarea.focus();
+    return;
+  }
+
+  if (currentGeminiBridgeMode === 'showroom_sales') {
+    processGeminiShowroomSalesDirect(rawText);
     return;
   }
 
@@ -8487,7 +8724,8 @@ function escapeHtmlSafe(str) {
 
 function openGeminiArchiveViewer(recordId) {
   const rec = (appState.geminiArchive || []).find(a => a.id === recordId) ||
-              (appState.purchases || []).find(p => p.id === recordId);
+              (appState.purchases || []).find(p => p.id === recordId) ||
+              (appState.dailySalesLogs || []).find(s => s.id === recordId);
   if (!rec) {
     alert('لم يتم العثور على سجل البيانات لهذا الإذن.');
     return;
@@ -8499,30 +8737,37 @@ function openGeminiArchiveViewer(recordId) {
   const bodyEl = document.getElementById('archive-viewer-body');
   if (!modal || !bodyEl) return;
 
-  if (titleEl) titleEl.textContent = 'صورة البيانات المرسلة والأثر المخزني — ' + (rec.id || '');
-  if (metaEl) metaEl.textContent = 'المورد: ' + (rec.supplier || '-') + ' | التاريخ: ' + (rec.date || '-') + (rec.savedAt ? (' | وقت الحفظ: ' + rec.savedAt) : '');
+  const isSalesRec = (rec.type === 'showroom_sales' || String(rec.id || '').startsWith('SL-'));
+  const partyLabel = isSalesRec ? (rec.client || rec.supplier || 'كاشير المعرض') : (rec.supplier || '-');
+  const totalAmt = Number(rec.amount !== undefined ? rec.amount : (rec.grandTotal || 0));
 
-  const changes = rec.stockChanges && rec.stockChanges.length > 0 ? rec.stockChanges : (rec.itemsDetail || []).map(i => ({
+  if (titleEl) titleEl.textContent = 'صورة البيانات المرسلة والأثر المخزني — ' + (rec.id || '');
+  if (metaEl) metaEl.textContent = (isSalesRec ? 'القناة: ' : 'المورد: ') + partyLabel + ' | التاريخ: ' + (rec.date || '-') + (rec.savedAt ? (' | وقت الحفظ: ' + rec.savedAt) : '');
+
+  const changes = rec.stockChanges && rec.stockChanges.length > 0 ? rec.stockChanges : (rec.itemsDetail || rec.items || []).map(i => ({
     name: i.name,
     unit: i.unit || 'كجم',
-    qtyAdded: i.qty || 0,
-    unitCost: i.unitCost || 0,
-    rowTotal: i.lineTotal || ((i.qty || 0) * (i.unitCost || 0)),
+    qtyAdded: isSalesRec ? -(Number(i.qty || 0)) : (i.qty || 0),
+    unitCost: i.unitCost || i.price || 0,
+    rowTotal: i.lineTotal || i.total || ((i.qty || 0) * (i.unitCost || i.price || 0)),
     stockBefore: '-',
     stockAfter: '-',
-    action: 'توريد للمستودع'
+    action: isSalesRec ? 'خصم مبيعات معرض' : 'توريد للمستودع'
   }));
 
-  const rowsHtml = changes.map(c =>
-    '<tr class="border-b border-slate-100">' +
+  const rowsHtml = changes.map(c => {
+    const numQty = Number(c.qtyAdded || 0);
+    const qtyLabel = numQty < 0 ? String(numQty) : ('+' + numQty);
+    const qtyColor = numQty < 0 ? 'text-rose-700' : 'text-emerald-700';
+    return '<tr class="border-b border-slate-100">' +
       '<td class="py-2 px-2.5 font-bold text-slate-900">' + escapeHtmlSafe(c.name) + '</td>' +
-      '<td class="py-2 px-2.5 text-center font-mono text-emerald-700 font-black">+' + c.qtyAdded + ' ' + escapeHtmlSafe(c.unit) + '</td>' +
+      '<td class="py-2 px-2.5 text-center font-mono ' + qtyColor + ' font-black">' + qtyLabel + ' ' + escapeHtmlSafe(c.unit) + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono text-slate-500">' + c.stockBefore + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono font-bold text-indigo-700">' + c.stockAfter + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono">' + Number(c.unitCost || 0).toFixed(2) + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono font-bold text-slate-900">' + Number(c.rowTotal || 0).toFixed(2) + ' ر.س</td>' +
-    '</tr>'
-  ).join('');
+    '</tr>';
+  }).join('');
 
   const imgHtml = rec.imageAttachment
     ? '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2">' +
@@ -8543,13 +8788,13 @@ function openGeminiArchiveViewer(recordId) {
 
   bodyEl.innerHTML =
     '<div class="grid grid-cols-3 gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">' +
-      '<div><div class="text-[10px] text-emerald-700 font-bold">رقم الفاتورة</div><div class="font-mono font-black text-emerald-950">' + escapeHtmlSafe(rec.id) + '</div></div>' +
+      '<div><div class="text-[10px] text-emerald-700 font-bold">رقم السند</div><div class="font-mono font-black text-emerald-950">' + escapeHtmlSafe(rec.id) + '</div></div>' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">عدد الأصناف</div><div class="font-mono font-black text-emerald-950">' + changes.length + '</div></div>' +
-      '<div><div class="text-[10px] text-emerald-700 font-bold">الإجمالي</div><div class="font-mono font-black text-emerald-950">' + Number(rec.amount || 0).toFixed(2) + ' ر.س</div></div>' +
+      '<div><div class="text-[10px] text-emerald-700 font-bold">الإجمالي</div><div class="font-mono font-black text-emerald-950">' + totalAmt.toFixed(2) + ' ر.س</div></div>' +
     '</div>' +
     '<div class="border border-slate-200 rounded-2xl overflow-x-auto">' +
       '<table class="w-full text-right text-xs">' +
-        '<thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-200"><th class="py-2 px-2.5">الصنف</th><th class="py-2 px-2.5 text-center">الكمية المضافة</th><th class="py-2 px-2.5 text-center">قبل</th><th class="py-2 px-2.5 text-center">بعد بالمخزن</th><th class="py-2 px-2.5 text-center">السعر</th><th class="py-2 px-2.5 text-center">الإجمالي</th></tr></thead>' +
+        '<thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-200"><th class="py-2 px-2.5">الصنف</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'الكمية المباعة' : 'الكمية المضافة') + '</th><th class="py-2 px-2.5 text-center">قبل</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'بعد بالمعرض' : 'بعد بالمخزن') + '</th><th class="py-2 px-2.5 text-center">السعر</th><th class="py-2 px-2.5 text-center">الإجمالي</th></tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table>' +
     '</div>' +
@@ -8585,6 +8830,22 @@ function processGeminiBridgeAndReview() {
   const rawText = textarea ? textarea.value.trim() : '';
   if (!rawText) {
     alert('يرجى لصق نص الفاتورة أولاً.');
+    return;
+  }
+  if (currentGeminiBridgeMode === 'showroom_sales') {
+    const parsed = parseGeminiChatInvoiceText(rawText, 'sales', 'showroom');
+    closeGeminiDirectChatBridge();
+    openAddDailySalesModal();
+    const tbody = document.getElementById('daily-sales-items-tbody');
+    if (tbody && parsed && parsed.items && parsed.items.length > 0) {
+      tbody.innerHTML = '';
+      parsed.items.forEach(it => {
+        const qty = parseFloat(it.qty) || 1;
+        const price = parseFloat(it.unitCost) || (parseFloat(it.lineTotal) && qty > 0 ? Number((parseFloat(it.lineTotal) / qty).toFixed(2)) : 0);
+        addDailySalesRow({ name: it.name, qty: qty, price: price });
+      });
+      calcDailySalesTotal();
+    }
     return;
   }
   closeGeminiDirectChatBridge();
@@ -16645,10 +16906,10 @@ function renderDailySalesTable() {
   if (salesList.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="p-8 text-center text-slate-400">
+        <td colspan="8" class="p-8 text-center text-slate-400">
           <i class="fa-solid fa-receipt text-3xl mb-2 text-slate-300"></i>
           <p class="font-bold text-xs">لا توجد مبيعات مسجلة في هذه الفترة</p>
-          <p class="text-[10px] text-slate-400 mt-1">اضغط على "تصوير تقرير الكاشير (Z-Report)" أو "تسجيل مبيعات يدوية" لإضافة مبيعات المعرض والتوريد</p>
+          <p class="text-[10px] text-slate-400 mt-1">اضغط على "🤖 تفريغ فاتورة مبيعات الكاشير (Gemini)" أو "تسجيل مبيعات يدوية" لخصم المباع من المعرض</p>
         </td>
       </tr>
     `;
@@ -16661,22 +16922,24 @@ function renderDailySalesTable() {
       '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-100 text-indigo-800">🚚 توريد خارجي B2B</span>' :
       '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-800">🏪 صالة المعرض POS</span>';
 
-    const itemsSummary = (sale.items || []).map(i => `${i.name} (${i.qty})`).join('، ');
+    const itemsSummary = (sale.items || []).map(i => `${escapeHtmlSafe(i.name)} (${i.qty})`).join('، ');
+    const hasArchive = !!(sale.rawGeminiText || sale.stockChanges || sale.imageAttachment);
+    const impactCell = hasArchive
+      ? `<button type="button" onclick="openGeminiArchiveViewer('${safeAttr(sale.id)}')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black cursor-pointer">✅ مخصوم من المعرض (عرض)</button>`
+      : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">مخصوم من المعرض ✅</span>`;
 
     return `
       <tr class="hover:bg-slate-50/80 transition-colors">
-        <td class="p-3 font-mono text-[11px] font-bold text-slate-600">${sale.date}</td>
-        <td class="p-3 font-mono font-black text-slate-800 text-xs">${sale.id}</td>
+        <td class="p-3 font-mono font-black text-slate-800 text-xs">${escapeHtmlSafe(sale.id)}</td>
+        <td class="p-3 font-mono text-[11px] font-bold text-slate-600">${escapeHtmlSafe(sale.date)}</td>
         <td class="p-3">${channelBadge}</td>
+        <td class="p-3 font-bold text-slate-900">${escapeHtmlSafe(sale.client || '-')}</td>
         <td class="p-3">
-          <div class="font-bold text-slate-900">${sale.client || '-'}</div>
-          <div class="text-[10px] text-slate-400 truncate max-w-xs" title="${itemsSummary}">${itemsSummary || sale.notes || '-'}</div>
+          <div class="text-[11px] text-slate-700 font-bold truncate max-w-xs" title="${safeAttr(itemsSummary)}">${itemsSummary || '-'}</div>
         </td>
-        <td class="p-3">
-          <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md font-bold text-[11px]">${sale.itemsCount || (sale.items ? sale.items.length : 0)} أصناف</span>
-        </td>
-        <td class="p-3 font-black text-emerald-700 text-xs">${Number(sale.grandTotal || 0).toFixed(2)} ر.س</td>
-        <td class="p-3 text-[11px] font-medium text-slate-600">${sale.method || 'نقدي'}</td>
+        <td class="p-3 text-center font-black text-emerald-700 text-xs font-mono">${Number(sale.grandTotal || 0).toFixed(2)} ر.س</td>
+        <td class="p-3 text-center text-[11px] font-medium text-slate-600">${escapeHtmlSafe(sale.method || 'نقدي')}</td>
+        <td class="p-3 text-center">${impactCell}</td>
       </tr>
     `;
   }).join('');
@@ -16729,8 +16992,7 @@ function renderShowroomRemovalsTable() {
 // -----------------------------------------------------------------
 
 function openShowroomSalesCamera() {
-  activeCameraTarget = 'revenue';
-  openLiveCamera('revenue');
+  openGeminiShowroomSalesBridge();
 }
 
 // -----------------------------------------------------------------
@@ -17070,67 +17332,28 @@ function handleSaveDailySales(e) {
     return;
   }
 
-  // Deduct from showroomStock
-  if (!appState.showroomStock) appState.showroomStock = [];
-  const deductedSummary = [];
-
-  items.forEach(sold => {
-    let sh = appState.showroomStock.find(i => 
-      i.name.trim().toLowerCase() === sold.name.toLowerCase() ||
-      i.name.includes(sold.name) ||
-      sold.name.includes(i.name)
-    );
-    if (sh) {
-      const prev = sh.onHand || 0;
-      sh.onHand = Math.max(0, prev - sold.qty);
-      sh.lastUpdated = date;
-      deductedSummary.push(`• ${sh.name}: بيع ${sold.qty} ${sh.unit || 'حبة'} | الرصيد المتبقي بالمعرض: ${sh.onHand} ${sh.unit || 'حبة'}`);
-    } else {
-      deductedSummary.push(`• ${sold.name}: بيع ${sold.qty} (صنف غير مدرج برصيد المعرض)`);
-    }
-  });
-
-  // Record daily sale
-  if (!appState.dailySalesLogs) appState.dailySalesLogs = [];
-  const saleId = 'SL-' + (100 + appState.dailySalesLogs.length + 1);
-  appState.dailySalesLogs.unshift({
-    id: saleId,
+  const res = recordShowroomSalesEntry({
+    items: items,
     date: date,
     channel: channel,
     client: client,
-    grandTotal: grandTotal,
     method: method,
-    itemsCount: items.length,
     notes: notes,
-    items: items
+    grandTotal: grandTotal
   });
-
-  // Record Revenue
-  if (!appState.revenues) appState.revenues = [];
-  appState.revenues.unshift({
-    id: 'REV-' + (appState.revenues.length + 1),
-    date: date,
-    source: channel === 'b2b' ? `توريد خارجي B2B (${client})` : 'صالة المعرض الرئيسية',
-    amount: grandTotal,
-    desc: `مبيعات ${channel === 'b2b' ? 'B2B' : 'معرض'}: ` + items.map(i => `${i.name} (${i.qty})`).join('، ')
-  });
-
-  if (method !== 'آجل (مديونية عميل B2B)') {
-    appState.cashBalance = (appState.cashBalance || 0) + grandTotal;
-  }
 
   saveState();
   updateAllUI();
   closeAddDailySalesModal();
 
-  showSuccessNotice('💰 تم اعتماد المبيعات وخصم الرصيد بنجاح!', `تم تسجيل مبيعات بمبلغ ${grandTotal.toFixed(2)} ر.س وخصم ${items.length} أصناف من المعرض.`);
+  showSuccessNotice('💰 تم اعتماد المبيعات وخصم الرصيد بنجاح!', `تم تسجيل مبيعات بمبلغ ${res.grandTotal.toFixed(2)} ر.س وخصم ${items.length} أصناف من المعرض.`);
 
   alert(
     `🎉 تم اعتماد المبيعات وخصم الرصيد بنجاح!\n` +
-    `رقم السجل: ${saleId} | القناة: ${channel === 'b2b' ? 'توريد B2B' : 'مبيعات المعرض'}\n` +
-    `إجمالي المبيعات: ${grandTotal.toFixed(2)} ر.س | طريقة التحصيل: ${method}\n\n` +
+    `رقم السجل: ${res.saleId} | القناة: ${channel === 'b2b' ? 'توريد B2B' : 'مبيعات المعرض'}\n` +
+    `إجمالي المبيعات: ${res.grandTotal.toFixed(2)} ر.س | طريقة التحصيل: ${method}\n\n` +
     `📦 بيان الأرصدة المخصومة من صالة المعرض:\n` +
-    deductedSummary.join('\n')
+    res.deductedSummary.join('\n')
   );
 }
 
