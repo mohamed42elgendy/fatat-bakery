@@ -232,6 +232,33 @@
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
     </div>
 
+    <!-- Executive Approval, Warehouse Dispatch & Department Receipt Action Strip -->
+    <div class="bg-slate-900 text-white px-4 py-2 flex items-center justify-center sm:justify-between gap-2 flex-wrap border-b border-slate-700">
+      <div class="text-[11px] font-bold text-slate-300 hidden md:flex items-center gap-1.5">
+        <i class="fa-solid fa-route text-amber-400"></i>
+        <span>مسار اعتماد الخامات المباشر:</span>
+      </div>
+      <div class="flex items-center justify-center gap-2 flex-wrap text-xs font-black">
+        <button type="button" id="btn-top-director-siv" onclick="openDirectorApprovalsInboxModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>📩 طلبات صرف الأقسام لمستر محمد</span>
+          <span id="top-badge-director-siv" class="px-1.5 py-0.5 rounded-full bg-white text-indigo-800 text-[10px] font-mono">0</span>
+        </button>
+
+        <button type="button" id="btn-top-wh-dispatch" onclick="openWarehouseDispatchInboxModal()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-dolly"></i>
+          <span>🚚 تجهيز المستودع وإرسال إذن استلام</span>
+          <span id="top-badge-wh-siv" class="px-1.5 py-0.5 rounded-full bg-white text-amber-900 text-[10px] font-mono">0</span>
+        </button>
+
+        <button type="button" id="btn-top-dept-receipt" onclick="openDeptReceiptsTabFromTop()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-boxes-packing"></i>
+          <span>📥 أذون الاستلام الواردة للأقسام</span>
+          <span id="top-badge-dept-receipt" class="px-1.5 py-0.5 rounded-full bg-white text-emerald-900 text-[10px] font-mono">0</span>
+        </button>
+      </div>
+    </div>
+
   </header>
 
   <!-- ======================================================== -->
@@ -267,6 +294,7 @@
       <button onclick="switchTab('tab-smart-receiving')" id="btn-tab-smart-receiving" class="tab-btn px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 transition shrink-0">
         <i class="fa-solid fa-boxes-packing text-emerald-600"></i>
         <span>أذون استلام الخامات (GRN)</span>
+        <span class="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.5 rounded-full font-mono" id="nav-badge-receiving">0</span>
       </button>
 
       <button onclick="switchTab('tab-work-orders')" id="btn-tab-work-orders" class="tab-btn px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 transition shrink-0">
@@ -873,6 +901,11 @@
     <!-- ======================================================== -->
     <section id="tab-smart-receiving" class="tab-content hidden flex flex-col gap-6">
       
+      <!-- Incoming Goods Receipts From Central Warehouse to Departments (أذون الاستلام الواردة لرؤساء الأقسام) -->
+      <div id="receiving-dept-siv-box">
+        <!-- Populated dynamically by renderReceivingDeptSivBox() -->
+      </div>
+
       <!-- Top Action Bar -->
       <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-3">
         <div>
@@ -2124,6 +2157,50 @@
 
       <div id="dept-pwo-body" class="flex flex-col gap-4">
         <!-- Rendered dynamically by openDeptPwoDetailModal(pwoId) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Director SIV Approvals Inbox (صندوق طلبات صرف الأقسام لمستر محمد) -->
+  <div id="modal-director-siv-inbox" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-indigo-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">صندوق طلبات صرف الخامات الواردة من الأقسام (اعتماد مستر محمد)</h3>
+            <p class="text-[11px] text-slate-500">راجع تفاصيل كل قسم واعتمد الطلب ليُرسل فوراً للمستودع الرئيسي للتجهيز وإصدار إذن استلام</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDirectorApprovalsInboxModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div id="director-siv-inbox-body" class="flex flex-col gap-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Warehouse Dispatch Inbox (صندوق تجهيز طلبات الصرف المعتمدة بالمستودع الرئيسي) -->
+  <div id="modal-warehouse-dispatch-inbox" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-amber-300 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-dolly"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">تجهيز طلبات الصرف المعتمدة من المدير وإصدار إذن استلام للقسم</h3>
+            <p class="text-[11px] text-slate-500">جهّز الأصناف المطلوبة وأرسل إذن الاستلام لرئيس القسم (الخصم يتم فقط عند قبول القسم)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWarehouseDispatchInboxModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div id="warehouse-siv-inbox-body" class="flex flex-col gap-3">
+        <!-- Rendered dynamically -->
       </div>
     </div>
   </div>
@@ -10791,13 +10868,183 @@ function buildSivItemsDetailedHtml(siv, showCentralBalance) {
   '</div>';
 }
 
+function renderPendingDirectorCardsHtml(pending) {
+  return pending.map(siv =>
+    '<div class="bg-white border border-indigo-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2">' +
+        '<div class="flex items-center gap-2 flex-wrap">' +
+          '<span class="font-mono font-black text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">' + escapeHtmlSafe(siv.id) + '</span>' +
+          '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
+          '<span class="text-xs text-slate-500">• الشيف/المشرف: <strong class="text-purple-700">' + escapeHtmlSafe(siv.chefName || '-') + '</strong></span>' +
+          '<span class="text-[11px] font-mono text-slate-400">(' + escapeHtmlSafe(siv.date) + ')</span>' +
+        '</div>' +
+        '<span class="text-xs font-mono font-black text-teal-800">الإجمالي التقديري: ' + Number(siv.totalCost || 0).toFixed(2) + ' ر.س</span>' +
+      '</div>' +
+      buildSivItemsDetailedHtml(siv, true) +
+      '<div class="flex items-center gap-2 flex-wrap">' +
+        '<button type="button" onclick="approveSivByDirector(\'' + safeAttr(siv.id) + '\')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">' +
+          '<i class="fa-solid fa-circle-check"></i>' +
+          '<span>✅ موافقة مستر محمد وإرسال الطلب للمستودع الرئيسي للتجهيز</span>' +
+        '</button>' +
+        '<button type="button" onclick="rejectSivByDirector(\'' + safeAttr(siv.id) + '\')" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">' +
+          '<i class="fa-solid fa-xmark ml-1"></i><span>رفض الطلب</span>' +
+        '</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function renderApprovedWarehouseCardsHtml(approvedList) {
+  return approvedList.map(siv =>
+    '<div class="bg-white border border-amber-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2">' +
+        '<div class="flex items-center gap-2 flex-wrap">' +
+          '<span class="font-mono font-black text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">' + escapeHtmlSafe(siv.id) + '</span>' +
+          '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
+          '<span class="text-xs text-emerald-700 font-bold">✅ معتمد من: ' + escapeHtmlSafe(siv.approvedBy || 'مستر محمد') + '</span>' +
+        '</div>' +
+        '<span class="text-xs font-mono text-slate-500">الشيف المستلم: ' + escapeHtmlSafe(siv.chefName || '-') + '</span>' +
+      '</div>' +
+      buildSivItemsDetailedHtml(siv, true) +
+      '<button type="button" onclick="dispatchSivFromWarehouse(\'' + safeAttr(siv.id) + '\')" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">' +
+        '<i class="fa-solid fa-truck-fast"></i>' +
+        '<span>🚚 تم التجهيز — إرسال إذن استلام للقسم (يظهر بأذون الاستلام)</span>' +
+      '</button>' +
+    '</div>'
+  ).join('');
+}
+
+function renderDirectorApprovalsInboxBody() {
+  const body = document.getElementById('director-siv-inbox-body');
+  if (!body) return;
+  const pending = (appState.issues || []).filter(s => s.status === 'pending_director');
+  if (pending.length === 0) {
+    body.innerHTML =
+      '<div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500 flex flex-col gap-2">' +
+        '<span class="text-2xl">📭</span>' +
+        '<span>لا توجد طلبات صرف خامات جديدة من الأقسام بانتظار موافقتك حالياً.</span>' +
+        '<span class="text-[11px] text-slate-400">عندما يرفع أي قسم طلب صرف خامات من المستودع، سيظهر هنا فوراً بكامل الأصناف والكميات لاعتماده.</span>' +
+      '</div>';
+    return;
+  }
+  body.innerHTML = renderPendingDirectorCardsHtml(pending);
+}
+
+function openDirectorApprovalsInboxModal() {
+  renderDirectorApprovalsInboxBody();
+  const m = document.getElementById('modal-director-siv-inbox');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeDirectorApprovalsInboxModal() {
+  const m = document.getElementById('modal-director-siv-inbox');
+  if (m) m.classList.add('hidden');
+}
+
+function renderWarehouseDispatchInboxBody() {
+  const body = document.getElementById('warehouse-siv-inbox-body');
+  if (!body) return;
+  const approvedList = (appState.issues || []).filter(s => s.status === 'approved_for_warehouse');
+  if (approvedList.length === 0) {
+    body.innerHTML =
+      '<div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500 flex flex-col gap-2">' +
+        '<span class="text-2xl">📦</span>' +
+        '<span>لا توجد طلبات معتمدة من مستر محمد بانتظار التجهيز حالياً.</span>' +
+      '</div>';
+    return;
+  }
+  body.innerHTML = renderApprovedWarehouseCardsHtml(approvedList);
+}
+
+function openWarehouseDispatchInboxModal() {
+  renderWarehouseDispatchInboxBody();
+  const m = document.getElementById('modal-warehouse-dispatch-inbox');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeWarehouseDispatchInboxModal() {
+  const m = document.getElementById('modal-warehouse-dispatch-inbox');
+  if (m) m.classList.add('hidden');
+}
+
+function openDeptReceiptsTabFromTop() {
+  if (typeof switchTab === 'function') switchTab('tab-smart-receiving');
+  const box = document.getElementById('receiving-dept-siv-box');
+  if (box && typeof box.scrollIntoView === 'function') {
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderReceivingDeptSivBox() {
+  const box = document.getElementById('receiving-dept-siv-box');
+  if (!box) return;
+
+  const incomingReceipts = (appState.issues || []).filter(s => s.status === 'pending_receipt');
+  const recentDeptReceipts = (appState.issues || []).filter(s => s.status === 'received' && s.transferredToDeptInventory).slice(0, 6);
+
+  box.innerHTML =
+    '<div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 ' + (incomingReceipts.length > 0 ? 'border-emerald-400' : 'border-emerald-200') + ' rounded-3xl p-5 shadow-sm flex flex-col gap-4">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-200 pb-3">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-xs"><i class="fa-solid fa-boxes-packing"></i></div>' +
+          '<div>' +
+            '<h3 class="text-sm sm:text-base font-black text-emerald-950">أذون الاستلام المرسلة من المستودع الرئيسي لرؤساء الأقسام (المرحلة 3 ⬅️ 4)</h3>' +
+            '<p class="text-xs text-emerald-800">اضغط على أي إذن استلام جاهز لقسمك لمراجعة الأصناف كاملة والقبول (عند القبول يُخصم من المستودع ويُضاف لمخزون القسم)</p>' +
+          '</div>' +
+        '</div>' +
+        '<span class="px-3 py-1 rounded-full ' + (incomingReceipts.length > 0 ? 'bg-emerald-600 text-white animate-pulse' : 'bg-white text-emerald-800 border border-emerald-200') + ' text-xs font-black font-mono">' + incomingReceipts.length + ' إذن بانتظار الاستلام</span>' +
+      '</div>' +
+      (incomingReceipts.length === 0 ?
+        '<div class="bg-white/80 border border-dashed border-emerald-300 rounded-2xl p-4 text-center text-xs text-emerald-800 font-bold">' +
+          'لا توجد أذون استلام معلقة حالياً. عند تجهيز المستودع الرئيسي لأي طلب صرف معتمد، سيظهر هنا فوراً لرئيس القسم بكامل بياناته.' +
+        '</div>' :
+        '<div class="flex flex-col gap-3">' +
+          incomingReceipts.map(siv =>
+            '<div class="bg-white border-2 border-emerald-300 rounded-2xl p-4 flex flex-col gap-3 shadow-xs">' +
+              '<div class="flex items-center justify-between flex-wrap gap-2">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="font-mono font-black text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">' + escapeHtmlSafe(siv.id) + '</span>' +
+                  '<span class="text-xs font-black text-slate-900">القسم المستلم: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
+                  '<span class="text-xs text-purple-700 font-bold">• رئيس القسم/الشيف: ' + escapeHtmlSafe(siv.chefName || '-') + '</span>' +
+                  '<span class="text-[11px] font-mono text-slate-400">(' + escapeHtmlSafe(siv.date) + ')</span>' +
+                '</div>' +
+                '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black border border-amber-300">جاهز للاستلام والمطابقة</span>' +
+              '</div>' +
+              buildSivItemsDetailedHtml(siv, false) +
+              '<button type="button" onclick="openSivReceiptModal(\'' + safeAttr(siv.id) + '\')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">' +
+                '<i class="fa-solid fa-clipboard-check"></i>' +
+                '<span>📄 فتح إذن الاستلام ومراجعة البيانات وقبول الترحيل لمخزون القسم</span>' +
+              '</button>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) +
+      (recentDeptReceipts.length > 0 ?
+        '<div class="bg-white/90 border border-emerald-200 rounded-2xl p-3 flex flex-col gap-2">' +
+          '<div class="text-xs font-black text-emerald-900">✅ أذون استلام تم قبولها وترحيلها لمخزون الأقسام مؤخراً (اضغط لعرض التفاصيل):</div>' +
+          '<div class="flex flex-wrap gap-2">' +
+            recentDeptReceipts.map(siv =>
+              '<button type="button" onclick="openSivReceiptModal(\'' + safeAttr(siv.id) + '\')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition cursor-pointer">' +
+                escapeHtmlSafe(siv.id) + ' — ' + escapeHtmlSafe(siv.deptName) + ' (' + (siv.items ? siv.items.length : 0) + ' أصناف ✅)' +
+              '</button>'
+            ).join('') +
+          '</div>' +
+        '</div>' : ''
+      ) +
+    '</div>';
+}
+
 function renderDirectorSivApprovals() {
   const box = document.getElementById('director-siv-approval-box');
   if (!box) return;
 
   const pending = (appState.issues || []).filter(s => s.status === 'pending_director');
   if (pending.length === 0) {
-    box.innerHTML = '';
+    box.innerHTML =
+      '<div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl px-4 py-3 flex items-center justify-between flex-wrap gap-2 text-xs">' +
+        '<span class="font-bold text-indigo-950 flex items-center gap-2"><i class="fa-solid fa-user-shield text-indigo-600"></i> صندوق اعتماد طلبات صرف الأقسام لمستر محمد (المرحلة 1 من 4): لا توجد طلبات معلقة حالياً.</span>' +
+        '<button type="button" onclick="openDirectorApprovalsInboxModal()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition cursor-pointer">فتح صندوق الاعتماد</button>' +
+      '</div>';
     return;
   }
 
@@ -10814,29 +11061,7 @@ function renderDirectorSivApprovals() {
         '<span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black font-mono">' + pending.length + ' طلب معلق</span>' +
       '</div>' +
       '<div class="flex flex-col gap-3">' +
-        pending.map(siv =>
-          '<div class="bg-white border border-indigo-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
-            '<div class="flex items-center justify-between flex-wrap gap-2">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-mono font-black text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">' + escapeHtmlSafe(siv.id) + '</span>' +
-                '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
-                '<span class="text-xs text-slate-500">• الشيف/المشرف: <strong class="text-purple-700">' + escapeHtmlSafe(siv.chefName || '-') + '</strong></span>' +
-                '<span class="text-[11px] font-mono text-slate-400">(' + escapeHtmlSafe(siv.date) + ')</span>' +
-              '</div>' +
-              '<span class="text-xs font-mono font-black text-teal-800">الإجمالي التقديري: ' + Number(siv.totalCost || 0).toFixed(2) + ' ر.س</span>' +
-            '</div>' +
-            buildSivItemsDetailedHtml(siv, true) +
-            '<div class="flex items-center gap-2 flex-wrap">' +
-              '<button type="button" onclick="approveSivByDirector(\'' + safeAttr(siv.id) + '\')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">' +
-                '<i class="fa-solid fa-circle-check"></i>' +
-                '<span>✅ موافقة مستر محمد وإرسال الطلب للمستودع الرئيسي للتجهيز</span>' +
-              '</button>' +
-              '<button type="button" onclick="rejectSivByDirector(\'' + safeAttr(siv.id) + '\')" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">' +
-                '<i class="fa-solid fa-xmark ml-1"></i><span>رفض الطلب</span>' +
-              '</button>' +
-            '</div>' +
-          '</div>'
-        ).join('') +
+        renderPendingDirectorCardsHtml(pending) +
       '</div>' +
     '</div>';
 }
@@ -10895,23 +11120,7 @@ function renderWarehouseSivDispatchBox() {
           '<span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-black font-mono">' + approvedList.length + ' طلب للتجهيز</span>' +
         '</div>' +
         '<div class="flex flex-col gap-3">' +
-          approvedList.map(siv =>
-            '<div class="bg-white border border-amber-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
-              '<div class="flex items-center justify-between flex-wrap gap-2">' +
-                '<div class="flex items-center gap-2 flex-wrap">' +
-                  '<span class="font-mono font-black text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">' + escapeHtmlSafe(siv.id) + '</span>' +
-                  '<span class="text-xs font-black text-slate-900">القسم الطالب: ' + escapeHtmlSafe(siv.deptName) + '</span>' +
-                  '<span class="text-xs text-emerald-700 font-bold">✅ معتمد من: ' + escapeHtmlSafe(siv.approvedBy || 'المدير') + '</span>' +
-                '</div>' +
-                '<span class="text-xs font-mono text-slate-500">الشيف المستلم: ' + escapeHtmlSafe(siv.chefName || '-') + '</span>' +
-              '</div>' +
-              buildSivItemsDetailedHtml(siv, true) +
-              '<button type="button" onclick="dispatchSivFromWarehouse(\'' + safeAttr(siv.id) + '\')" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">' +
-                '<i class="fa-solid fa-truck-fast"></i>' +
-                '<span>🚚 تم التجهيز — إرسال إذن استلام للقسم (بانتظار قبول القسم للخصم)</span>' +
-              '</button>' +
-            '</div>'
-          ).join('') +
+          renderApprovedWarehouseCardsHtml(approvedList) +
         '</div>' +
       '</div>';
   }
@@ -15208,7 +15417,10 @@ function updateAllUI() {
   populateDropdowns();
   renderDepartmentStations();
   renderDirectorSivApprovals();
+  renderDirectorApprovalsInboxBody();
   renderWarehouseSivDispatchBox();
+  renderWarehouseDispatchInboxBody();
+  renderReceivingDeptSivBox();
   if (window.activeWorkspaceDeptId) renderDeptWorkspaceBody(window.activeWorkspaceDeptId);
   renderDashboard();
   renderPnl();
@@ -15870,6 +16082,27 @@ function updateBadges() {
     const analysis = calculateMenuEngineering();
     meBadge.innerText = analysis.items ? analysis.items.length : 4;
   }
+
+  const pendingDirectorCount = (appState.issues || []).filter(s => s.status === 'pending_director').length;
+  const approvedWhCount = (appState.issues || []).filter(s => s.status === 'approved_for_warehouse').length;
+  const incomingReceiptCount = (appState.issues || []).filter(s => s.status === 'pending_receipt').length;
+
+  const topDirBadge = document.getElementById('top-badge-director-siv');
+  const topDirBtn = document.getElementById('btn-top-director-siv');
+  if (topDirBadge) topDirBadge.innerText = pendingDirectorCount;
+  if (topDirBtn) topDirBtn.classList.toggle('animate-pulse', pendingDirectorCount > 0);
+
+  const topWhBadge = document.getElementById('top-badge-wh-siv');
+  const topWhBtn = document.getElementById('btn-top-wh-dispatch');
+  if (topWhBadge) topWhBadge.innerText = approvedWhCount;
+  if (topWhBtn) topWhBtn.classList.toggle('animate-pulse', approvedWhCount > 0);
+
+  const topRecBadge = document.getElementById('top-badge-dept-receipt');
+  const topRecBtn = document.getElementById('btn-top-dept-receipt');
+  const navRecBadge = document.getElementById('nav-badge-receiving');
+  if (topRecBadge) topRecBadge.innerText = incomingReceiptCount;
+  if (navRecBadge) navRecBadge.innerText = incomingReceiptCount;
+  if (topRecBtn) topRecBtn.classList.toggle('animate-pulse', incomingReceiptCount > 0);
 }
 
 // Chart.js initialization
