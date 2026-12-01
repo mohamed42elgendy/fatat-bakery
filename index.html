@@ -6288,10 +6288,17 @@ function initDefaultState() {
     cashBalance: 18500,
     overheadRent: 4500
   };
-  saveState();
+  saveState(true);
 }
 
-function saveState() {
+function saveState(isSeedInit) {
+  if (isSeedInit) {
+    appState._isDefaultSeed = true;
+    appState._lastUpdatedAt = 1;
+    localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+    return;
+  }
+  delete appState._isDefaultSeed;
   appState._lastUpdatedAt = Date.now();
   localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
   scheduleBackgroundCloudPush();
@@ -6496,17 +6503,31 @@ function importSystemBackup(event) {
 
 let cloudPushTimer = null;
 
+const DEFAULT_FACTORY_CLOUD_CFG = {
+  provider: 'firebase_rtdb',
+  firebaseUrl: 'https://fatat-bekery-default-rtdb.firebaseio.com',
+  token: '',
+  gistId: ''
+};
+
 function getCloudSyncConfig() {
   try {
     const raw = localStorage.getItem('FATAT_CLOUD_SYNC_CFG');
-    return raw ? JSON.parse(raw) : null;
+    if (raw === 'DISABLED') return null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && (parsed.firebaseUrl || (parsed.token && parsed.gistId))) return parsed;
+    }
+    return { ...DEFAULT_FACTORY_CLOUD_CFG };
   } catch(e) {
-    return null;
+    return { ...DEFAULT_FACTORY_CLOUD_CFG };
   }
 }
 
 function setCloudSyncConfig(cfg) {
-  if (!cfg) {
+  if (cfg === 'DISABLED') {
+    localStorage.setItem('FATAT_CLOUD_SYNC_CFG', 'DISABLED');
+  } else if (!cfg) {
     localStorage.removeItem('FATAT_CLOUD_SYNC_CFG');
   } else {
     localStorage.setItem('FATAT_CLOUD_SYNC_CFG', JSON.stringify(cfg));
@@ -7155,22 +7176,37 @@ async function syncCloudNow(interactive) {
     const remote = await fetchStateFromCloud(cfg);
     const localTs = Number(appState._lastUpdatedAt || 0);
     const remoteTs = remote ? Number(remote._lastUpdatedAt || 0) : 0;
+    const localIsSeed = !!appState._isDefaultSeed;
+    const remoteResetNewer = !!(remote && Number(remote._resetEpoch || 0) > Number(appState._resetEpoch || 0));
 
-    if (remote && (remote.inventory || remote.purchases) && remoteTs > lastMergedRemoteTs && remoteTs > localTs) {
-      smartMergeIncomingState(remote);
+    if (remote && (remote.inventory || remote.purchases) && (localIsSeed || remoteResetNewer || (remoteTs > lastMergedRemoteTs && remoteTs > localTs))) {
+      if (localIsSeed || remoteResetNewer) {
+        appState = remote;
+        const master = window.ERP_MASTER_DATA || {};
+        if (!appState.geminiArchive) appState.geminiArchive = [];
+        if (!appState.recipes || appState.recipes.length === 0) appState.recipes = master.recipes ? JSON.parse(JSON.stringify(master.recipes)) : [];
+        if (!appState.departments || appState.departments.length === 0) appState.departments = master.departments ? JSON.parse(JSON.stringify(master.departments)) : [];
+      } else {
+        smartMergeIncomingState(remote);
+      }
       lastMergedRemoteTs = remoteTs;
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       initPeriodSelectors();
       updateAllUI();
       if (logEl) logEl.textContent = '🟢 تم استلام تحديث تلقائي من جهاز آخر (' + new Date().toLocaleTimeString('ar-EG') + ')';
       showSuccessNotice('🔄 وصل تحديث تلقائي من جهاز آخر!', 'تم تحديث الأذون والمبيعات والأرصدة لحظياً.');
-    } else if (!remote || localTs > remoteTs) {
+    } else if ((!remote || localTs > remoteTs) && !localIsSeed) {
       if (!appState._lastUpdatedAt) appState._lastUpdatedAt = Date.now();
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       await pushStateToCloud(cfg);
       lastMergedRemoteTs = Number(appState._lastUpdatedAt || 0);
       if (logEl) logEl.textContent = '🟢 متزامن لحظياً مع السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
       if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'ستظهر تلقائياً على جميع الأجهزة المربوطة خلال 4 ثوانٍ.');
+    } else if (!remote && localIsSeed) {
+      // Initial empty cloud DB: seed once from first device
+      await pushStateToCloud(cfg);
+      lastMergedRemoteTs = Number(appState._lastUpdatedAt || 1);
+      if (logEl) logEl.textContent = '🟢 متصل بسحابة مصنع فتات التلقائية (' + new Date().toLocaleTimeString('ar-EG') + ')';
     } else {
       lastMergedRemoteTs = remoteTs;
       if (logEl && interactive) logEl.textContent = '🟢 جميع الأجهزة متزامنة ومحدثة (' + new Date().toLocaleTimeString('ar-EG') + ')';
@@ -7189,7 +7225,7 @@ function disconnectCloudSync() {
       clearInterval(liveCloudSyncIntervalId);
       liveCloudSyncIntervalId = null;
     }
-    setCloudSyncConfig(null);
+    setCloudSyncConfig('DISABLED');
     const logEl = document.getElementById('cloud-sync-last-log');
     if (logEl) logEl.textContent = 'تم فصل المزامنة السحابية.';
   }
@@ -14629,6 +14665,11 @@ function executeFactoryReset(type) {
       appState.transfers = [];
       appState.wasteLogs = [];
       appState.supplierPayments = [];
+      appState.dailySalesLogs = [];
+      appState.b2bStock = [];
+      appState.deptInventory = {};
+      appState.geminiArchive = [];
+      appState._resetEpoch = Date.now();
       if (appState.finishedGoods) {
         appState.finishedGoods.forEach(f => { f.bagsOnHand = 0; });
       }
