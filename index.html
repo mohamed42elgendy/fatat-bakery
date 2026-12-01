@@ -135,6 +135,10 @@
             <i class="fa-solid fa-sparkles text-base"></i>
             <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
           </button>
+          <button id="btn-cloud-sync-status" onclick="openCloudSyncModal()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="ربط ومزامنة البيانات بين الجوال والكمبيوتر">
+            <i class="fa-solid fa-cloud-arrow-up text-amber-600"></i>
+            <span id="cloud-sync-btn-label">☁️ مزامنة الأجهزة</span>
+          </button>
           <button onclick="forceRefreshAppCache()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق وتفريغ الكاش">
             <i class="fa-solid fa-arrows-rotate"></i>
           </button>
@@ -2705,7 +2709,117 @@
     </div>
   </div>
 
-  <!-- Modal H: Gemini Vision AI Settings (إعدادات مفتاح الذكاء الاصطناعي المجاني) -->
+  <!-- Modal L: Mobile & Desktop Cloud Sync Hub (ربط ومزامنة الجوال والكمبيوتر سحابياً وفورياً) -->
+  <div id="modal-cloud-sync" style="display:none;" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-[1010] hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[93vh] overflow-y-auto custom-scroll">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white flex items-center justify-center text-xl font-bold shadow-md">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">مزامنة البيانات بين الجوال والكمبيوتر ☁️</h3>
+            <p class="text-[11px] text-slate-500">ربط أرصدة المستودع والفواتير لتظهر تلقائياً على جميع أجهزتك</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Important Truth Explanation Box -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 leading-relaxed font-medium">
+        <strong>💡 معلومة مهمة:</strong> موقع GitHub يحفظ شكل البرنامج فقط، أما البيانات (الفواتير والمخزون) فتُحفظ على كل جهاز محلياً. لكي تنزل فاتورة الموبايل تلقائياً على الكمبيوتر، اختر إحدى الطريقتين أدناه:
+      </div>
+
+      <!-- SECTION 1: Instant Transfer (No setup needed - 5 seconds) -->
+      <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col gap-3">
+        <h4 class="text-xs sm:text-sm font-black text-indigo-950 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+          <span>النقل السريع الآن (بدون أي إعدادات — في 5 ثوانٍ):</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="shareOrCopySyncToOtherDevice()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>📤 إرسال بيانات هذا الجهاز (واتساب / ملف)</span>
+          </button>
+          <button type="button" onclick="copySyncTextCode()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-copy"></i>
+            <span>📋 نسخ كود المزامنة النصي</span>
+          </button>
+        </div>
+
+        <div class="border-t border-indigo-200/70 pt-2.5 flex flex-col gap-2">
+          <label class="text-[11px] font-bold text-slate-700">📥 استلام البيانات على الجهاز الآخر (الصق كود المزامنة أو اختر الملف):</label>
+          <div class="flex gap-2 flex-wrap">
+            <input type="text" id="quick-sync-paste-code" placeholder="الصق كود المزامنة (FATAT-SYNC:...) هنا" class="flex-1 min-w-[200px] bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-mono">
+            <button type="button" onclick="applyPastedSyncCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">
+              استلام ودمج البيانات ✅
+            </button>
+            <button type="button" onclick="triggerImportBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+              أو استيراد ملف 📁
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: True Automatic Live Cloud Sync -->
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs">2</span>
+            <span>الربط السحابي التلقائي الدائم (Auto-Sync أوتوماتيك):</span>
+          </h4>
+          <span id="cloud-sync-config-badge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">غير مربوط بعد</span>
+        </div>
+        <p class="text-[11px] text-slate-600">بمجرد ربط السحابة مرة واحدة على الموبايل والكمبيوتر، أي فاتورة تضيفها على الموبايل تظهر أوتوماتيك على الكمبيوتر فور فتحه!</p>
+
+        <div class="grid grid-cols-1 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">نوع السحابة:</label>
+            <select id="cloud-sync-provider" onchange="toggleCloudSyncProviderFields()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold">
+              <option value="github_gist">GitHub Gist (باستخدام حسابك على GitHub — مجاني وآمن وخاص)</option>
+              <option value="firebase_rtdb">Firebase Realtime Database URL (رابط قاعدة بيانات جوجل المباشر)</option>
+            </select>
+          </div>
+
+          <div id="cloud-fields-gist" class="flex flex-col gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">GitHub Personal Access Token (صلاحية gist):</label>
+              <input type="password" id="cloud-gist-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">معرف السحابة Gist ID (اتركه فارغاً في أول جهاز وسيتم إنشاؤه تلقائياً):</label>
+              <input type="text" id="cloud-gist-id" placeholder="سيتم إنشاؤه تلقائياً ثم انسخه للجهاز الثاني" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+            </div>
+          </div>
+
+          <div id="cloud-fields-firebase" class="hidden flex flex-col gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رابط Firebase Realtime DB URL:</label>
+              <input type="text" id="cloud-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs" dir="ltr">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+          <button type="button" onclick="disconnectCloudSync()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">فصل السحابة</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncCloudNow(true)" id="btn-sync-now" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition cursor-pointer">🔄 مزامنة الآن</button>
+            <button type="button" onclick="saveAndConnectCloudSync()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition cursor-pointer">🔗 حفظ وربط السحابة</button>
+          </div>
+        </div>
+        <div id="cloud-sync-last-log" class="text-[11px] font-bold text-slate-500"></div>
+      </div>
+
+      <div class="flex items-center justify-end border-t border-slate-100 pt-2">
+        <button type="button" onclick="closeCloudSyncModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">إغلاق</button>
+      </div>
+
+    </div>
+  </div>
   <div id="modal-gemini-settings" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[75] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
       
@@ -5685,6 +5799,8 @@ window.addEventListener('DOMContentLoaded', () => {
   populateDropdowns();
   updateAllUI();
   initChart();
+  refreshCloudSyncStatusUI();
+  setTimeout(() => { autoPullFromCloudOnStartup(); }, 400);
 });
 
 // Check if a date string matches the currently selected Year & Month
@@ -5877,7 +5993,9 @@ function initDefaultState() {
 }
 
 function saveState() {
+  appState._lastUpdatedAt = Date.now();
   localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+  scheduleBackgroundCloudPush();
 }
 
 // Role Based Access Control (RBAC)
@@ -6058,9 +6176,11 @@ function importSystemBackup(event) {
         return;
       }
 
-      if (confirm('هل أنت متأكد من استعادة هذه النسخة الاحتياطية؟ سيتم تحديث كافة بيانات النظام بالملف المختار.')) {
+      if (confirm('هل أنت متأكد من استعادة هذه النسخة الاحتياطية؟\n\nاضغط OK لاستبدال وتحديث كافة بيانات النظام بالملف المختار.')) {
         appState = incomingState;
+        if (!appState.geminiArchive) appState.geminiArchive = [];
         saveState();
+        initPeriodSelectors();
         updateAllUI();
         showSuccessNotice('🎉 تمت استعادة النسخة الاحتياطية بنجاح!', 'تم تحميل كافة بيانات المصنع والسجلات بدقة 100%.');
       }
@@ -6069,6 +6189,474 @@ function importSystemBackup(event) {
     }
   };
   reader.readAsText(file);
+}
+
+// -----------------------------------------------------------------
+// ☁️ CROSS-DEVICE CLOUD SYNC & INSTANT MOBILE <-> PC TRANSFER ENGINE
+// -----------------------------------------------------------------
+
+let cloudPushTimer = null;
+
+function getCloudSyncConfig() {
+  try {
+    const raw = localStorage.getItem('FATAT_CLOUD_SYNC_CFG');
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+function setCloudSyncConfig(cfg) {
+  if (!cfg) {
+    localStorage.removeItem('FATAT_CLOUD_SYNC_CFG');
+  } else {
+    localStorage.setItem('FATAT_CLOUD_SYNC_CFG', JSON.stringify(cfg));
+  }
+  refreshCloudSyncStatusUI();
+}
+
+function refreshCloudSyncStatusUI() {
+  const cfg = getCloudSyncConfig();
+  const btn = document.getElementById('btn-cloud-sync-status');
+  const lbl = document.getElementById('cloud-sync-btn-label');
+  const badge = document.getElementById('cloud-sync-config-badge');
+  const connected = !!(cfg && ((cfg.provider === 'github_gist' && cfg.token && cfg.gistId) || (cfg.provider === 'firebase_rtdb' && cfg.firebaseUrl)));
+
+  if (btn && lbl) {
+    if (connected) {
+      btn.className = 'px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer';
+      lbl.textContent = '☁️ متصل بالسحابة';
+    } else {
+      btn.className = 'px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer';
+      lbl.textContent = '☁️ مزامنة الأجهزة';
+    }
+  }
+  if (badge) {
+    if (connected) {
+      badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      badge.textContent = '✅ مربوط ومُفعل (' + (cfg.provider === 'github_gist' ? 'GitHub Gist' : 'Firebase') + ')';
+    } else {
+      badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
+      badge.textContent = 'غير مربوط بعد';
+    }
+  }
+}
+
+function openCloudSyncModal() {
+  const modal = document.getElementById('modal-cloud-sync');
+  const cfg = getCloudSyncConfig() || {};
+  const provEl = document.getElementById('cloud-sync-provider');
+  const tokenEl = document.getElementById('cloud-gist-token');
+  const gistEl = document.getElementById('cloud-gist-id');
+  const fbEl = document.getElementById('cloud-firebase-url');
+  const pasteEl = document.getElementById('quick-sync-paste-code');
+
+  if (provEl) provEl.value = cfg.provider || 'github_gist';
+  if (tokenEl) tokenEl.value = cfg.token || '';
+  if (gistEl) gistEl.value = cfg.gistId || '';
+  if (fbEl) fbEl.value = cfg.firebaseUrl || '';
+  if (pasteEl) pasteEl.value = '';
+
+  toggleCloudSyncProviderFields();
+  refreshCloudSyncStatusUI();
+
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+}
+
+function closeCloudSyncModal() {
+  const modal = document.getElementById('modal-cloud-sync');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
+}
+
+function toggleCloudSyncProviderFields() {
+  const prov = document.getElementById('cloud-sync-provider')?.value || 'github_gist';
+  const gistBox = document.getElementById('cloud-fields-gist');
+  const fbBox = document.getElementById('cloud-fields-firebase');
+  if (gistBox) gistBox.classList.toggle('hidden', prov !== 'github_gist');
+  if (fbBox) fbBox.classList.toggle('hidden', prov !== 'firebase_rtdb');
+}
+
+function buildCompactSyncObject(stripLargeImages, stripStaticMaster) {
+  const clone = JSON.parse(JSON.stringify(appState));
+  if (stripLargeImages) {
+    if (Array.isArray(clone.purchases)) {
+      clone.purchases.forEach(p => { if (p.imageAttachment && p.imageAttachment.length > 20000) p.imageAttachment = ''; });
+    }
+    if (Array.isArray(clone.geminiArchive)) {
+      clone.geminiArchive.forEach(a => { if (a.imageAttachment && a.imageAttachment.length > 20000) a.imageAttachment = ''; });
+    }
+    if (Array.isArray(clone.issues)) {
+      clone.issues.forEach(s => { if (s.imageAttachment && s.imageAttachment.length > 20000) s.imageAttachment = ''; });
+    }
+  }
+  if (stripStaticMaster) {
+    delete clone.recipes;
+    delete clone.departments;
+  }
+  return clone;
+}
+
+async function shareOrCopySyncToOtherDevice() {
+  const jsonStr = JSON.stringify({
+    appVersion: 'V4.2 Enterprise',
+    exportDate: new Date().toISOString(),
+    state: appState
+  }, null, 2);
+
+  const dateStr = new Date().toISOString().split('T')[0];
+  const fileName = `بيانات_مصنع_فتات_${dateStr}.json`;
+
+  if (navigator.share) {
+    try {
+      const file = new File([jsonStr], fileName, { type: 'application/json' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'بيانات مصنع مخبوزات فتات',
+          text: 'ملف مزامنة المخزون والفواتير — استورده في الكمبيوتر عبر زر (☁️ مزامنة الأجهزة -> استيراد ملف)',
+          files: [file]
+        });
+        showSuccessNotice('تمت مشاركة ملف البيانات! 📤', 'استقبل الملف على الكمبيوتر واضغط "استيراد ملف".');
+        return;
+      }
+    } catch(e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  exportSystemBackup();
+}
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+
+function base64ToUtf8(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function copySyncTextCode() {
+  const compact = buildCompactSyncObject(true, true);
+  const code = 'FATAT-SYNC:v1:' + utf8ToBase64(JSON.stringify(compact));
+  try {
+    await navigator.clipboard.writeText(code);
+    showSuccessNotice('تم نسخ كود المزامنة! 📋', 'أرسل الكود لنفسك على واتساب ثم الصقه في الكمبيوتر داخل "مزامنة الأجهزة".');
+  } catch(e) {
+    prompt('انسخ هذا الكود وأرسله للجهاز الآخر:', code);
+  }
+}
+
+function smartMergeIncomingState(incoming) {
+  if (!incoming || typeof incoming !== 'object') return false;
+
+  // 1. Merge inventory without losing local items or creating duplicates
+  if (Array.isArray(incoming.inventory)) {
+    const localInv = appState.inventory || [];
+    const mergedInv = [...localInv];
+    incoming.inventory.forEach(incItem => {
+      const existingIdx = mergedInv.findIndex(li =>
+        li.id === incItem.id ||
+        cleanArabicItemText(li.name) === cleanArabicItemText(incItem.name)
+      );
+      if (existingIdx !== -1) {
+        mergedInv[existingIdx] = incItem;
+      } else {
+        mergedInv.unshift(incItem);
+      }
+    });
+    appState.inventory = mergedInv;
+  }
+
+  // 2. Merge arrays uniquely by id (purchases, geminiArchive, issues, revenues, pettyExpenses, workOrders, wasteLogs, supplierPayments)
+  const arrayKeys = ['purchases', 'geminiArchive', 'issues', 'revenues', 'pettyExpenses', 'workOrders', 'wasteLogs', 'supplierPayments', 'transfers', 'dailySalesLogs', 'showroomRemovals'];
+  arrayKeys.forEach(key => {
+    if (Array.isArray(incoming[key])) {
+      const localArr = appState[key] || [];
+      const seenIds = new Set(localArr.map(x => x && x.id).filter(Boolean));
+      const additions = incoming[key].filter(x => !x || !x.id || !seenIds.has(x.id));
+      appState[key] = [...additions, ...localArr];
+    }
+  });
+
+  if (incoming.selectedYear) appState.selectedYear = incoming.selectedYear;
+  if (incoming.selectedMonth) appState.selectedMonth = incoming.selectedMonth;
+  if (typeof incoming.cashBalance === 'number') appState.cashBalance = incoming.cashBalance;
+  appState._lastUpdatedAt = Math.max(Number(appState._lastUpdatedAt || 0), Number(incoming._lastUpdatedAt || Date.now()));
+  return true;
+}
+
+function applyPastedSyncCode() {
+  const input = document.getElementById('quick-sync-paste-code');
+  const raw = input ? input.value.trim() : '';
+  if (!raw) {
+    alert('⚠️ يرجى لصق كود المزامنة أو اختيار ملف النسخة الاحتياطية.');
+    if (input) input.focus();
+    return;
+  }
+
+  try {
+    let incoming = null;
+    if (raw.startsWith('FATAT-SYNC:v1:')) {
+      const b64 = raw.slice('FATAT-SYNC:v1:'.length).trim();
+      incoming = JSON.parse(base64ToUtf8(b64));
+    } else {
+      const parsed = JSON.parse(raw);
+      incoming = parsed.state || parsed;
+    }
+
+    if (!incoming || (!incoming.inventory && !incoming.purchases && !incoming.geminiArchive)) {
+      alert('❌ كود المزامنة غير صالح.');
+      return;
+    }
+
+    const replaceAll = confirm('تم قراءة بيانات الجهاز الآخر بنجاح!\n\n• اضغط (OK) لاستبدال كافة البيانات الحالية ببيانات الجهاز الآخر.\n• اضغط (Cancel) لدمج الفواتير والأصناف الجديدة فقط مع ما هو موجود هنا.');
+    if (replaceAll) {
+      appState = incoming;
+      const master = window.ERP_MASTER_DATA || {};
+      if (!appState.geminiArchive) appState.geminiArchive = [];
+      if (!appState.recipes || appState.recipes.length === 0) appState.recipes = master.recipes ? JSON.parse(JSON.stringify(master.recipes)) : [];
+      if (!appState.departments || appState.departments.length === 0) appState.departments = master.departments ? JSON.parse(JSON.stringify(master.departments)) : [];
+    } else {
+      smartMergeIncomingState(incoming);
+    }
+
+    localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+    initPeriodSelectors();
+    updateAllUI();
+    closeCloudSyncModal();
+    showSuccessNotice('✅ تمت مزامنة واستلام البيانات بنجاح!', 'كل الفواتير والأرصدة أصبحت متطابقة الآن.');
+  } catch(e) {
+    alert('❌ تعذر قراءة كود المزامنة: تأكد من نسخه بالكامل من بدايته لنهايته.');
+  }
+}
+
+async function pushStateToCloud(cfg) {
+  if (!cfg) cfg = getCloudSyncConfig();
+  if (!cfg) return false;
+
+  const payload = JSON.stringify(appState);
+  if (cfg.provider === 'github_gist' && cfg.token) {
+    if (!cfg.gistId) {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + cfg.token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Fatat Bakery ERP Cloud State (Auto-Sync)',
+          public: false,
+          files: { 'fatat_erp_state.json': { content: payload } }
+        })
+      });
+      if (!res.ok) throw new Error('GitHub Gist create failed: HTTP ' + res.status);
+      const data = await res.json();
+      cfg.gistId = data.id;
+      setCloudSyncConfig(cfg);
+      const gistEl = document.getElementById('cloud-gist-id');
+      if (gistEl) gistEl.value = cfg.gistId;
+      return true;
+    } else {
+      const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+        method: 'PATCH',
+        headers: {
+          'Authorization': 'Bearer ' + cfg.token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: { 'fatat_erp_state.json': { content: payload } }
+        })
+      });
+      if (!res.ok) throw new Error('GitHub Gist update failed: HTTP ' + res.status);
+      return true;
+    }
+  } else if (cfg.provider === 'firebase_rtdb' && cfg.firebaseUrl) {
+    const cleanUrl = cfg.firebaseUrl.replace(/\/+$/, '') + '/fatat_erp_state.json';
+    const res = await fetch(cleanUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload
+    });
+    if (!res.ok) throw new Error('Firebase PUT failed: HTTP ' + res.status);
+    return true;
+  }
+  return false;
+}
+
+async function fetchStateFromCloud(cfg) {
+  if (!cfg) cfg = getCloudSyncConfig();
+  if (!cfg) return null;
+
+  if (cfg.provider === 'github_gist' && cfg.token && cfg.gistId) {
+    const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId) + '?t=' + Date.now(), {
+      headers: {
+        'Authorization': 'Bearer ' + cfg.token,
+        'Accept': 'application/vnd.github+json'
+      }
+    });
+    if (!res.ok) throw new Error('GitHub Gist fetch failed: HTTP ' + res.status);
+    const data = await res.json();
+    const file = data.files && data.files['fatat_erp_state.json'];
+    if (!file || !file.content) return null;
+    return JSON.parse(file.content);
+  } else if (cfg.provider === 'firebase_rtdb' && cfg.firebaseUrl) {
+    const cleanUrl = cfg.firebaseUrl.replace(/\/+$/, '') + '/fatat_erp_state.json';
+    const res = await fetch(cleanUrl);
+    if (!res.ok) throw new Error('Firebase GET failed: HTTP ' + res.status);
+    return await res.json();
+  }
+  return null;
+}
+
+function scheduleBackgroundCloudPush() {
+  const cfg = getCloudSyncConfig();
+  if (!cfg) return;
+  if (cloudPushTimer) clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(async () => {
+    try {
+      await pushStateToCloud(cfg);
+      const logEl = document.getElementById('cloud-sync-last-log');
+      if (logEl) logEl.textContent = '☁️ آخر رفع سحابي تلقائي: ' + new Date().toLocaleTimeString('ar-EG');
+    } catch(e) {
+      console.warn('Background cloud push failed:', e);
+    }
+  }, 600);
+}
+
+async function autoPullFromCloudOnStartup() {
+  const cfg = getCloudSyncConfig();
+  if (!cfg) return;
+  try {
+    const remote = await fetchStateFromCloud(cfg);
+    if (remote && (remote.inventory || remote.purchases)) {
+      const localTs = Number(appState._lastUpdatedAt || 0);
+      const remoteTs = Number(remote._lastUpdatedAt || 0);
+      const localArchiveCount = (appState.geminiArchive || []).length;
+      const remoteArchiveCount = (remote.geminiArchive || []).length;
+
+      if (remoteTs > localTs || (remoteArchiveCount > localArchiveCount && localTs === 0)) {
+        appState = remote;
+        if (!appState.geminiArchive) appState.geminiArchive = [];
+        localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+        initPeriodSelectors();
+        updateAllUI();
+        showSuccessNotice('☁️ تم جلب أحدث البيانات من السحابة تلقائياً!', 'أصبح الجهاز متطابقاً مع آخر فواتير وأرصدة الجوال/الكمبيوتر.');
+      }
+    }
+  } catch(e) {
+    console.warn('Startup cloud pull skipped:', e);
+  }
+}
+
+async function saveAndConnectCloudSync() {
+  const provider = document.getElementById('cloud-sync-provider')?.value || 'github_gist';
+  const token = document.getElementById('cloud-gist-token')?.value.trim() || '';
+  const gistId = document.getElementById('cloud-gist-id')?.value.trim() || '';
+  const firebaseUrl = document.getElementById('cloud-firebase-url')?.value.trim() || '';
+
+  if (provider === 'github_gist' && !token) {
+    alert('⚠️ يرجى إدخال GitHub Token (صلاحية gist) أولاً.');
+    return;
+  }
+  if (provider === 'firebase_rtdb' && !firebaseUrl.startsWith('https://')) {
+    alert('⚠️ يرجى إدخال رابط Firebase Realtime Database صحيح يبدأ بـ https://');
+    return;
+  }
+
+  const cfg = { provider, token, gistId, firebaseUrl };
+  const logEl = document.getElementById('cloud-sync-last-log');
+  if (logEl) logEl.textContent = '⏳ جاري الاتصال بالسحابة ومزامنة البيانات...';
+
+  try {
+    if (cfg.gistId || cfg.provider === 'firebase_rtdb') {
+      const remote = await fetchStateFromCloud(cfg);
+      if (remote && (remote.inventory || remote.purchases)) {
+        const useRemote = (Number(remote._lastUpdatedAt || 0) > Number(appState._lastUpdatedAt || 0)) ||
+                          confirm('تم العثور على بيانات محفوظة مسبقاً في السحابة!\n\nاضغط OK لجلب بيانات السحابة لهذا الجهاز، أو Cancel لرفع بيانات هذا الجهاز فوق السحابة.');
+        if (useRemote) {
+          appState = remote;
+          if (!appState.geminiArchive) appState.geminiArchive = [];
+          localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+          initPeriodSelectors();
+          updateAllUI();
+        } else {
+          appState._lastUpdatedAt = Date.now();
+          await pushStateToCloud(cfg);
+        }
+      } else {
+        appState._lastUpdatedAt = Date.now();
+        await pushStateToCloud(cfg);
+      }
+    } else {
+      appState._lastUpdatedAt = Date.now();
+      await pushStateToCloud(cfg);
+    }
+
+    setCloudSyncConfig(cfg);
+    if (logEl) logEl.textContent = '✅ تم الربط بنجاح! المعرف الحالي: ' + (cfg.gistId || cfg.firebaseUrl);
+    showSuccessNotice('☁️ تم ربط المزامنة السحابية التلقائية بنجاح!', (cfg.gistId ? ('استخدم نفس التوكن ومعرف Gist ID: ' + cfg.gistId + ' على الجهاز الآخر.') : 'اربط نفس الرابط على الجهاز الآخر لتزامن فوري.'));
+    if (cfg.gistId) {
+      alert(`✅ تم إنشاء سحابة المزامنة الخاصة بك بنجاح!\n\nلربط الجهاز الآخر (الكمبيوتر أو الموبايل):\n1. افتح "☁️ مزامنة الأجهزة" في الجهاز الآخر.\n2. أدخل نفس التوكن.\n3. أدخل معرف السحابة (Gist ID) التالي:\n\n${cfg.gistId}\n\nبعدها ستنتقل كل الفواتير والأرصدة أوتوماتيكياً بين الجهازين!`);
+    }
+  } catch(e) {
+    if (logEl) logEl.textContent = '❌ فشل الاتصال بالسحابة: ' + e.message;
+    alert('❌ تعذر الاتصال بالسحابة: ' + e.message);
+  }
+}
+
+async function syncCloudNow(interactive) {
+  const cfg = getCloudSyncConfig();
+  const logEl = document.getElementById('cloud-sync-last-log');
+  if (!cfg) {
+    if (interactive) alert('⚠️ لم يتم ربط سحابة تلقائية بعد. استخدم الطريقة رقم 1 للنقل الفوري أو اربط السحابة من الأسفل.');
+    return;
+  }
+
+  try {
+    if (logEl) logEl.textContent = '⏳ جاري المزامنة الآن...';
+    const remote = await fetchStateFromCloud(cfg);
+    const localTs = Number(appState._lastUpdatedAt || 0);
+    const remoteTs = remote ? Number(remote._lastUpdatedAt || 0) : 0;
+
+    if (remote && remoteTs > localTs) {
+      appState = remote;
+      if (!appState.geminiArchive) appState.geminiArchive = [];
+      localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+      initPeriodSelectors();
+      updateAllUI();
+      if (logEl) logEl.textContent = '✅ تم سحب أحدث البيانات من السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      if (interactive) showSuccessNotice('☁️ تم سحب التحديثات من الجهاز الآخر!', 'كل الفواتير والأرصدة محدثة الآن.');
+    } else {
+      appState._lastUpdatedAt = Date.now();
+      localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+      await pushStateToCloud(cfg);
+      if (logEl) logEl.textContent = '✅ تم رفع بياناتك للسحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'افتح الجهاز الآخر ليتم تحميلها تلقائياً.');
+    }
+  } catch(e) {
+    if (logEl) logEl.textContent = '❌ خطأ بالمزامنة: ' + e.message;
+    if (interactive) alert('❌ خطأ أثناء المزامنة: ' + e.message);
+  }
+}
+
+function disconnectCloudSync() {
+  if (confirm('هل تريد فصل المزامنة السحابية التلقائية على هذا الجهاز؟ (لن تُمسح بياناتك المحلية)')) {
+    setCloudSyncConfig(null);
+    const logEl = document.getElementById('cloud-sync-last-log');
+    if (logEl) logEl.textContent = 'تم فصل المزامنة السحابية.';
+  }
 }
 
 // Tab Navigation
