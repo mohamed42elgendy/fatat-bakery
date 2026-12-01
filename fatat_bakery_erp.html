@@ -2673,11 +2673,24 @@
           <input type="date" id="reconcile-date" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">طريقة السداد *</label>
-          <select id="reconcile-payment-type" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
-            <option value="credit">آجل (على حساب المورد)</option>
-            <option value="cash">نقدي (يُخصم من رصيد الخزينة فوراً)</option>
+          <label class="block font-bold text-slate-700 mb-1">حالة وطريقة السداد *</label>
+          <select id="reconcile-payment-type" onchange="onReconcilePaymentTypeChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
+            <option value="credit">آجل بالكامل (على حساب المورد)</option>
+            <option value="cash">مدفوعة كاش بالكامل ✅ (تُخصم من الخزينة)</option>
+            <option value="partial">دفع جزئي (جزء كاش الآن + والباقي آجل) 💳</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Partial Payment Box for Gemini Invoice -->
+      <div id="reconcile-partial-box" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs items-center">
+        <div>
+          <label class="block font-black text-indigo-950 mb-1">💵 المبلغ المدفوع كاش الآن (ر.س):</label>
+          <input type="number" step="0.5" min="0" id="reconcile-partial-cash" oninput="renderGeminiReconcileItems()" placeholder="0.00" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 font-mono font-black text-emerald-700 focus:outline-none focus:border-indigo-600">
+        </div>
+        <div class="bg-white border border-indigo-200 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="font-bold text-slate-700">⏳ المتبقي آجل على حساب المورد:</span>
+          <span id="reconcile-partial-remaining" class="font-mono font-black text-rose-700 text-sm">0.00 ر.س</span>
         </div>
       </div>
 
@@ -3456,11 +3469,15 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">💳 طريقة السداد:</label>
-            <select id="new-po-type" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">
-              <option value="cash">نقداً (خصم من الخزينة)</option>
-              <option value="credit">آجل (مديونية مورد)</option>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">💳 حالة وطريقة السداد:</label>
+            <select id="new-po-type" onchange="onNewPoTypeChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">
+              <option value="cash">مدفوعة كاش بالكامل ✅</option>
+              <option value="credit">آجل بالكامل (مديونية مورد)</option>
+              <option value="partial">دفع جزئي (جزء كاش + جزء آجل) 💳</option>
             </select>
+            <div id="new-po-partial-box" class="hidden mt-1.5 flex items-center gap-1.5">
+              <input type="number" step="0.5" min="0" id="new-po-partial-cash" placeholder="المدفوع كاش الآن (ر.س)" class="w-full bg-cyan-50 border border-cyan-300 rounded-lg px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-700">
+            </div>
           </div>
         </div>
 
@@ -4080,17 +4097,34 @@
       </div>
 
       <form onsubmit="handleSaveSupplierPayment(event)" class="flex flex-col gap-3 text-xs">
+        <input type="hidden" id="pay-supplier-purchase-id" value="">
         <div>
           <label class="block font-bold text-slate-700 mb-1">اسم المورد المستحق *:</label>
-          <select id="pay-supplier-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-bold focus:border-amber-500">
+          <select id="pay-supplier-name" required onchange="refreshPaySupplierModalBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-bold focus:border-amber-500">
             <!-- Dynamically populated -->
           </select>
         </div>
 
+        <!-- Due Balance Banner + Instant Full/Half Pay Buttons -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-950" id="pay-supplier-due-label">الرصيد المستحق حالياً:</span>
+            <span id="pay-supplier-due-badge" class="font-mono font-black text-rose-700 text-sm">0.00 ر.س</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="fillPaySupplierFull()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition cursor-pointer shadow-2xs">
+              ✅ دفع المبلغ كله
+            </button>
+            <button type="button" onclick="fillPaySupplierHalf()" class="px-2.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-black transition cursor-pointer">
+              ½ دفع نصف المبلغ
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">المبلغ المسدد (ر.س) *:</label>
-            <input type="number" step="0.5" min="1" id="pay-supplier-amount" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-emerald-700 focus:border-amber-500">
+            <label class="block font-bold text-slate-700 mb-1">المبلغ المدفوع الآن (ر.س) *:</label>
+            <input type="number" step="0.01" min="0.01" id="pay-supplier-amount" oninput="updatePaySupplierRemainingPreview()" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-emerald-700 focus:border-amber-500">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">طريقة السداد:</label>
@@ -4100,6 +4134,11 @@
               <option value="شيك">شيك بنكي</option>
             </select>
           </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-600">⏳ المبلغ المتبقي بعد هذه الدفعة:</span>
+          <span id="pay-supplier-after-due" class="font-mono font-black text-slate-900">0.00 ر.س</span>
         </div>
 
         <div>
@@ -7705,10 +7744,13 @@ function openGeminiReconcileModal() {
   const supInput = document.getElementById('reconcile-supplier');
   const dateInput = document.getElementById('reconcile-date');
   const paySelect = document.getElementById('reconcile-payment-type');
+  const partialInput = document.getElementById('reconcile-partial-cash');
 
   if (supInput) supInput.value = pendingReconcileState.supplier;
   if (dateInput) dateInput.value = pendingReconcileState.date;
   if (paySelect) paySelect.value = pendingReconcileState.paymentType || 'credit';
+  if (partialInput) partialInput.value = '';
+  onReconcilePaymentTypeChange();
 
   renderGeminiReconcileItems();
 
@@ -7717,6 +7759,14 @@ function openGeminiReconcileModal() {
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
   }
+}
+
+function onReconcilePaymentTypeChange() {
+  const paySelect = document.getElementById('reconcile-payment-type');
+  const box = document.getElementById('reconcile-partial-box');
+  if (!box) return;
+  box.classList.toggle('hidden', !paySelect || paySelect.value !== 'partial');
+  renderGeminiReconcileItems();
 }
 
 function closeGeminiReconcileModal() {
@@ -7894,6 +7944,14 @@ function renderGeminiReconcileItems() {
   if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
   if (pEl) pEl.textContent = String(pendingCount);
   if (tEl) tEl.textContent = totalAmount.toFixed(2) + ' ر.س';
+
+  const partialInput = document.getElementById('reconcile-partial-cash');
+  const partialRemEl = document.getElementById('reconcile-partial-remaining');
+  if (partialRemEl) {
+    const cashNow = Math.max(0, Number(partialInput ? partialInput.value : 0) || 0);
+    const rem = Math.max(0, Number((totalAmount - cashNow).toFixed(2)));
+    partialRemEl.textContent = rem.toFixed(2) + ' ر.س';
+  }
 }
 
 function commitGeminiReconciledInvoice() {
@@ -8067,8 +8125,21 @@ function commitGeminiReconciledInvoice() {
     grandTotal = pendingReconcileState.parsedGrandTotal;
   }
 
-  if (paymentType === 'cash' && grandTotal > 0) {
-    appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - grandTotal).toFixed(2)));
+  let finalPayType = paymentType;
+  let paidCashAtPurchase = 0;
+  if (paymentType === 'cash') {
+    paidCashAtPurchase = grandTotal;
+  } else if (paymentType === 'partial') {
+    const pCashEl = document.getElementById('reconcile-partial-cash');
+    const entered = Math.max(0, Number(pCashEl ? pCashEl.value : 0) || 0);
+    paidCashAtPurchase = Math.min(grandTotal, Number(entered.toFixed(2)));
+    if (paidCashAtPurchase <= 0) finalPayType = 'credit';
+    else if (paidCashAtPurchase >= grandTotal) finalPayType = 'cash';
+    else finalPayType = 'partial';
+  }
+
+  if (paidCashAtPurchase > 0) {
+    appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - paidCashAtPurchase).toFixed(2)));
   }
 
   const itemsDesc = itemsDetailForPo.map(i => i.name + ' (' + i.qty + ' ' + i.unit + ')').join('، ');
@@ -8087,7 +8158,8 @@ function commitGeminiReconciledInvoice() {
     rawGeminiText: rawText,
     imageAttachment: imgData,
     amount: grandTotal,
-    type: paymentType,
+    type: finalPayType,
+    paidCashAtPurchase: paidCashAtPurchase,
     destination: 'warehouse',
     source: 'gemini_bridge'
   });
@@ -12388,6 +12460,12 @@ function applyTextToPurchaseInvoice(rawText) {
   alert(`✅ تم تفريغ ${poModalItems.length} صنف في فاتورة المشتريات بنجاح!\n\n📦 جهة الاستلام: المستودع المركزي (المخزن الرئيسي).\nراجع الأصناف واضغط "حفظ وتوريد الفاتورة للمستودع".`);
 }
 
+function onNewPoTypeChange() {
+  const typeSel = document.getElementById('new-po-type');
+  const box = document.getElementById('new-po-partial-box');
+  if (box) box.classList.toggle('hidden', !typeSel || typeSel.value !== 'partial');
+}
+
 function openAddPurchaseModal() {
   const today = new Date().toISOString().split('T')[0];
   const dateInput = document.getElementById('new-po-date');
@@ -12395,6 +12473,13 @@ function openAddPurchaseModal() {
 
   const destSelect = document.getElementById('new-po-destination');
   if (destSelect) destSelect.value = 'warehouse';
+
+  const typeSelect = document.getElementById('new-po-type');
+  if (typeSelect) typeSelect.value = 'cash';
+  const pBox = document.getElementById('new-po-partial-box');
+  if (pBox) pBox.classList.add('hidden');
+  const pCash = document.getElementById('new-po-partial-cash');
+  if (pCash) pCash.value = '';
 
   const notesInput = document.getElementById('new-po-notes');
   if (notesInput) notesInput.value = '';
@@ -12746,6 +12831,20 @@ function handleSavePurchase(e) {
   // Record in appState.purchases
   const itemsDesc = validItems.map(i => i.name + ' (' + i.qty + ' ' + (i.unit || 'كجم') + ')').join('، ');
   const purchaseId = 'INV-' + (200 + appState.purchases.length + 1);
+  grandTotal = Number(grandTotal.toFixed(2));
+
+  let finalType = type;
+  let paidCashAtPurchase = 0;
+  if (type === 'cash') {
+    paidCashAtPurchase = grandTotal;
+  } else if (type === 'partial') {
+    const pCashEl = document.getElementById('new-po-partial-cash');
+    const entered = Math.max(0, Number(pCashEl ? pCashEl.value : 0) || 0);
+    paidCashAtPurchase = Math.min(grandTotal, Number(entered.toFixed(2)));
+    if (paidCashAtPurchase <= 0) finalType = 'credit';
+    else if (paidCashAtPurchase >= grandTotal) finalType = 'cash';
+    else finalType = 'partial';
+  }
 
   appState.purchases.unshift({
     id: purchaseId,
@@ -12754,12 +12853,13 @@ function handleSavePurchase(e) {
     desc: notes ? (notes + ' - ' + itemsDesc) : ('توريد: ' + itemsDesc),
     itemsDetail: validItems,
     amount: grandTotal,
-    type: type,
+    type: finalType,
+    paidCashAtPurchase: paidCashAtPurchase,
     destination: destination
   });
 
-  if (type === 'cash') {
-    appState.cashBalance = Math.max(0, (appState.cashBalance || 0) - grandTotal);
+  if (paidCashAtPurchase > 0) {
+    appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - paidCashAtPurchase).toFixed(2)));
   }
 
   saveState();
@@ -13367,54 +13467,68 @@ function handleSaveNewWaste(e) {
 // 💰 SUPPLIER PAYABLES & AGING LEDGER (كشف حساب الموردين والآجل)
 // -----------------------------------------------------------------
 
+function getPurchasePaymentStatus(p) {
+  const total = Number(p.amount) || 0;
+  const initialCash = (p.paidCashAtPurchase !== undefined && p.paidCashAtPurchase !== null)
+    ? Number(p.paidCashAtPurchase)
+    : (p.type === 'cash' ? total : 0);
+  const linkedLater = (appState.supplierPayments || [])
+    .filter(sp => sp.purchaseId === p.id)
+    .reduce((sum, sp) => sum + (Number(sp.amount) || 0), 0);
+  const paid = Math.min(total, Number((initialCash + linkedLater).toFixed(2)));
+  const remaining = Math.max(0, Number((total - paid).toFixed(2)));
+  return { total, initialCash, linkedLater, paid, remaining, isPaid: remaining <= 0.01 };
+}
+
+function getSupplierBalanceDetails(supName) {
+  const purchases = (appState.purchases || []).filter(p => (p.supplier || 'مورد عام') === supName);
+  const payments = (appState.supplierPayments || []).filter(pay => (pay.supplier || 'مورد عام') === supName);
+
+  let totalInvoiced = 0;
+  let cashAtPurchase = 0;
+  purchases.forEach(p => {
+    const amt = Number(p.amount) || 0;
+    totalInvoiced += amt;
+    const initCash = (p.paidCashAtPurchase !== undefined && p.paidCashAtPurchase !== null)
+      ? Number(p.paidCashAtPurchase)
+      : (p.type === 'cash' ? amt : 0);
+    cashAtPurchase += initCash;
+  });
+
+  const laterPaid = payments.reduce((sum, pay) => sum + (Number(pay.amount) || 0), 0);
+  const totalPaid = Number((cashAtPurchase + laterPaid).toFixed(2));
+  const due = Math.max(0, Number((totalInvoiced - totalPaid).toFixed(2)));
+  return { totalInvoiced: Number(totalInvoiced.toFixed(2)), cashAtPurchase, laterPaid, totalPaid, due };
+}
+
 function renderSupplierPayablesTable() {
   const tbody = document.getElementById('supplier-payables-tbody');
   if (!tbody) return;
 
   const purchases = appState.purchases || [];
   const payments = appState.supplierPayments || [];
-
-  const supplierMap = {};
-  purchases.forEach(p => {
-    const sup = p.supplier || 'مورد عام';
-    if (!supplierMap[sup]) {
-      supplierMap[sup] = { totalInvoiced: 0, cashPaid: 0, creditPaid: 0 };
-    }
-    supplierMap[sup].totalInvoiced += (p.amount || 0);
-    if (p.type === 'cash') {
-      supplierMap[sup].cashPaid += (p.amount || 0);
-    }
-  });
-
-  payments.forEach(pay => {
-    const sup = pay.supplier || 'مورد عام';
-    if (!supplierMap[sup]) {
-      supplierMap[sup] = { totalInvoiced: 0, cashPaid: 0, creditPaid: 0 };
-    }
-    supplierMap[sup].creditPaid += (pay.amount || 0);
-  });
+  const allSuppliers = new Set([
+    ...purchases.map(p => p.supplier || 'مورد عام'),
+    ...payments.map(pay => pay.supplier || 'مورد عام')
+  ]);
 
   let grandInvoiced = 0;
   let grandPaid = 0;
   let grandDue = 0;
 
-  const rows = Object.keys(supplierMap).map(supName => {
-    const s = supplierMap[supName];
-    const totalPaid = s.cashPaid + s.creditPaid;
-    const due = Math.max(0, s.totalInvoiced - totalPaid);
-
+  const rows = Array.from(allSuppliers).map(supName => {
+    const s = getSupplierBalanceDetails(supName);
     grandInvoiced += s.totalInvoiced;
-    grandPaid += totalPaid;
-    grandDue += due;
-
-    const isClear = due <= 0;
+    grandPaid += s.totalPaid;
+    grandDue += s.due;
+    const isClear = s.due <= 0.01;
 
     return `
       <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-        <td class="py-3 px-3 font-bold text-slate-900">${supName}</td>
+        <td class="py-3 px-3 font-bold text-slate-900">${escapeHtmlSafe(supName)}</td>
         <td class="py-3 px-3 text-center font-mono font-bold text-slate-800">${s.totalInvoiced.toFixed(2)} ر.س</td>
-        <td class="py-3 px-3 text-center font-mono font-bold text-emerald-700">${totalPaid.toFixed(2)} ر.س</td>
-        <td class="py-3 px-3 text-center font-mono font-black ${isClear ? 'text-slate-400' : 'text-rose-700'}">${due.toFixed(2)} ر.س</td>
+        <td class="py-3 px-3 text-center font-mono font-bold text-emerald-700">${s.totalPaid.toFixed(2)} ر.س</td>
+        <td class="py-3 px-3 text-center font-mono font-black ${isClear ? 'text-slate-400' : 'text-rose-700'}">${s.due.toFixed(2)} ر.س</td>
         <td class="py-3 px-3 text-center">
           <span class="px-2 py-0.5 rounded-full ${isClear ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} text-[10px] font-bold">
             ${isClear ? 'خالص بالكامل ✅' : 'مستحق السداد ⏳'}
@@ -13422,10 +13536,15 @@ function renderSupplierPayablesTable() {
         </td>
         <td class="py-3 px-3 text-center">
           ${!isClear ? `
-            <button type="button" onclick="openPaySupplierModal('${supName}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-xs transition active:scale-95">
-              <i class="fa-solid fa-money-bill-transfer ml-1"></i>سداد دفعة
-            </button>
-          ` : '<span class="text-slate-300 text-[11px]">-</span>'}
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              <button type="button" onclick="payFullSupplierBalance('${safeAttr(supName)}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-black shadow-xs transition active:scale-95 cursor-pointer">
+                ✅ سداد الحساب بالكامل
+              </button>
+              <button type="button" onclick="openPaySupplierModal('${safeAttr(supName)}')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[10px] font-bold transition cursor-pointer">
+                💵 دفع جزء
+              </button>
+            </div>
+          ` : '<span class="text-emerald-600 text-[11px] font-bold">مسدد ✅</span>'}
         </td>
       </tr>
     `;
@@ -13443,13 +13562,167 @@ function renderSupplierPayablesTable() {
   tbody.innerHTML = rows.join('');
 }
 
-function openPaySupplierModal(supName) {
+function recordAllocatedSupplierPayment(supName, amount, method, notes, specificPurchaseId) {
+  if (!appState.supplierPayments) appState.supplierPayments = [];
+  const today = new Date().toISOString().split('T')[0];
+  let rem = Number((Number(amount) || 0).toFixed(2));
+  if (rem <= 0) return false;
+
+  if (specificPurchaseId) {
+    appState.supplierPayments.unshift({
+      id: 'SP-' + Date.now() + '-' + (appState.supplierPayments.length + 1),
+      date: today,
+      supplier: supName,
+      purchaseId: specificPurchaseId,
+      amount: rem,
+      method: method || 'نقداً من الخزينة',
+      notes: notes || ('سداد فاتورة ' + specificPurchaseId)
+    });
+  } else {
+    // FIFO distribute across oldest unpaid invoices of this supplier so every invoice row reflects paid status!
+    const openInvoices = (appState.purchases || [])
+      .filter(p => (p.supplier || 'مورد عام') === supName)
+      .slice()
+      .reverse();
+
+    for (const inv of openInvoices) {
+      if (rem <= 0) break;
+      const st = getPurchasePaymentStatus(inv);
+      if (st.remaining > 0) {
+        const alloc = Math.min(rem, st.remaining);
+        appState.supplierPayments.unshift({
+          id: 'SP-' + Date.now() + '-' + (appState.supplierPayments.length + 1),
+          date: today,
+          supplier: supName,
+          purchaseId: inv.id,
+          amount: Number(alloc.toFixed(2)),
+          method: method || 'تحويل بنكي',
+          notes: notes || ('سداد مقابل فاتورة ' + inv.id)
+        });
+        rem = Number((rem - alloc).toFixed(2));
+      }
+    }
+
+    if (rem > 0.01) {
+      appState.supplierPayments.unshift({
+        id: 'SP-' + Date.now() + '-' + (appState.supplierPayments.length + 1),
+        date: today,
+        supplier: supName,
+        amount: rem,
+        method: method || 'تحويل بنكي',
+        notes: notes || 'دفعة تحت حساب المورد'
+      });
+    }
+  }
+
+  if (method === 'نقداً من الخزينة' || method === 'نقدي') {
+    appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - amount).toFixed(2)));
+  }
+  return true;
+}
+
+function payFullPurchaseInvoice(purchaseId) {
+  const po = (appState.purchases || []).find(p => p.id === purchaseId);
+  if (!po) return;
+  const st = getPurchasePaymentStatus(po);
+  if (st.isPaid) {
+    alert('هذه الفاتورة مدفوعة بالكامل بالفعل ✅');
+    return;
+  }
+  const ok = confirm(`✅ تأكيد سداد الفاتورة بالكامل:\n\n• الفاتورة: ${po.id}\n• المورد: ${po.supplier}\n• المبلغ المتبقي المطلوب سداده الآن: ${st.remaining.toFixed(2)} ر.س\n\nهل تم دفع المبلغ بالكامل الآن؟`);
+  if (!ok) return;
+
+  recordAllocatedSupplierPayment(po.supplier || 'مورد عام', st.remaining, 'نقداً من الخزينة', 'سداد كامل الفاتورة ' + po.id, po.id);
+  saveState();
+  updateAllUI();
+  showSuccessNotice('✅ تم سداد الفاتورة بالكامل!', `تم دفع ${st.remaining.toFixed(2)} ر.س وتقفيل فاتورة (${po.id}).`);
+}
+
+function payFullSupplierBalance(supName) {
+  const details = getSupplierBalanceDetails(supName);
+  if (details.due <= 0.01) {
+    alert('حساب هذا المورد خالص بالكامل بالفعل ✅');
+    return;
+  }
+  const ok = confirm(`✅ تأكيد سداد كامل رصيد المورد (${supName}):\n\n• إجمالي المديونية المتبقية: ${details.due.toFixed(2)} ر.س\n\nهل تريد تسجيل سداد كامل المبلغ الآن وإغلاق المديونية؟`);
+  if (!ok) return;
+
+  recordAllocatedSupplierPayment(supName, details.due, 'نقداً من الخزينة', 'سداد إجمالي الحساب بالكامل', null);
+  saveState();
+  updateAllUI();
+  showSuccessNotice('✅ تم سداد حساب المورد بالكامل!', `تم سداد ${details.due.toFixed(2)} ر.س لصالح (${supName}) وأصبح الرصيد 0.00 ر.س.`);
+}
+
+function getCurrentPayModalDueAmount() {
+  const poId = document.getElementById('pay-supplier-purchase-id')?.value || '';
+  const sup = document.getElementById('pay-supplier-name')?.value || '';
+  if (poId) {
+    const po = (appState.purchases || []).find(p => p.id === poId);
+    if (po) return getPurchasePaymentStatus(po).remaining;
+  }
+  if (sup) {
+    return getSupplierBalanceDetails(sup).due;
+  }
+  return 0;
+}
+
+function refreshPaySupplierModalBalance() {
+  const due = getCurrentPayModalDueAmount();
+  const poId = document.getElementById('pay-supplier-purchase-id')?.value || '';
+  const lblEl = document.getElementById('pay-supplier-due-label');
+  const badgeEl = document.getElementById('pay-supplier-due-badge');
+  if (lblEl) lblEl.textContent = poId ? ('المتبقي على الفاتورة (' + poId + '):') : 'إجمالي المستحق للمورد:';
+  if (badgeEl) badgeEl.textContent = due.toFixed(2) + ' ر.س';
+  updatePaySupplierRemainingPreview();
+}
+
+function fillPaySupplierFull() {
+  const due = getCurrentPayModalDueAmount();
+  const amtEl = document.getElementById('pay-supplier-amount');
+  if (amtEl) {
+    amtEl.value = due > 0 ? due.toFixed(2) : '';
+    updatePaySupplierRemainingPreview();
+  }
+}
+
+function fillPaySupplierHalf() {
+  const due = getCurrentPayModalDueAmount();
+  const amtEl = document.getElementById('pay-supplier-amount');
+  if (amtEl) {
+    amtEl.value = due > 0 ? (due / 2).toFixed(2) : '';
+    updatePaySupplierRemainingPreview();
+  }
+}
+
+function updatePaySupplierRemainingPreview() {
+  const due = getCurrentPayModalDueAmount();
+  const amt = Math.max(0, Number(document.getElementById('pay-supplier-amount')?.value || 0));
+  const after = Math.max(0, Number((due - amt).toFixed(2)));
+  const el = document.getElementById('pay-supplier-after-due');
+  if (el) {
+    el.textContent = after.toFixed(2) + ' ر.س' + (after <= 0.01 && amt > 0 ? ' (خالص بالكامل ✅)' : '');
+  }
+}
+
+function openPaySupplierModal(supName, purchaseId) {
   const supSelect = document.getElementById('pay-supplier-name');
+  const poInput = document.getElementById('pay-supplier-purchase-id');
+  const amtInput = document.getElementById('pay-supplier-amount');
+  const notesInput = document.getElementById('pay-supplier-notes');
+
+  if (poInput) poInput.value = purchaseId || '';
+  if (notesInput) notesInput.value = purchaseId ? ('سداد فاتورة ' + purchaseId) : '';
+
   if (supSelect) {
     const suppliers = [...new Set((appState.purchases || []).map(p => p.supplier || 'مطاحن الدقيق الوطنية'))];
-    supSelect.innerHTML = suppliers.map(s => '<option value="' + s + '">' + s + '</option>').join('');
+    supSelect.innerHTML = suppliers.map(s => '<option value="' + safeAttr(s) + '">' + escapeHtmlSafe(s) + '</option>').join('');
     if (supName) supSelect.value = supName;
   }
+
+  refreshPaySupplierModalBalance();
+  const due = getCurrentPayModalDueAmount();
+  if (amtInput) amtInput.value = due > 0 ? due.toFixed(2) : '';
+  updatePaySupplierRemainingPreview();
 
   const m = document.getElementById('modal-pay-supplier');
   if (m) m.classList.remove('hidden');
@@ -13463,6 +13736,7 @@ function closePaySupplierModal() {
 function handleSaveSupplierPayment(e) {
   e.preventDefault();
   const sup = document.getElementById('pay-supplier-name').value;
+  const purchaseId = document.getElementById('pay-supplier-purchase-id')?.value || '';
   const amount = Number(document.getElementById('pay-supplier-amount').value) || 0;
   const method = document.getElementById('pay-supplier-method').value;
   const notes = document.getElementById('pay-supplier-notes').value.trim();
@@ -13472,20 +13746,13 @@ function handleSaveSupplierPayment(e) {
     return;
   }
 
-  if (!appState.supplierPayments) appState.supplierPayments = [];
-  appState.supplierPayments.unshift({
-    id: 'SP-' + (100 + appState.supplierPayments.length + 1),
-    date: new Date().toISOString().split('T')[0],
-    supplier: sup,
-    amount: amount,
-    method: method,
-    notes: notes
-  });
+  recordAllocatedSupplierPayment(sup, amount, method, notes, purchaseId || null);
 
   saveState();
   updateAllUI();
   closePaySupplierModal();
-  showSuccessNotice('💸 تم تسجيل سداد دفعة المورد بنجاح', 'تم سداد ' + amount.toFixed(2) + ' ر.س لصالح (' + sup + ') وخصمها من المديونية.');
+  const remainingSupDue = getSupplierBalanceDetails(sup).due;
+  showSuccessNotice('💸 تم تسجيل سداد الدفعة بنجاح', `تم دفع ${amount.toFixed(2)} ر.س لصالح (${sup}) | المتبقي: ${remainingSupDue.toFixed(2)} ر.س`);
 }
 
 function convertPwoToSiv(pwoId) {
@@ -14628,17 +14895,30 @@ function renderPurchasesTable() {
       ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(p.id) + '\')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer">👁️ عرض البيانات</button>'
       : '<span class="text-slate-300 text-[11px]">-</span>';
 
+    const st = getPurchasePaymentStatus(p);
+    let payStatusHtml = '';
+    if (st.isPaid) {
+      payStatusHtml = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">مدفوعة بالكامل ✅</span>';
+    } else {
+      payStatusHtml =
+        '<div class="flex flex-col items-center gap-1">' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (st.paid > 0 ? 'bg-indigo-50 text-indigo-800 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200') + '">' +
+            (st.paid > 0 ? ('مدفوع: ' + st.paid.toFixed(0) + ' | متبقي: ' + st.remaining.toFixed(2)) : ('آجل | متبقي: ' + st.remaining.toFixed(2) + ' ر.س')) +
+          '</span>' +
+          '<div class="flex items-center justify-center gap-1 flex-wrap">' +
+            '<button type="button" onclick="payFullPurchaseInvoice(\'' + safeAttr(p.id) + '\')" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black shadow-2xs transition cursor-pointer">✅ دفع الكل</button>' +
+            '<button type="button" onclick="openPaySupplierModal(\'' + safeAttr(p.supplier || 'مورد عام') + '\', \'' + safeAttr(p.id) + '\')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold transition cursor-pointer">💵 دفع جزء</button>' +
+          '</div>' +
+        '</div>';
+    }
+
     return (
       '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
         '<td class="py-3 px-3 text-slate-500 font-mono text-xs">' + escapeHtmlSafe(p.date) + '</td>' +
         '<td class="py-3 px-3 font-bold text-slate-900 text-xs">' + escapeHtmlSafe(p.supplier) + '</td>' +
         '<td class="py-3 px-3 text-xs">' + itemsHtml + '</td>' +
         '<td class="py-3 px-3 text-center font-mono font-bold text-cyan-800 text-xs">' + Number(p.amount || 0).toFixed(2) + ' ر.س</td>' +
-        '<td class="py-3 px-3 text-center">' +
-          '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ' + (p.type === 'cash' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200') + '">' +
-            (p.type === 'cash' ? 'نقدي' : 'آجل') +
-          '</span>' +
-        '</td>' +
+        '<td class="py-3 px-3 text-center">' + payStatusHtml + '</td>' +
         '<td class="py-3 px-3 text-center">' + proofBtn + '</td>' +
       '</tr>'
     );
