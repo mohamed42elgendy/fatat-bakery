@@ -3597,27 +3597,33 @@
           </div>
         </div>
 
-        <!-- Multi-Item Dept Batch Picker (أمر تصنيع متعدد الأصناف للقسم) -->
-        <div id="pwo-multi-items-section" class="bg-gradient-to-br from-amber-50/80 via-white to-orange-50/60 border-2 border-amber-300 rounded-2xl p-3 flex flex-col gap-2.5 shadow-2xs">
+        <!-- Clean Row-by-Row Multi-Product PWO Builder (خانة أولى للمنتج والكمية -> يفتح السطر التالي تلقائياً) -->
+        <div id="pwo-rows-section" class="bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 border-2 border-amber-300 rounded-2xl p-3 flex flex-col gap-2.5 shadow-2xs">
           <div class="flex items-center justify-between gap-2 flex-wrap border-b border-amber-200/70 pb-2">
             <div>
               <span class="text-xs font-black text-amber-950 flex items-center gap-1.5">
-                <i class="fa-solid fa-layer-group text-amber-600"></i>
-                <span>اختيار عدة أصناف معاً لأمر التصنيع (حدد عدد العجنات لكل صنف):</span>
+                <i class="fa-solid fa-list-ol text-amber-600"></i>
+                <span>أصناف أمر التصنيع (اختر المنتج ووحدة الحساب والكمية):</span>
               </span>
-              <span class="text-[10px] text-amber-800 block mt-0.5">اطلب مثلاً فوكاشيا + كرواسون + باجت في أمر واحد، وبمجرد كتابة عدد العجنات أسفل أي صنف يضاف تلقائياً.</span>
+              <span class="text-[10px] text-amber-800 block mt-0.5">بمجرد اختيار أي منتج يتم فتح خانة جديدة تحته تلقائياً لإضافة منتج آخر إن أردت.</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span id="pwo-selected-items-count" class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black font-mono">0 أصناف محددة</span>
-              <button type="button" onclick="clearPwoMultiItems()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-300 text-[10px] font-bold cursor-pointer">تصفير الكل</button>
+              <button type="button" onclick="addPwoDraftRow()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black cursor-pointer">+ إضافة منتج</button>
+              <button type="button" onclick="clearPwoMultiItems()" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-300 text-[10px] font-bold cursor-pointer">تصفير</button>
             </div>
           </div>
-          <input type="text" id="pwo-multi-search" oninput="renderPwoMultiItemsList()" placeholder="🔍 ابحث في أصناف القسم (مثلاً: فوكاشيا، كرواسون، توست...)" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:border-amber-500">
-          <div id="pwo-multi-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto custom-scroll pr-0.5"></div>
+          <div id="pwo-rows-list" class="flex flex-col gap-2"></div>
         </div>
 
+        <details class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+          <summary class="text-[11px] font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+            <span>⚙️ أدوات متقدمة: استشارة التنبؤ بالمبيعات وضبط معيار الكيس/العجنة (اختياري)</span>
+            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+          </summary>
+          <div class="mt-3 flex flex-col gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">أو معاينة / ضبط صنف واحد تفصيلياً (مرتبط بمقادير القسم بالجرامات):</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">معاينة / ضبط صنف تفصيلياً (مرتبط بمقادير القسم بالجرامات):</label>
           <select id="modal-pwo-recipe" onchange="onModalPwoRecipeChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
             <!-- Dynamically populated -->
           </select>
@@ -3775,20 +3781,21 @@
               <input type="number" id="modal-pwo-yield-per-batch" min="1" step="1" value="500" oninput="onPwoPackSettingsChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono text-center font-bold focus:border-amber-500">
             </div>
           </div>
-
-          <!-- Real-time Translation Banner -->
-          <div id="pwo-translation-summary" class="bg-amber-100/90 border border-amber-300 text-amber-950 rounded-xl p-2.5 text-xs font-bold flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">🎯</span>
-              <span>أمر التصنيع: <strong class="text-amber-900 underline underline-offset-4">1,000 كيس</strong> = <strong class="text-slate-900">5,000 رغيف</strong> (10.0 عجنة كاملة)</span>
-            </div>
-            <span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">10.0 Batches</span>
           </div>
+          </div>
+        </details>
 
-          <!-- Max Feasible Production Suggestion Card (Bottleneck Calculation) -->
-          <div id="pwo-feasible-suggestion-box"></div>
-
+        <!-- Real-time Translation Banner -->
+        <div id="pwo-translation-summary" class="bg-amber-100/90 border border-amber-300 text-amber-950 rounded-xl p-2.5 text-xs font-bold flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🎯</span>
+            <span>اختر المنتج والكمية لإظهار حساب الإنتاج</span>
+          </div>
+          <span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">0 عجنة</span>
         </div>
+
+        <!-- Max Feasible Production Suggestion Card (Bottleneck Calculation) -->
+        <div id="pwo-feasible-suggestion-box"></div>
 
         <!-- Calculated Raw Materials Required Section -->
         <div class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-col gap-2 shadow-2xs">
@@ -15876,7 +15883,8 @@ function getSelectedPwoRecipeObj() {
   return (appState.recipes || []).find(r => r.id === recipeId) || null;
 }
 
-function onPwoBagsChange(val) {
+function onPwoBagsChange(val, fromDeptInit) {
+  if (!fromDeptInit) pwoLegacySyncMode = true;
   const raw = parseFloat(val);
   if (isNaN(raw) || raw <= 0) return;
   const bags = Math.max(1, raw);
@@ -15899,6 +15907,7 @@ function onPwoBagsChange(val) {
 }
 
 function onPwoPiecesChange(val) {
+  pwoLegacySyncMode = true;
   const raw = parseFloat(val);
   if (isNaN(raw) || raw <= 0) return;
   const pieces = Math.max(1, raw);
@@ -15921,6 +15930,7 @@ function onPwoPiecesChange(val) {
 }
 
 function onPwoKgChange(val) {
+  pwoLegacySyncMode = true;
   const raw = parseFloat(val);
   if (isNaN(raw) || raw <= 0) return;
   const kgVal = Math.max(0.1, raw);
@@ -15943,6 +15953,7 @@ function onPwoKgChange(val) {
 }
 
 function onPwoMultiplierChange(val) {
+  pwoLegacySyncMode = true;
   const raw = parseFloat(val);
   if (isNaN(raw) || raw <= 0) return;
   const multiplier = Math.max(0.001, raw);
@@ -15976,33 +15987,127 @@ function onPwoPackSettingsChange() {
   }
 }
 
-let pwoMultiBatchMap = {};
+let pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
+let pwoLegacySyncMode = false;
 
 function clearPwoMultiItems() {
-  pwoMultiBatchMap = {};
-  renderPwoMultiItemsList();
+  pwoLegacySyncMode = false;
+  pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
+  renderPwoDraftRows();
   updateModalRecipePreview();
 }
 
-function setPwoMultiItemBatches(recipeId, val) {
-  const num = Math.max(0, parseFloat(val) || 0);
-  if (num > 0) {
-    pwoMultiBatchMap[recipeId] = Number(num.toFixed(3));
+function addPwoDraftRow() {
+  pwoOrderDraftRows.push({ recipeId: '', unitType: 'batch', qty: 1 });
+  renderPwoDraftRows();
+}
+
+function removePwoDraftRow(idx) {
+  if (pwoOrderDraftRows.length <= 1) {
+    pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
   } else {
-    delete pwoMultiBatchMap[recipeId];
+    pwoOrderDraftRows.splice(idx, 1);
+    const last = pwoOrderDraftRows[pwoOrderDraftRows.length - 1];
+    if (last && last.recipeId) {
+      pwoOrderDraftRows.push({ recipeId: '', unitType: 'batch', qty: 1 });
+    }
   }
-  renderPwoMultiItemsList();
+  renderPwoDraftRows();
   updateModalRecipePreview();
 }
 
-function stepPwoMultiItemBatches(recipeId, delta) {
-  const cur = Number(pwoMultiBatchMap[recipeId] || 0);
-  const next = Math.max(0, Number((cur + delta).toFixed(2)));
-  setPwoMultiItemBatches(recipeId, next);
+function computePwoRowMetrics(row, deptRecipesPool) {
+  const recipes = deptRecipesPool || (appState.recipes || []).filter(isApprovedProductionRecipe);
+  const recipe = recipes.find(r => r.id === row.recipeId);
+  if (!recipe) return null;
+
+  const defaults = getRecipePackagingDefaults(recipe);
+  const baseKg = getRecipeBaseFlourKg(recipe);
+  const qty = Math.max(0.001, parseFloat(row.qty) || 1);
+  const piecesPerBag = Math.max(1, defaults.piecesPerBag || 1);
+  const yieldPerBatch = Math.max(1, defaults.yieldPerBatch || 1);
+  let batches = 1;
+  let bags = 1;
+  let pieces = yieldPerBatch;
+  let kgWeight = baseKg;
+
+  if (row.unitType === 'bag') {
+    bags = Math.max(1, qty);
+    pieces = Math.max(1, Math.round(bags * piecesPerBag));
+    batches = Number((pieces / yieldPerBatch).toFixed(4));
+    kgWeight = Number(Math.max(0.1, batches * baseKg).toFixed(2));
+  } else if (row.unitType === 'piece') {
+    pieces = Math.max(1, qty);
+    bags = Math.max(1, Math.round(pieces / piecesPerBag));
+    batches = Number((pieces / yieldPerBatch).toFixed(4));
+    kgWeight = Number(Math.max(0.1, batches * baseKg).toFixed(2));
+  } else if (row.unitType === 'kg') {
+    kgWeight = Math.max(0.1, qty);
+    batches = Number((kgWeight / baseKg).toFixed(4));
+    pieces = Math.max(1, Math.round(batches * yieldPerBatch));
+    bags = Math.max(1, Math.round(pieces / piecesPerBag));
+  } else {
+    // 'batch' (بالعجنة)
+    batches = qty;
+    pieces = Math.max(1, Math.round(batches * yieldPerBatch));
+    bags = Math.max(1, Math.round(pieces / piecesPerBag));
+    kgWeight = Number(Math.max(0.1, batches * baseKg).toFixed(2));
+  }
+
+  return {
+    recipe,
+    recipeId: recipe.id,
+    recipeName: recipe.name,
+    multiplier: Number(batches.toFixed(3)),
+    bags,
+    pieces,
+    kgWeight,
+    piecesPerBag,
+    yieldPerBatch,
+    unitName: defaults.unitName
+  };
 }
 
-function renderPwoMultiItemsList() {
-  const listEl = document.getElementById('pwo-multi-items-list');
+function onPwoDraftRowRecipeChange(idx, recipeId) {
+  if (!pwoOrderDraftRows[idx]) return;
+  pwoLegacySyncMode = false;
+  pwoOrderDraftRows[idx].recipeId = recipeId || '';
+  if (recipeId) {
+    if (!pwoOrderDraftRows[idx].qty || Number(pwoOrderDraftRows[idx].qty) <= 0) {
+      pwoOrderDraftRows[idx].qty = 1;
+    }
+    // Auto-open the next blank row underneath whenever the last row gets a product!
+    if (idx === pwoOrderDraftRows.length - 1) {
+      pwoOrderDraftRows.push({ recipeId: '', unitType: pwoOrderDraftRows[idx].unitType || 'batch', qty: 1 });
+    }
+    const sel = document.getElementById('modal-pwo-recipe');
+    if (sel && idx === 0) sel.value = recipeId;
+    const rec = (appState.recipes || []).find(r => r.id === recipeId);
+    if (rec && idx === 0) updatePwoSalesForecasting(rec.name);
+  }
+  renderPwoDraftRows();
+  updateModalRecipePreview();
+}
+
+function onPwoDraftRowUnitChange(idx, unitType) {
+  if (!pwoOrderDraftRows[idx]) return;
+  pwoLegacySyncMode = false;
+  pwoOrderDraftRows[idx].unitType = unitType || 'batch';
+  renderPwoDraftRows();
+  updateModalRecipePreview();
+}
+
+function onPwoDraftRowQtyChange(idx, val) {
+  if (!pwoOrderDraftRows[idx]) return;
+  pwoLegacySyncMode = false;
+  const num = parseFloat(val);
+  pwoOrderDraftRows[idx].qty = (!isNaN(num) && num > 0) ? num : 1;
+  renderPwoDraftRows();
+  updateModalRecipePreview();
+}
+
+function renderPwoDraftRows() {
+  const listEl = document.getElementById('pwo-rows-list');
   const countBadge = document.getElementById('pwo-selected-items-count');
   const deptSelect = document.getElementById('modal-pwo-dept');
   if (!listEl || !deptSelect) return;
@@ -16012,47 +16117,61 @@ function renderPwoMultiItemsList() {
   const deptRecipes = allRecipes.filter(r => resolveDeptId(r.deptId || r.section) === deptId);
   const pool = deptRecipes.length > 0 ? deptRecipes : allRecipes;
 
-  const q = cleanArabicItemText(document.getElementById('pwo-multi-search')?.value || '');
-  const filtered = pool.filter(r => !q || cleanArabicItemText(r.name + ' ' + (r.category || '')).includes(q));
+  if (!Array.isArray(pwoOrderDraftRows) || pwoOrderDraftRows.length === 0) {
+    pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
+  }
 
-  const selectedEntries = Object.entries(pwoMultiBatchMap).filter(([, b]) => Number(b) > 0);
-  const totalBatchesSelected = selectedEntries.reduce((s, [, b]) => s + Number(b || 0), 0);
+  const filledRows = pwoOrderDraftRows.filter(r => r && r.recipeId && pool.some(p => p.id === r.recipeId));
   if (countBadge) {
-    countBadge.innerText = selectedEntries.length + ' أصناف (' + Number(totalBatchesSelected.toFixed(2)) + ' عجنة)';
+    const totalBags = filledRows.reduce((s, r) => {
+      const m = computePwoRowMetrics(r, pool);
+      return s + (m ? m.bags : 0);
+    }, 0);
+    countBadge.innerText = filledRows.length + ' أصناف (' + totalBags.toLocaleString() + ' كيس)';
   }
 
-  if (filtered.length === 0) {
-    listEl.innerHTML = '<div class="col-span-full text-center py-4 text-xs text-slate-400">لا توجد أصناف مطابقة للبحث في هذا القسم</div>';
-    return;
-  }
+  listEl.innerHTML = pwoOrderDraftRows.map((row, idx) => {
+    const isFilled = Boolean(row.recipeId && pool.some(p => p.id === row.recipeId));
+    const m = isFilled ? computePwoRowMetrics(row, pool) : null;
+    const placeholder = idx === 0
+      ? '— اختر المنتج المطلوب —'
+      : '➕ اختر منتجاً آخر لإضافته (اختياري) —';
+    const optionsHtml = '<option value="">' + placeholder + '</option>' +
+      pool.map(r => '<option value="' + safeAttr(r.id) + '" ' + (row.recipeId === r.id ? 'selected' : '') + '>' + escapeHtmlSafe(r.name) + '</option>').join('');
 
-  listEl.innerHTML = filtered.map(r => {
-    const batches = Number(pwoMultiBatchMap[r.id] || 0);
-    const isSelected = batches > 0;
-    const defaults = getRecipePackagingDefaults(r);
-    const baseKg = getRecipeBaseFlourKg(r);
-    const oneBatchBags = Math.max(1, Math.round(defaults.yieldPerBatch / (defaults.piecesPerBag || 1)));
-    const curPieces = Math.round(batches * defaults.yieldPerBatch);
-    const curBags = Math.max(isSelected ? 1 : 0, Math.round(curPieces / (defaults.piecesPerBag || 1)));
-    const curKg = Number((batches * baseKg).toFixed(2));
-
-    return '<div class="p-2.5 rounded-xl border transition flex flex-col gap-2 ' + (isSelected ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-300 shadow-xs' : 'bg-white border-slate-200 hover:border-amber-300') + '">' +
-      '<div class="flex items-start justify-between gap-2">' +
-        '<div class="min-w-0 flex-1">' +
-          '<div class="font-bold text-xs text-slate-900 leading-snug">' + escapeHtmlSafe(r.name) + '</div>' +
-          '<div class="text-[10px] text-slate-500 mt-0.5">1 عجنة = ' + baseKg + ' كجم ≈ ' + oneBatchBags + ' كيس (' + defaults.yieldPerBatch + ' ' + defaults.unitName + ')</div>' +
+    return '<div class="rounded-xl border p-2.5 transition ' + (isFilled ? 'bg-white border-amber-400 shadow-2xs' : 'bg-slate-50/80 border-dashed border-amber-300') + '">' +
+      '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">' +
+        '<div class="sm:col-span-6">' +
+          '<label class="block text-[10px] font-bold text-slate-500 mb-0.5">' + (isFilled ? ('المنتج #' + (idx + 1)) : ('إضافة منتج #' + (idx + 1))) + '</label>' +
+          '<select id="pwo-row-recipe-' + idx + '" onchange="onPwoDraftRowRecipeChange(' + idx + ', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:border-amber-500">' +
+            optionsHtml +
+          '</select>' +
         '</div>' +
-        (isSelected ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-black shrink-0">✓ مضاف</span>' : '') +
-      '</div>' +
-      '<div class="flex items-center justify-between gap-2">' +
-        '<span class="text-[10px] font-bold text-slate-600">الكمية بالعجنة:</span>' +
-        '<div class="flex items-center gap-1">' +
-          '<button type="button" onclick="stepPwoMultiItemBatches(\'' + safeAttr(r.id) + '\', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-</button>' +
-          '<input type="number" min="0" step="0.5" value="' + (isSelected ? batches : 0) + '" onchange="setPwoMultiItemBatches(\'' + safeAttr(r.id) + '\', this.value)" class="w-16 bg-white border border-slate-300 rounded-lg px-1.5 py-0.5 text-center font-mono font-black text-xs text-amber-900">' +
-          '<button type="button" onclick="stepPwoMultiItemBatches(\'' + safeAttr(r.id) + '\', 1)" class="w-6 h-6 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-black text-xs cursor-pointer">+</button>' +
+        '<div class="grid grid-cols-12 sm:col-span-6 gap-1.5 items-end">' +
+          '<div class="col-span-5">' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-0.5">الوحدة</label>' +
+            '<select id="pwo-row-unit-' + idx + '" onchange="onPwoDraftRowUnitChange(' + idx + ', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold text-amber-900 focus:border-amber-500">' +
+              '<option value="batch" ' + (row.unitType === 'batch' ? 'selected' : '') + '>بالعجنة</option>' +
+              '<option value="bag" ' + (row.unitType === 'bag' ? 'selected' : '') + '>بالكيس</option>' +
+              '<option value="piece" ' + (row.unitType === 'piece' ? 'selected' : '') + '>بالحبة/الرغيف</option>' +
+              '<option value="kg" ' + (row.unitType === 'kg' ? 'selected' : '') + '>بالكيلو دقيق</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="col-span-5">' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-0.5">الكمية</label>' +
+            '<input type="number" id="pwo-row-qty-' + idx + '" min="0.1" step="any" value="' + (row.qty || 1) + '" onchange="onPwoDraftRowQtyChange(' + idx + ', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center font-mono font-black text-xs text-slate-900 focus:border-amber-500">' +
+          '</div>' +
+          '<div class="col-span-2 flex justify-end">' +
+            (pwoOrderDraftRows.length > 1 && isFilled
+              ? '<button type="button" onclick="removePwoDraftRow(' + idx + ')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs cursor-pointer" title="حذف الصنف"><i class="fa-solid fa-trash-can"></i></button>'
+              : '<span class="w-8 h-8 flex items-center justify-center text-slate-300 text-xs"><i class="fa-solid fa-arrow-left"></i></span>') +
+          '</div>' +
         '</div>' +
       '</div>' +
-      (isSelected ? '<div class="text-[10px] font-bold text-amber-950 bg-amber-100/80 px-2 py-1 rounded-lg border border-amber-200">🎯 الإنتاج: ' + curBags.toLocaleString() + ' كيس (' + curPieces.toLocaleString() + ' ' + defaults.unitName + ' | ' + curKg + ' كجم دقيق)</div>' : '') +
+      (m ? '<div class="mt-2 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-950 flex items-center justify-between flex-wrap gap-1">' +
+        '<span>🎯 الناتج: <strong>' + m.bags.toLocaleString() + ' كيس</strong> (' + m.pieces.toLocaleString() + ' ' + escapeHtmlSafe(m.unitName) + ')</span>' +
+        '<span class="font-mono text-indigo-800">' + m.multiplier + ' عجنة | ' + m.kgWeight + ' كجم دقيق</span>' +
+      '</div>' : '') +
     '</div>';
   }).join('');
 }
@@ -16061,38 +16180,23 @@ function getEffectivePwoOrderItems() {
   const recipes = (appState.recipes || []).filter(isApprovedProductionRecipe);
   const deptSelect = document.getElementById('modal-pwo-dept');
   const deptId = resolveDeptId(deptSelect ? deptSelect.value : '');
-  const selectedIds = Object.keys(pwoMultiBatchMap).filter(id => Number(pwoMultiBatchMap[id] || 0) > 0);
 
-  if (selectedIds.length > 0) {
-    const list = [];
-    selectedIds.forEach(rid => {
-      const recipe = recipes.find(r => r.id === rid);
-      if (!recipe) return;
-      const batches = Number(pwoMultiBatchMap[rid] || 0);
-      const defaults = getRecipePackagingDefaults(recipe);
-      const baseKg = getRecipeBaseFlourKg(recipe);
-      const pieces = Math.max(1, Math.round(batches * defaults.yieldPerBatch));
-      const bags = Math.max(1, Math.round(pieces / (defaults.piecesPerBag || 1)));
-      const kgWeight = Number(Math.max(0.1, batches * baseKg).toFixed(2));
-      list.push({
-        recipe,
-        recipeId: recipe.id,
-        recipeName: recipe.name,
-        multiplier: batches,
-        bags,
-        pieces,
-        kgWeight,
-        piecesPerBag: defaults.piecesPerBag,
-        yieldPerBatch: defaults.yieldPerBatch,
-        unitName: defaults.unitName
+  if (!pwoLegacySyncMode) {
+    const filled = (pwoOrderDraftRows || []).filter(r => r && r.recipeId);
+    if (filled.length > 0) {
+      const list = [];
+      filled.forEach(r => {
+        const m = computePwoRowMetrics(r, recipes);
+        if (m) list.push({ ...m, deptId });
       });
-    });
-    if (list.length > 0) return list;
+      if (list.length > 0) return list;
+    }
+    return [];
   }
 
-  // Fallback seamlessly to single-item selector + 4-way calculator
+  // Fallback seamlessly when legacy advanced single-item inputs were edited directly
   const recipeId = document.getElementById('modal-pwo-recipe')?.value;
-  const recipe = (appState.recipes || []).find(r => r.id === recipeId);
+  const recipe = recipes.find(r => r.id === recipeId);
   if (!recipe) return [];
   const defaults = getRecipePackagingDefaults(recipe);
   const bags = Math.max(1, parseFloat(document.getElementById('modal-pwo-bags')?.value) || 1);
@@ -16119,9 +16223,8 @@ function getEffectivePwoOrderItems() {
 function openAddPwoModal() {
   if (!requireDirectorAccess('إصدار أمر تصنيع جديد')) return false;
   populateDropdowns();
-  pwoMultiBatchMap = {};
-  const searchEl = document.getElementById('pwo-multi-search');
-  if (searchEl) searchEl.value = '';
+  pwoLegacySyncMode = false;
+  pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
 
   const modal = document.getElementById('modal-add-pwo');
   if (modal) modal.classList.remove('hidden');
@@ -16130,7 +16233,7 @@ function openAddPwoModal() {
   if (deptSelect && deptSelect.value) {
     onModalPwoDeptChange(deptSelect.value);
   } else {
-    renderPwoMultiItemsList();
+    renderPwoDraftRows();
     updateModalRecipePreview();
   }
   setTimeout(() => {
@@ -16144,7 +16247,8 @@ function closeAddPwoModal() {
 }
 
 function onModalPwoDeptChange(deptId) {
-  pwoMultiBatchMap = {};
+  pwoLegacySyncMode = false;
+  pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
   const depts = appState.departments || [];
   const dept = depts.find(d => d.id === deptId);
   const chefInput = document.getElementById('modal-pwo-chef');
@@ -16163,11 +16267,12 @@ function onModalPwoDeptChange(deptId) {
     '<option value="' + r.id + '">' + r.name + ' [' + (r.category || r.section) + ']</option>'
   ).join('');
 
-  renderPwoMultiItemsList();
-  onModalPwoRecipeChange();
+  renderPwoDraftRows();
+  onModalPwoRecipeChange(true);
 }
 
-function onModalPwoRecipeChange() {
+function onModalPwoRecipeChange(fromDeptInit) {
+  if (!fromDeptInit) pwoLegacySyncMode = true;
   const recipeSelect = document.getElementById('modal-pwo-recipe');
   if (!recipeSelect) return;
   const recipeId = recipeSelect.value;
@@ -16201,7 +16306,7 @@ function onModalPwoRecipeChange() {
     bagsInput.value = oneBatchBags;
   }
 
-  onPwoBagsChange(bagsInput ? bagsInput.value : 100);
+  onPwoBagsChange(bagsInput ? bagsInput.value : 100, fromDeptInit);
   if (recipe) {
     updatePwoSalesForecasting(recipe.name);
   }
@@ -16299,8 +16404,18 @@ function updateModalRecipePreview() {
   if (!previewBox) return;
 
   if (!effectiveItems || effectiveItems.length === 0) {
-    previewBox.innerHTML = '<div class="text-center py-4 text-slate-400">يرجى اختيار وصفة أو تحديد عجنات لعرض الخامات المحسوبة...</div>';
+    previewBox.innerHTML = '<div class="text-center py-4 text-slate-400">اختر المنتج من الخانة أعلاه لعرض الخامات وحالة مخزون القسم والمستودع...</div>';
     if (suggestionBox) suggestionBox.innerHTML = '';
+    if (summaryBox) summaryBox.innerHTML = '<div class="flex items-center justify-between w-full"><span>🎯 اختر المنتج والكمية (بالكيس أو بالعجنة) لحساب الإنتاج والمقادير</span><span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded-lg border border-amber-300 text-amber-800">0 عجنة</span></div>';
+    if (cogsBadge) cogsBadge.innerText = 'التكلفة التقديرية (COGS): 0.00 ر.س';
+    if (calcTitle) calcTitle.innerText = 'الخامات المحسوبة للطلبية ومطابقتها بمخزون القسم والمستودع:';
+    const submitBtn = document.getElementById('pwo-submit-btn');
+    if (submitBtn) {
+      submitBtn.className = 'w-full mt-2 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition';
+      submitBtn.innerHTML = 'اختر منتجاً واحداً على الأقل لإصدار أمر التصنيع 🚀';
+    }
+    window.lastPwoCalculatedIngredients = [];
+    window.lastPwoEstimatedCost = 0;
     return;
   }
 
@@ -16669,7 +16784,8 @@ function handleCreatePWO(event) {
   };
 
   appState.workOrders.unshift(newOrder);
-  pwoMultiBatchMap = {};
+  pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
+  pwoLegacySyncMode = false;
   saveState();
   updateAllUI();
   closeAddPwoModal();
