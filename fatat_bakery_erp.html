@@ -195,7 +195,7 @@
           <select id="user-role-select" onchange="promptSwitchUserRole(this.value)" class="bg-white text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer">
             <option value="director">👑 مستر محمد الجندي (كامل الصلاحيات)</option>
             <option value="owner">👁️ الملاك / أصحاب الشغل (قراءة فقط)</option>
-            <option value="warehouse">📦 أمين المستودع والمخازن</option>
+            <option value="warehouse">📦 علي السوداني — أمين المستودع الرئيسي</option>
             <option value="showroom">🏪 كاشير المعرض والـ B2B</option>
             <option value="purchasing">🛒 مسؤول المشتريات والموردين</option>
             <option value="finance">🧾 مسؤول الحسابات والمالية</option>
@@ -1034,107 +1034,152 @@
     <!-- TAB 7: SMART WAREHOUSE & INVENTORY                       -->
     <!-- ======================================================== -->
     <section id="tab-warehouse" class="tab-content hidden flex flex-col gap-6">
-      
-      <!-- Saved Gemini Invoices & Original Sent Data Archive (أرشيف الفواتير وصور البيانات المرسلة) -->
-      <div id="warehouse-gemini-archive-box">
-        <!-- Dynamically rendered by renderWarehouseGeminiArchiveBox() -->
+
+      <!-- Two-Half Warehouse Switcher (المستودع الرئيسي vs المستودع الفرعي للأقسام) -->
+      <div id="wh-split-switcher" class="bg-white border border-slate-200 rounded-3xl p-3 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" id="btn-wh-half-central" onclick="switchWarehouseHalf('central')" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 text-white font-black text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm transition cursor-pointer">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-warehouse text-base"></i><span>🏭 النصف الأول: المستودع الرئيسي (علي السوداني)</span></span>
+          <span id="wh-central-sku-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white font-mono text-[11px]">0 خامة</span>
+        </button>
+        <button type="button" id="btn-wh-half-subinv" onclick="switchWarehouseHalf('subinv')" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-teal-50 text-slate-800 border border-slate-200 font-black text-xs sm:text-sm flex items-center justify-between gap-2 transition cursor-pointer">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-layer-group text-base text-teal-600"></i><span>🏪 النصف الثاني: المستودع الفرعي للأقسام + Level Bar</span></span>
+          <span id="wh-subinv-dept-badge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 font-mono text-[11px]">مراجعة الأقسام</span>
+        </button>
       </div>
 
-      <!-- Approved Department Requisitions Waiting for Warehouse Preparation & Dispatch -->
-      <div id="warehouse-siv-dispatch-box">
-        <!-- Dynamically rendered by renderWarehouseSivDispatchBox() -->
-      </div>
+      <!-- HALF 1: CENTRAL WAREHOUSE PANEL -->
+      <div id="wh-panel-central" class="flex flex-col gap-6">
+        <!-- Saved Gemini Invoices & Original Sent Data Archive (أرشيف الفواتير وصور البيانات المرسلة) -->
+        <div id="warehouse-gemini-archive-box">
+          <!-- Dynamically rendered by renderWarehouseGeminiArchiveBox() -->
+        </div>
 
-      <!-- Safety Stock Guard & Emergency Alerts for Warehouse Keeper -->
-      <div id="warehouse-safety-alert-box">
-        <!-- Dynamically rendered by renderWarehouseSafetyAlerts() -->
-      </div>
+        <!-- Approved Department Requisitions Waiting for Warehouse Preparation & Dispatch -->
+        <div id="warehouse-siv-dispatch-box">
+          <!-- Dynamically rendered by renderWarehouseSivDispatchBox() -->
+        </div>
 
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col gap-4">
-        <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-boxes-stacked text-blue-600"></i>
-              <span>مستودع الخامات المركزي لمصنع فتات</span>
-            </h2>
-            <p class="text-xs text-slate-500">أرصدة الخامات بالكيلوجرام، حد الأمان، والتكلفة الإجمالية للمخزون</p>
-          </div>
+        <!-- Safety Stock Guard & Emergency Alerts for Warehouse Keeper -->
+        <div id="warehouse-safety-alert-box">
+          <!-- Dynamically rendered by renderWarehouseSafetyAlerts() -->
+        </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="relative">
-              <i class="fa-solid fa-search absolute right-3 top-3 text-slate-400 text-xs"></i>
-              <input type="text" id="warehouse-search" oninput="renderWarehouseTable()" placeholder="بحث في الخامات..." class="bg-slate-50 border border-slate-200 rounded-xl pr-8 pl-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col gap-4">
+          <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-blue-600"></i>
+                <span>المستودع الرئيسي للخامات (بإشراف أمين المستودع: علي السوداني)</span>
+              </h2>
+              <p class="text-xs text-slate-500">إضافة واستلام الخامات بتصوير الفاتورة أو الإدخال اليدوي متعدد الأصناف مع سعر الاستلام، ومتابعة حد الأمان</p>
             </div>
 
-            <button type="button" onclick="openWarehouseCamera()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95">
-              <i class="fa-solid fa-camera"></i>
-              <span>📸 تصوير فاتورة خامات للمستودع (GRN فوري)</span>
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative">
+                <i class="fa-solid fa-search absolute right-3 top-3 text-slate-400 text-xs"></i>
+                <input type="text" id="warehouse-search" oninput="renderWarehouseTable()" placeholder="بحث في الخامات..." class="bg-slate-50 border border-slate-200 rounded-xl pr-8 pl-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500">
+              </div>
 
-            <button type="button" onclick="openAddIngredientModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
-              <i class="fa-solid fa-plus"></i>
-              <span>+ إضافة مادة خام جديدة</span>
-            </button>
+              <button type="button" id="btn-wh-manual-receipt" onclick="openAddPurchaseModal('warehouse')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-700 hover:from-cyan-700 hover:to-blue-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>📥 إضافة وتوريد خامات يدوياً (مثل أذون الصرف)</span>
+              </button>
+
+              <button type="button" onclick="openWarehouseCamera()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-camera"></i>
+                <span>📸 تصوير فاتورة خامات (ChatGPT / Gemini)</span>
+              </button>
+
+              <button type="button" onclick="openAddIngredientModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
+                <span>+ تعريف خامة جديدة بالكتالوج</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Issue Quick Strip for the Production Departments -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+              <i class="fa-solid fa-dolly text-teal-600"></i>
+              <span>صرف خامات فوري من المستودع لأقسام الإنتاج ⚡:</span>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto w-full pb-1 sm:pb-0 custom-scroll text-xs">
+              <button type="button" onclick="openDepartmentCamera('pastry')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم البيستري">
+                <span>🍰 البيستري</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('lebanese')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للبناني والآلي">
+                <span>🥖 اللبناني</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('french')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للفرنسي والكرواسون">
+                <span>🥐 الفرنسي</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('italian')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للإيطالي والبيتزا">
+                <span>🍕 الإيطالي</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('cheese')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم الأجبان">
+                <span>🧀 الأجبان</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('european')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للأفرنجي">
+                <span>🍞 الأفرنجي</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+              <button type="button" onclick="openDepartmentCamera('london')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم لندن والتوست">
+                <span>🥪 لندن</span>
+                <span class="text-[10px] text-amber-600 font-black">📸</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-200 bg-slate-50">
+                  <th class="py-3 px-3">الرمز</th>
+                  <th class="py-3 px-3">اسم المادة الخام</th>
+                  <th class="py-3 px-3">التصنيف</th>
+                  <th class="py-3 px-3 text-center">الرصيد المتاح</th>
+                  <th class="py-3 px-3 text-center">حد الأمان</th>
+                  <th class="py-3 px-3 text-center">سعر الاستلام/الوحدة</th>
+                  <th class="py-3 px-3 text-center">القيمة الإجمالية</th>
+                  <th class="py-3 px-3">المورد المعتمد</th>
+                  <th class="py-3 px-3 text-center">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="warehouse-tbody" class="divide-y divide-slate-100 font-medium">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
           </div>
         </div>
+      </div>
 
-        <!-- Direct Issue Quick Strip for the 7 Production Departments -->
-        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
-            <i class="fa-solid fa-dolly text-teal-600"></i>
-            <span>صرف خامات فوري من المستودع لأقسام الإنتاج ⚡:</span>
+      <!-- HALF 2: DEPARTMENT SUB-INVENTORY & PAR LEVEL REVIEW PANEL -->
+      <div id="wh-panel-subinv" class="hidden flex flex-col gap-5">
+        <div class="bg-white border border-teal-200 rounded-3xl p-5 shadow-xs flex flex-col gap-4">
+          <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-teal-950 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-teal-600"></i>
+                <span>المستودع الفرعي للأقسام (أذون الاستلام − خصم التصنيع) + تحديد الـ Par Level Bar</span>
+              </h2>
+              <p class="text-xs text-slate-500">متابعة مخزون كل قسم بالتفصيل، تحديد الحد المعياري (Par Level) لكل خامة، ومراجعة طلبات الصرف قبل تجاوز الحد</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="wh-subinv-dept-filter" onchange="renderWarehouseSubInventoryPanel()" class="bg-teal-50 border border-teal-300 rounded-xl px-3 py-2 text-xs font-bold text-teal-950 focus:border-teal-500">
+                <option value="all">📋 عرض جميع أقسام الإنتاج</option>
+              </select>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto w-full pb-1 sm:pb-0 custom-scroll text-xs">
-            <button type="button" onclick="openDepartmentCamera('pastry')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم البيستري">
-              <span>🍰 البيستري</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('lebanese')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للبناني والآلي">
-              <span>🥖 اللبناني</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('french')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للفرنسي والكرواسون">
-              <span>🥐 الفرنسي</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('italian')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للإيطالي والبيتزا">
-              <span>🍕 الإيطالي</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('cheese')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم الأجبان">
-              <span>🧀 الأجبان</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('european')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف للأفرنجي">
-              <span>🍞 الأفرنجي</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-            <button type="button" onclick="openDepartmentCamera('london')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 font-bold shrink-0 flex items-center gap-1 shadow-2xs hover:border-amber-400 transition" title="تصوير إذن صرف لقسم لندن والتوست">
-              <span>🥪 لندن</span>
-              <span class="text-[10px] text-amber-600 font-black">📸</span>
-            </button>
-          </div>
-        </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-xs">
-            <thead>
-              <tr class="text-slate-500 border-b border-slate-200 bg-slate-50">
-                <th class="py-3 px-3">الرمز</th>
-                <th class="py-3 px-3">اسم المادة الخام</th>
-                <th class="py-3 px-3">التصنيف</th>
-                <th class="py-3 px-3 text-center">الرصيد المتاح</th>
-                <th class="py-3 px-3 text-center">حد الأمان</th>
-                <th class="py-3 px-3 text-center">سعر الوحدة</th>
-                <th class="py-3 px-3 text-center">القيمة الإجمالية</th>
-                <th class="py-3 px-3">المورد المعتمد</th>
-                <th class="py-3 px-3 text-center">الحالة</th>
-              </tr>
-            </thead>
-            <tbody id="warehouse-tbody" class="divide-y divide-slate-100 font-medium">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
+          <!-- Dynamic Department Sub-Inventory & Par Level Cards -->
+          <div id="wh-subinv-cards-container" class="flex flex-col gap-5">
+            <!-- Dynamically populated by renderWarehouseSubInventoryPanel() -->
+          </div>
         </div>
       </div>
 
@@ -3717,14 +3762,23 @@
             <!-- Dynamically populated with all raw materials and current stock -->
           </datalist>
 
+          <!-- Clickable Quick-Pick Raw Materials Strip (يدوس على الخامة -> يدخل الكمية وسعر الاستلام) -->
+          <div id="po-raw-pills-box" class="bg-cyan-50/50 border-b border-cyan-100 px-3 py-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-black text-cyan-900">⚡ اختيار سريع للخامات (اضغط على أي خامة لإدراجها فوراً):</span>
+              <input type="text" id="po-pills-filter" oninput="populatePoQuickPills()" placeholder="تصفية سريعة للخامات..." class="bg-white border border-cyan-200 rounded-lg px-2.5 py-1 text-[11px] text-slate-800 focus:border-cyan-500 w-44">
+            </div>
+            <div id="po-raw-pills" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto custom-scroll"></div>
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-right text-xs">
               <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
                   <th class="py-2 px-3 min-w-[180px]">اسم الخامة / الصنف</th>
-                  <th class="py-2 px-2 text-center min-w-[90px]">الكمية</th>
+                  <th class="py-2 px-2 text-center min-w-[90px]">الكمية الواردة</th>
                   <th class="py-2 px-2 text-center min-w-[80px]">الوحدة</th>
-                  <th class="py-2 px-2 text-center min-w-[100px]">سعر الوحدة (ر.س)</th>
+                  <th class="py-2 px-2 text-center min-w-[100px]">سعر الاستلام (ر.س)</th>
                   <th class="py-2 px-3 text-center min-w-[100px]">الإجمالي</th>
                   <th class="py-2 px-2 text-center w-10">حذف</th>
                 </tr>
@@ -4061,7 +4115,7 @@
             <input type="text" id="pin-edit-owner" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">📦 أمين المستودع والمخازن:</label>
+            <label class="block font-bold text-slate-700 mb-1">📦 علي السوداني — أمين المستودع الرئيسي:</label>
             <input type="text" id="pin-edit-warehouse" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
           </div>
           <div>
@@ -7301,7 +7355,7 @@ function populateRoleSelector() {
   sel.innerHTML =
     '<option value="director">👑 مستر محمد الجندي (كامل الصلاحيات)</option>' +
     '<option value="owner">👁️ المُلّاك / أصحاب الشغل (قراءة فقط 100%)</option>' +
-    '<option value="warehouse">📦 أمين المستودع والمخازن</option>' +
+    '<option value="warehouse">📦 علي السوداني — أمين المستودع الرئيسي</option>' +
     '<option value="showroom">🏪 كاشير صالة المعرض والـ B2B</option>' +
     '<option value="purchasing">🛒 مسؤول المشتريات والموردين</option>' +
     '<option value="finance">🧾 مسؤول الحسابات والمالية</option>' +
@@ -7369,10 +7423,19 @@ function applyRolePermissionsToDOM() {
   setVis('grn-vendor-section', !isDeptHead && !isOwner);
   setVis('grn-vendor-table-box', !isDeptHead);
 
+  // Split Warehouse Half Visibility:
+  // Ali El-Soudani (warehouse) & purchasing strictly see ONLY Central Warehouse half; Director/Owner see BOTH halves!
+  const canSeeSubInvHalf = isDirector || isOwner;
+  setVis('btn-wh-half-subinv', canSeeSubInvHalf);
+  if (!canSeeSubInvHalf && typeof switchWarehouseHalf === 'function') {
+    switchWarehouseHalf('central');
+  }
+
   // 3. Enforce 100% Read-Only UI for Owner (disable ALL submit & mutating buttons, keep view/nav/close/sync/login interactive!)
   const safeReadOnlyButtons = new Set([
     'btn-cloud-sync-status', 'btn-sync-now', 'btn-install-pwa', 'btn-cancel-pin-modal',
-    'btn-top-director-siv', 'btn-top-wh-dispatch', 'btn-top-dept-receipt'
+    'btn-top-director-siv', 'btn-top-wh-dispatch', 'btn-top-dept-receipt',
+    'btn-wh-half-central', 'btn-wh-half-subinv'
   ]);
   const allButtons = document.querySelectorAll('button');
   allButtons.forEach(btn => {
@@ -7383,7 +7446,7 @@ function applyRolePermissionsToDOM() {
     }
     const oc = btn.getAttribute('onclick') || '';
     const isReadOrNavAction =
-      /^(switchTab|close[A-Z]|openDirectPin|verifyRolePin|openImageViewer|openGeminiArchiveViewer|copyArchiveRawText|print[A-Z]|filterShowroom|changeMonthOffset|openCloudSyncModal|exportSystemBackup|openDirectorApprovalsInboxModal|openWarehouseDispatchInboxModal|openDeptReceiptsTabFromTop|openDeptWorkspaceModal|openDeptPwoDetailModal|openSivReceiptModal)/.test(oc.trim()) ||
+      /^(switchTab|switchWarehouseHalf|openWarehouseSubInvTab|close[A-Z]|openDirectPin|verifyRolePin|openImageViewer|openGeminiArchiveViewer|copyArchiveRawText|print[A-Z]|filterShowroom|changeMonthOffset|openCloudSyncModal|exportSystemBackup|openDirectorApprovalsInboxModal|openWarehouseDispatchInboxModal|openDeptReceiptsTabFromTop|openDeptWorkspaceModal|openDeptPwoDetailModal|openSivReceiptModal)/.test(oc.trim()) ||
       btn.closest('#modal-pin-auth');
     if (isOwner && !isReadOrNavAction) {
       btn.disabled = true;
@@ -7410,7 +7473,7 @@ function getRoleDisplayName(role, deptId) {
   const roleNames = {
     director: '👑 مستر محمد الجندي (كامل الصلاحيات)',
     owner: '👁️ المُلّاك / أصحاب الشغل (قراءة فقط 100%)',
-    warehouse: '📦 أمين المستودع والمخازن',
+    warehouse: '📦 علي السوداني — أمين المستودع الرئيسي',
     showroom: '🏪 كاشير صالة المعرض والـ B2B',
     purchasing: '🛒 مسؤول المشتريات والموردين',
     finance: '🧾 مسؤول الحسابات والمالية',
@@ -12462,7 +12525,7 @@ function addStockToDeptInventory(deptIdOrName, itemName, qty, unit, unitCost, pa
       existing.unitCost = Number(((oldVal + newVal) / totalQty).toFixed(2));
     }
     if (parQty && Number(parQty) > 0) existing.parQty = Number(parQty);
-    else if (!existing.parQty || existing.parQty < totalQty) existing.parQty = Math.max(Number(existing.parQty || 0), totalQty, 50);
+    else if (!existing.parQty || Number(existing.parQty) <= 0) existing.parQty = Math.max(totalQty, 50);
     existing.lastUpdated = todayStr;
     return existing;
   }
@@ -12483,15 +12546,61 @@ function addStockToDeptInventory(deptIdOrName, itemName, qty, unit, unitCost, pa
 }
 
 function setDeptItemParLevel(deptIdOrName, itemName, newPar) {
-  const list = ensureDeptInventoryList(deptIdOrName);
-  const item = findMatchingItemInList(list, itemName);
+  if (!requireWriteAccess('تعديل حد الـ Par Level')) return false;
+  const deptId = resolveDeptId(deptIdOrName);
+  const list = ensureDeptInventoryList(deptId);
+  let item = findMatchingItemInList(list, itemName);
   const val = Number(newPar);
-  if (!item || isNaN(val) || val <= 0) return false;
-  item.parQty = Number(val.toFixed(2));
-  item.minQty = Number((val * 0.2).toFixed(2));
+  if (isNaN(val) || val < 0) return false;
+  if (!item) {
+    const centralInv = findMatchingInventoryItem(itemName);
+    item = {
+      id: 'DI-' + deptId + '-' + Date.now() + '-' + (list.length + 1),
+      name: centralInv ? centralInv.name : itemName,
+      qty: 0,
+      unit: centralInv ? (centralInv.unit || 'كجم') : 'كجم',
+      unitCost: centralInv ? Number(centralInv.unitCost || 0) : 0,
+      parQty: Number(val.toFixed(2)),
+      minQty: Number((val * 0.2).toFixed(2)),
+      lastUpdated: new Date().toISOString().split('T')[0]
+    };
+    list.unshift(item);
+  } else {
+    item.parQty = Number(val.toFixed(2));
+    item.minQty = Number((val * 0.2).toFixed(2));
+  }
   saveState();
   updateAllUI();
   return true;
+}
+
+function setDeptItemParFromInput(deptId, itemName, rawVal) {
+  const parsed = parseFloat(rawVal);
+  if (isNaN(parsed) || parsed < 0) {
+    alert('يرجى إدخال قيمة صحيحة للـ Par Level.');
+    renderWarehouseSubInventoryPanel();
+    return;
+  }
+  setDeptItemParLevel(deptId, itemName, parsed);
+  showSuccessNotice('📏 تم تحديث حد الـ Par Level بنجاح', 'تم حفظ الحد المستهدف (' + parsed + ') لخامة (' + itemName + ') وسيتم المقارنة تلقائياً عند مراجعة طلبات الصرف.');
+}
+
+function addDeptParLevelFromRecipeSelect(deptId) {
+  if (!requireWriteAccess('تحديد Par Level لخامة بالقسم')) return;
+  const sel = document.getElementById('subinv-add-par-item-' + deptId);
+  const qtyEl = document.getElementById('subinv-add-par-val-' + deptId);
+  const itemName = sel ? sel.value : '';
+  const parVal = parseFloat(qtyEl ? qtyEl.value : 0);
+  if (!itemName) {
+    alert('يرجى اختيار الخامة أولاً.');
+    return;
+  }
+  if (isNaN(parVal) || parVal <= 0) {
+    alert('يرجى كتابة رقم أكبر من صفر للـ Par Level (مثلاً 10 كجم).');
+    return;
+  }
+  setDeptItemParLevel(deptId, itemName, parVal);
+  showSuccessNotice('✅ تم تسجيل Par Level للخامة', 'تم تعيين الحد المعياري لخامة (' + itemName + ') إلى ' + parVal + '.');
 }
 
 function editDeptItemParPrompt(deptId, itemName) {
@@ -12532,8 +12641,10 @@ function getDeptStockHealthSummary(deptIdOrName) {
   };
 }
 
-function buildSivItemsDetailedHtml(siv, showCentralBalance) {
+function buildSivItemsDetailedHtml(siv, showCentralBalance, showDeptParCheck) {
+  const deptId = resolveDeptId(siv && (siv.deptId || siv.deptName));
   return '<div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">' +
+    '<div class="overflow-x-auto">' +
     '<table class="w-full text-right text-xs">' +
       '<thead>' +
         '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
@@ -12541,6 +12652,7 @@ function buildSivItemsDetailedHtml(siv, showCentralBalance) {
           '<th class="py-2 px-3">اسم الخامة</th>' +
           '<th class="py-2 px-3 text-center">الكمية المطلوبة</th>' +
           (showCentralBalance ? '<th class="py-2 px-3 text-center">المتاح بالمستودع الرئيسي</th>' : '') +
+          (showDeptParCheck ? '<th class="py-2 px-3 text-center">رصيد القسم ⬅️ بعد الصرف</th><th class="py-2 px-3 text-center">حالة الـ Par Level</th>' : '') +
           '<th class="py-2 px-3 text-center">التكلفة التقديرية</th>' +
         '</tr>' +
       '</thead>' +
@@ -12550,22 +12662,55 @@ function buildSivItemsDetailedHtml(siv, showCentralBalance) {
           const invQty = inv ? Number(inv.qty || 0) : 0;
           const reqInInvUnit = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
           const ok = inv && invQty >= reqInInvUnit;
-          return '<tr class="hover:bg-slate-50">' +
+
+          let deptStockCol = '';
+          let parStatusCol = '';
+          let exceedsPar = false;
+          if (showDeptParCheck) {
+            const deptItem = findDeptInventoryItem(deptId, it.name);
+            const deptUnit = deptItem ? (deptItem.unit || it.unit || 'كجم') : (it.unit || 'كجم');
+            const deptQty = deptItem ? Number(deptItem.qty || 0) : 0;
+            const reqInDeptUnit = toInventoryUnitQty(it.qty, it.unit || 'كجم', deptUnit);
+            const afterQty = Number((deptQty + reqInDeptUnit).toFixed(3));
+            const parQty = deptItem ? Number(deptItem.parQty || 0) : 0;
+
+            deptStockCol = '<td class="py-2 px-3 text-center font-mono text-[11px] font-bold text-slate-800">' +
+              deptQty + ' <span class="text-slate-400">⬅️</span> <span class="text-indigo-800 font-black">' + afterQty + ' ' + escapeHtmlSafe(deptUnit) + '</span>' +
+            '</td>';
+
+            if (parQty > 0) {
+              if (afterQty > parQty) {
+                exceedsPar = true;
+                const over = Number((afterQty - parQty).toFixed(2));
+                parStatusCol = '<td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-black inline-flex items-center gap-1">🚨 عدّى الـ Par Level (+' + over + ') من حد ' + parQty + '</span></td>';
+              } else {
+                parStatusCol = '<td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black">✅ ضمن الـ Par Level (' + afterQty + ' / ' + parQty + ')</span></td>';
+              }
+            } else {
+              parStatusCol = '<td class="py-2 px-3 text-center"><span class="text-[10px] text-slate-400 font-bold">Par غير محدد</span></td>';
+            }
+          }
+
+          return '<tr class="' + (exceedsPar ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-slate-50') + '">' +
             '<td class="py-2 px-3 font-mono text-slate-400">' + (idx + 1) + '</td>' +
             '<td class="py-2 px-3 font-bold text-slate-900">' + escapeHtmlSafe(it.name) + '</td>' +
             '<td class="py-2 px-3 text-center font-mono font-black text-teal-800">' + it.qty + ' ' + escapeHtmlSafe(it.unit || 'كجم') + '</td>' +
             (showCentralBalance ? ('<td class="py-2 px-3 text-center font-mono font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-600') + '">' + (inv ? (invQty + ' ' + escapeHtmlSafe(inv.unit || 'كجم')) : 'غير متوفر') + '</td>') : '') +
+            deptStockCol +
+            parStatusCol +
             '<td class="py-2 px-3 text-center font-mono text-slate-700">' + Number(it.cost || 0).toFixed(2) + ' ر.س</td>' +
           '</tr>';
         }).join('') +
       '</tbody>' +
     '</table>' +
+    '</div>' +
   '</div>';
 }
 
 function renderPendingDirectorCardsHtml(pending) {
-  return pending.map(siv =>
-    '<div class="bg-white border border-indigo-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
+  return pending.map(siv => {
+    const deptId = resolveDeptId(siv.deptId || siv.deptName);
+    return '<div class="bg-white border border-indigo-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">' +
       '<div class="flex items-center justify-between flex-wrap gap-2">' +
         '<div class="flex items-center gap-2 flex-wrap">' +
           '<span class="font-mono font-black text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">' + escapeHtmlSafe(siv.id) + '</span>' +
@@ -12575,18 +12720,21 @@ function renderPendingDirectorCardsHtml(pending) {
         '</div>' +
         '<span class="text-xs font-mono font-black text-teal-800">الإجمالي التقديري: ' + Number(siv.totalCost || 0).toFixed(2) + ' ر.س</span>' +
       '</div>' +
-      buildSivItemsDetailedHtml(siv, true) +
+      buildSivItemsDetailedHtml(siv, true, true) +
       '<div class="flex items-center gap-2 flex-wrap">' +
         '<button type="button" onclick="approveSivByDirector(\'' + safeAttr(siv.id) + '\')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">' +
           '<i class="fa-solid fa-circle-check"></i>' +
           '<span>✅ موافقة مستر محمد وإرسال الطلب للمستودع الرئيسي للتجهيز</span>' +
         '</button>' +
+        '<button type="button" onclick="closeDirectorApprovalsInboxModal(); openWarehouseSubInvTab(\'' + safeAttr(deptId) + '\')" class="py-2.5 px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-black text-xs transition cursor-pointer">' +
+          '🏪 فحص المستودع الفرعي والـ Level Bar' +
+        '</button>' +
         '<button type="button" onclick="rejectSivByDirector(\'' + safeAttr(siv.id) + '\')" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">' +
           '<i class="fa-solid fa-xmark ml-1"></i><span>رفض الطلب</span>' +
         '</button>' +
       '</div>' +
-    '</div>'
-  ).join('');
+    '</div>';
+  }).join('');
 }
 
 function renderApprovedWarehouseCardsHtml(approvedList) {
@@ -12865,7 +13013,7 @@ function dispatchSivFromWarehouse(sivId) {
 
   siv.status = 'pending_receipt';
   siv.dispatchedAt = new Date().toISOString();
-  siv.dispatchedBy = 'أمين المستودع المركزي';
+  siv.dispatchedBy = 'علي السوداني (أمين المستودع الرئيسي)';
   saveState();
   updateAllUI();
   showSuccessNotice('🚚 تم إرسال إذن الاستلام (' + siv.id + ') إلى (' + siv.deptName + ')', 'لم يُخصم أي رصيد من المستودع الرئيسي بعد؛ سيتم الخصم والإضافة لمخزون القسم فور قبول القسم للاستلام.');
@@ -15552,13 +15700,13 @@ function onNewPoTypeChange() {
   if (box) box.classList.toggle('hidden', !typeSel || typeSel.value !== 'partial');
 }
 
-function openAddPurchaseModal() {
+function openAddPurchaseModal(prefillDest) {
   const today = new Date().toISOString().split('T')[0];
   const dateInput = document.getElementById('new-po-date');
   if (dateInput) dateInput.value = today;
 
   const destSelect = document.getElementById('new-po-destination');
-  if (destSelect) destSelect.value = 'warehouse';
+  if (destSelect) destSelect.value = prefillDest === 'showroom' ? 'showroom' : 'warehouse';
 
   const typeSelect = document.getElementById('new-po-type');
   if (typeSelect) typeSelect.value = 'cash';
@@ -15573,12 +15721,16 @@ function openAddPurchaseModal() {
   const supInput = document.getElementById('new-po-supplier');
   if (supInput) supInput.value = '';
 
+  const filterInput = document.getElementById('po-pills-filter');
+  if (filterInput) filterInput.value = '';
+
   // Start with 1 clean item row
   poModalItems = [
     { name: '', qty: 25, unit: 'كجم', unitCost: 0, total: 0 }
   ];
 
   populatePoDatalist();
+  populatePoQuickPills();
   renderPoItemRows();
 
   const modal = document.getElementById('modal-add-purchase');
@@ -15609,8 +15761,57 @@ function populatePoDatalist() {
   }
 }
 
+function populatePoQuickPills() {
+  const box = document.getElementById('po-raw-pills-box');
+  const container = document.getElementById('po-raw-pills');
+  if (!container) return;
+  const destEl = document.getElementById('new-po-destination');
+  const dest = destEl ? destEl.value : 'warehouse';
+  const q = cleanArabicItemText(document.getElementById('po-pills-filter')?.value || '');
+
+  const list = dest === 'showroom' ? (appState.showroomStock || []) : (appState.inventory || []);
+  const filtered = list.filter(it => !q || cleanArabicItemText(it.name).includes(q));
+  if (box) box.classList.remove('hidden');
+
+  container.innerHTML = filtered.map(it => {
+    const qtyVal = dest === 'showroom' ? (it.onHand || 0) : (it.qty || 0);
+    return '<button type="button" onclick="addPurchaseQuickPillItem(\'' + safeAttr(it.name) + '\')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-cyan-600 hover:text-white text-cyan-950 border border-cyan-300 text-[10px] font-bold transition cursor-pointer shrink-0">' +
+      '+ ' + escapeHtmlSafe(it.name) + ' <span class="opacity-70 font-mono">(' + qtyVal + ' ' + escapeHtmlSafe(it.unit || 'كجم') + ')</span>' +
+    '</button>';
+  }).join('');
+}
+
+function addPurchaseQuickPillItem(itemName) {
+  const destEl = document.getElementById('new-po-destination');
+  const isShowroom = destEl && destEl.value === 'showroom';
+  const matched = isShowroom
+    ? (appState.showroomStock || []).find(s => s.name === itemName)
+    : findMatchingInventoryItem(itemName);
+  const cleanName = matched ? matched.name : itemName;
+  const unit = matched ? (matched.unit || (isShowroom ? 'حبة' : 'كجم')) : 'كجم';
+  const cost = matched ? Number(matched.unitCost || matched.costPrice || 0) : 0;
+
+  const emptyIdx = poModalItems.findIndex(it => !it.name || String(it.name).trim() === '');
+  if (emptyIdx !== -1) {
+    poModalItems[emptyIdx].name = cleanName;
+    poModalItems[emptyIdx].unit = unit;
+    poModalItems[emptyIdx].unitCost = cost;
+    poModalItems[emptyIdx].total = Number(((Number(poModalItems[emptyIdx].qty) || 0) * cost).toFixed(2));
+  } else {
+    poModalItems.push({
+      name: cleanName,
+      qty: 25,
+      unit: unit,
+      unitCost: cost,
+      total: Number((25 * cost).toFixed(2))
+    });
+  }
+  renderPoItemRows();
+}
+
 function onPurchaseDestinationChange(dest) {
   populatePoDatalist();
+  populatePoQuickPills();
   renderPoItemRows();
 }
 
@@ -18076,9 +18277,243 @@ function renderWarehouseSafetyAlerts() {
     '</div>';
 }
 
+let activeWarehouseHalf = 'central';
+
+function switchWarehouseHalf(half) {
+  const role = getActiveSessionRole();
+  const canSeeSubInv = (role === 'director' || role === 'owner');
+  activeWarehouseHalf = (half === 'subinv' && canSeeSubInv) ? 'subinv' : 'central';
+
+  const centralPanel = document.getElementById('wh-panel-central');
+  const subinvPanel = document.getElementById('wh-panel-subinv');
+  const btnCentral = document.getElementById('btn-wh-half-central');
+  const btnSubinv = document.getElementById('btn-wh-half-subinv');
+
+  if (centralPanel) centralPanel.classList.toggle('hidden', activeWarehouseHalf !== 'central');
+  if (subinvPanel) subinvPanel.classList.toggle('hidden', activeWarehouseHalf !== 'subinv');
+
+  if (btnCentral) {
+    btnCentral.className = activeWarehouseHalf === 'central'
+      ? 'py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 text-white font-black text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm transition cursor-pointer'
+      : 'py-3 px-4 rounded-2xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 font-black text-xs sm:text-sm flex items-center justify-between gap-2 transition cursor-pointer';
+  }
+  if (btnSubinv) {
+    btnSubinv.className = (!canSeeSubInv ? 'hidden ' : '') + (activeWarehouseHalf === 'subinv'
+      ? 'py-3 px-4 rounded-2xl bg-gradient-to-r from-teal-700 to-emerald-800 text-white font-black text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm transition cursor-pointer'
+      : 'py-3 px-4 rounded-2xl bg-slate-100 hover:bg-teal-50 text-slate-800 border border-slate-200 font-black text-xs sm:text-sm flex items-center justify-between gap-2 transition cursor-pointer');
+  }
+
+  if (activeWarehouseHalf === 'subinv') {
+    renderWarehouseSubInventoryPanel();
+  }
+}
+
+function openWarehouseSubInvTab(deptId) {
+  if (typeof switchTab === 'function') switchTab('tab-warehouse');
+  const filterEl = document.getElementById('wh-subinv-dept-filter');
+  if (filterEl && deptId) {
+    window._pendingSubInvFilterDept = resolveDeptId(deptId);
+  }
+  switchWarehouseHalf('subinv');
+}
+
+function getDeptReceiptAndProductionTotals(deptObj) {
+  const deptId = resolveDeptId(deptObj.id || deptObj.name);
+  const receivedMap = {};
+  const consumedMap = {};
+
+  const canonKey = (name) => {
+    const matched = findMatchingInventoryItem(name);
+    return cleanArabicItemText(matched ? matched.name : name);
+  };
+
+  (appState.issues || []).forEach(siv => {
+    if (!siv || siv.status !== 'received' || !doesSivMatchDept(siv, deptObj)) return;
+    (siv.items || []).forEach(it => {
+      if (!it || !it.name) return;
+      const k = canonKey(it.name);
+      const central = findMatchingInventoryItem(it.name);
+      const targetUnit = central ? (central.unit || 'كجم') : (it.unit || 'كجم');
+      const amt = toInventoryUnitQty(it.qty, it.unit || 'كجم', targetUnit);
+      receivedMap[k] = Number(((receivedMap[k] || 0) + amt).toFixed(3));
+    });
+  });
+
+  (appState.workOrders || []).forEach(o => {
+    if (!o || !(o.deductedFromDept || o.sivCreated)) return;
+    const oDept = resolveDeptId(o.deptId || o.deptName);
+    if (oDept !== deptId && o.deptName !== deptObj.name) return;
+    if (Array.isArray(o.deptDeductionLog) && o.deptDeductionLog.length > 0) {
+      o.deptDeductionLog.forEach(log => {
+        if (!log || !log.name) return;
+        const k = canonKey(log.name);
+        consumedMap[k] = Number(((consumedMap[k] || 0) + (Number(log.qty) || 0)).toFixed(3));
+      });
+    } else {
+      getPwoRequiredIngredientsNormalized(o).forEach(ing => {
+        if (!ing || !ing.name || isWaterIngredientName(ing.name)) return;
+        const k = canonKey(ing.name);
+        const central = findMatchingInventoryItem(ing.name);
+        const targetUnit = central ? (central.unit || 'كجم') : (ing.unit || 'كجم');
+        const amt = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', targetUnit);
+        consumedMap[k] = Number(((consumedMap[k] || 0) + amt).toFixed(3));
+      });
+    }
+  });
+
+  return { receivedMap, consumedMap, canonKey };
+}
+
+function renderWarehouseSubInventoryPanel() {
+  const centralBadge = document.getElementById('wh-central-sku-badge');
+  if (centralBadge) centralBadge.innerText = (appState.inventory || []).length + ' خامة';
+
+  const container = document.getElementById('wh-subinv-cards-container');
+  const filterEl = document.getElementById('wh-subinv-dept-filter');
+  const subinvBadge = document.getElementById('wh-subinv-dept-badge');
+
+  const prodDepts = (appState.departments || []).filter(d => d && d.id !== 'showroom');
+  if (subinvBadge) subinvBadge.innerText = prodDepts.length + ' أقسام';
+
+  if (filterEl) {
+    const prevVal = window._pendingSubInvFilterDept || filterEl.value || 'all';
+    window._pendingSubInvFilterDept = null;
+    filterEl.innerHTML = '<option value="all">📋 عرض جميع أقسام الإنتاج (' + prodDepts.length + ')</option>' +
+      prodDepts.map(d => '<option value="' + safeAttr(d.id) + '">' + escapeHtmlSafe(d.name) + ' — ' + escapeHtmlSafe(d.headName || 'شيف القسم') + '</option>').join('');
+    filterEl.value = prodDepts.some(d => d.id === prevVal) ? prevVal : 'all';
+  }
+
+  if (!container) return;
+  const selectedFilter = filterEl ? filterEl.value : 'all';
+  const isOwner = isReadOnlyOwner();
+  const visibleDepts = selectedFilter === 'all' ? prodDepts : prodDepts.filter(d => d.id === selectedFilter);
+
+  container.innerHTML = visibleDepts.map(d => {
+    const stockList = getDeptInventoryList(d.id);
+    const { receivedMap, consumedMap, canonKey } = getDeptReceiptAndProductionTotals(d);
+    const pendingReqs = (appState.issues || []).filter(s => s.status === 'pending_director' && doesSivMatchDept(s, d));
+    const allowedScope = getDepartmentAllowedInventoryItems(d.id);
+    const allowedOptions = (allowedScope.items || []).map(x =>
+      '<option value="' + safeAttr(x.name) + '">' + escapeHtmlSafe(x.name) + ' (' + escapeHtmlSafe(x.unit || 'كجم') + ')</option>'
+    ).join('');
+
+    const underParCount = stockList.filter(it => {
+      const par = Number(it.parQty || 0);
+      return par > 0 && Number(it.qty || 0) < par;
+    }).length;
+
+    const rowsHtml = stockList.length === 0
+      ? '<tr><td colspan="6" class="py-5 text-center text-slate-400 text-xs">لم يستلم هذا القسم أي أذون صرف بعد، ويمكنك تحديد الـ Par Level لخاماته من الأعلى أو انتظار أول إذن استلام.</td></tr>'
+      : stockList.map(it => {
+          const k = canonKey(it.name);
+          const qty = Number(it.qty || 0);
+          const par = Number(it.parQty || 0);
+          const recTotal = receivedMap[k] || 0;
+          const consTotal = consumedMap[k] || 0;
+          const unit = it.unit || 'كجم';
+
+          const pct = par > 0 ? Math.min(100, Math.round((qty / par) * 100)) : 100;
+          let barColor = 'bg-emerald-500';
+          let statusPill = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Par غير محدد</span>';
+          if (par > 0) {
+            if (qty > par) {
+              barColor = 'bg-blue-600';
+              statusPill = '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 text-[10px] font-black">فائض عن البار (+' + Number((qty - par).toFixed(2)) + ')</span>';
+            } else if (qty >= par * 0.6) {
+              barColor = 'bg-emerald-500';
+              statusPill = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black">' + (qty === par ? '✅ مستوفي البار' : 'جيد (قريب للبار)') + '</span>';
+            } else {
+              barColor = 'bg-rose-500';
+              statusPill = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-black">⚠️ ناقص (-' + Number((par - qty).toFixed(2)) + ')</span>';
+            }
+          }
+
+          return '<tr class="hover:bg-slate-50 border-b border-slate-100">' +
+            '<td class="py-2.5 px-3 font-bold text-slate-900 text-xs">' + escapeHtmlSafe(it.name) + '</td>' +
+            '<td class="py-2.5 px-3 text-center font-mono text-teal-800 font-bold text-xs">' + recTotal + ' ' + escapeHtmlSafe(unit) + '</td>' +
+            '<td class="py-2.5 px-3 text-center font-mono text-amber-800 font-bold text-xs">-' + consTotal + ' ' + escapeHtmlSafe(unit) + '</td>' +
+            '<td class="py-2.5 px-3 text-center font-mono font-black text-sm ' + (par > 0 && qty < par * 0.6 ? 'text-rose-600' : 'text-emerald-700') + '">' + qty + ' ' + escapeHtmlSafe(unit) + '</td>' +
+            '<td class="py-2.5 px-3 text-center">' +
+              '<div class="inline-flex items-center gap-1">' +
+                '<input type="number" step="any" min="0" value="' + par + '" ' + (isOwner ? 'disabled' : 'onchange="setDeptItemParFromInput(\'' + safeAttr(d.id) + '\', \'' + safeAttr(it.name) + '\', this.value)"') + ' class="w-20 bg-indigo-50 border border-indigo-300 rounded-lg px-2 py-1 text-xs font-mono font-black text-indigo-950 text-center focus:border-indigo-500">' +
+                '<span class="text-[10px] text-slate-500">' + escapeHtmlSafe(unit) + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-2.5 px-3 min-w-[200px]">' +
+              '<div class="flex items-center justify-between text-[10px] font-mono mb-1">' +
+                '<span class="font-bold text-slate-700">' + qty + ' / ' + (par > 0 ? par : '؟') + ' ' + escapeHtmlSafe(unit) + ' (' + (par > 0 ? Math.round((qty / par) * 100) : 100) + '%)</span>' +
+                statusPill +
+              '</div>' +
+              '<div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">' +
+                '<div class="h-full ' + barColor + ' rounded-full transition-all" style="width:' + pct + '%"></div>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+    const pendingSectionHtml = pendingReqs.length > 0
+      ? '<div class="bg-indigo-50/90 border-2 border-indigo-300 rounded-2xl p-3.5 flex flex-col gap-2.5">' +
+          '<div class="text-xs font-black text-indigo-950 flex items-center justify-between flex-wrap gap-2">' +
+            '<span>📋 مراجعة طلبية الصرف المعلقة لهذا القسم أمام الـ Level Bar (' + pendingReqs.length + ' طلب):</span>' +
+          '</div>' +
+          pendingReqs.map(siv =>
+            '<div class="bg-white border border-indigo-200 rounded-xl p-3 flex flex-col gap-2.5">' +
+              '<div class="flex items-center justify-between flex-wrap gap-2 text-xs">' +
+                '<span class="font-mono font-black text-indigo-800">' + escapeHtmlSafe(siv.id) + ' — (' + escapeHtmlSafe(siv.date) + ')</span>' +
+                '<span class="text-slate-600 font-bold">مقدم الطلب: ' + escapeHtmlSafe(siv.chefName || d.headName || '-') + '</span>' +
+              '</div>' +
+              buildSivItemsDetailedHtml(siv, true, true) +
+              (!isOwner ? '<div class="flex items-center gap-2"><button type="button" onclick="approveSivByDirector(\'' + safeAttr(siv.id) + '\')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition cursor-pointer">✅ اعتماد الطلب وإرساله للمستودع الرئيسي</button><button type="button" onclick="rejectSivByDirector(\'' + safeAttr(siv.id) + '\')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">رفض</button></div>' : '') +
+            '</div>'
+          ).join('') +
+        '</div>'
+      : '';
+
+    return '<div class="border border-slate-200 rounded-3xl p-4 sm:p-5 bg-slate-50/50 flex flex-col gap-3 shadow-2xs">' +
+      '<div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 pb-2.5">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<span class="w-9 h-9 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-sm font-black shadow-2xs"><i class="fa-solid fa-store"></i></span>' +
+          '<div>' +
+            '<h3 class="text-sm font-black text-slate-900">' + escapeHtmlSafe(d.name) + '</h3>' +
+            '<span class="text-[11px] text-purple-700 font-bold">الشيف المسؤول: ' + escapeHtmlSafe(d.headName || 'شيف القسم') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-2 flex-wrap text-[11px]">' +
+          '<span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-bold text-slate-700">' + stockList.length + ' خامة بالقسم</span>' +
+          (underParCount > 0 ? '<span class="px-2.5 py-1 rounded-full bg-rose-100 border border-rose-300 font-black text-rose-800">⚠️ ' + underParCount + ' أقل من البار</span>' : '') +
+          (pendingReqs.length > 0 ? '<span class="px-2.5 py-1 rounded-full bg-indigo-600 font-black text-white animate-pulse">📋 ' + pendingReqs.length + ' طلب مراجعة</span>' : '') +
+        '</div>' +
+      '</div>' +
+      (!isOwner ? '<div class="bg-white border border-teal-200 rounded-2xl p-2.5 flex items-center gap-2 flex-wrap text-xs">' +
+        '<span class="font-bold text-teal-900">📏 تحديد/تعديل Par Level لخامة بالقسم:</span>' +
+        '<select id="subinv-add-par-item-' + safeAttr(d.id) + '" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 flex-1 min-w-[160px]">' + allowedOptions + '</select>' +
+        '<input type="number" step="any" min="1" id="subinv-add-par-val-' + safeAttr(d.id) + '" placeholder="الحد المطلوب (مثلاً 10)" class="w-36 bg-indigo-50 border border-indigo-300 rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-indigo-900">' +
+        '<button type="button" onclick="addDeptParLevelFromRecipeSelect(\'' + safeAttr(d.id) + '\')" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs transition cursor-pointer">+ حفظ Par Level</button>' +
+      '</div>' : '') +
+      '<div class="overflow-x-auto bg-white border border-slate-200 rounded-2xl">' +
+        '<table class="w-full text-right text-xs">' +
+          '<thead>' +
+            '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
+              '<th class="py-2.5 px-3">اسم الخامة</th>' +
+              '<th class="py-2.5 px-3 text-center">إجمالي المستلم (أذون استلام)</th>' +
+              '<th class="py-2.5 px-3 text-center">المخصوم للتصنيع (PWO)</th>' +
+              '<th class="py-2.5 px-3 text-center">الرصيد الفعلي بالقسم</th>' +
+              '<th class="py-2.5 px-3 text-center">الـ Par Level (تعديل)</th>' +
+              '<th class="py-2.5 px-3">مؤشر الـ Level Bar والحالة</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      pendingSectionHtml +
+    '</div>';
+  }).join('');
+}
+
 function renderWarehouseTable() {
   renderWarehouseGeminiArchiveBox();
   renderWarehouseSafetyAlerts();
+  renderWarehouseSubInventoryPanel();
   const searchInput = document.getElementById('warehouse-search');
   const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
   const tbody = document.getElementById('warehouse-tbody');
