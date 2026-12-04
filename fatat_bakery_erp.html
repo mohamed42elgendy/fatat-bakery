@@ -1189,6 +1189,11 @@
                 <span>📥 إضافة وتوريد خامات يدوياً (مثل أذون الصرف)</span>
               </button>
 
+              <button type="button" id="btn-wh-gemini-bridge" onclick="openGeminiPurchaseBridge()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-robot"></i>
+                <span>🤖 تفريغ فاتورة (Gemini / ChatGPT)</span>
+              </button>
+
               <button type="button" onclick="openWarehouseCamera()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
                 <i class="fa-solid fa-camera"></i>
                 <span>📸 تصوير فاتورة خامات (ChatGPT / Gemini)</span>
@@ -3077,7 +3082,7 @@
           </div>
           <div>
             <h3 class="text-sm sm:text-base font-black text-slate-900">الربط السحابي التلقائي بين كل أجهزة المصنع ☁️⚡</h3>
-            <p class="text-[11px] text-slate-500">اجعل أي إذن صرف أو استلام أو مبيعات يظهر تلقائياً على جميع الهواتف والكمبيوتر كل 4 ثوانٍ بدون واتساب</p>
+            <p class="text-[11px] text-slate-500">اجعل أي إذن صرف أو استلام أو مبيعات أو فاتورة يظهر تلقائياً على جميع الهواتف والكمبيوتر فوراً ومباشرةً بدون تأخير</p>
           </div>
         </div>
         <button type="button" onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
@@ -7385,15 +7390,22 @@ function initDefaultState() {
   saveState(true);
 }
 
+let hasPendingCloudPush = false;
+let hasDirtyLocalChanges = false;
+
 function saveState(isSeedInit) {
   if (isSeedInit) {
     appState._isDefaultSeed = true;
     appState._lastUpdatedAt = 1;
+    hasDirtyLocalChanges = false;
+    hasPendingCloudPush = false;
     localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
     return;
   }
   delete appState._isDefaultSeed;
   appState._lastUpdatedAt = Date.now();
+  hasDirtyLocalChanges = true;
+  hasPendingCloudPush = true;
   localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
   scheduleBackgroundCloudPush();
 }
@@ -7940,6 +7952,7 @@ function getCloudSyncConfig() {
 function setCloudSyncConfig(cfg) {
   if (cfg === 'DISABLED') {
     localStorage.setItem('FATAT_CLOUD_SYNC_CFG', 'DISABLED');
+    if (typeof closeCloudEventSource === 'function') closeCloudEventSource();
   } else if (!cfg) {
     localStorage.removeItem('FATAT_CLOUD_SYNC_CFG');
   } else {
@@ -7967,7 +7980,9 @@ function refreshCloudSyncStatusUI() {
   if (badge) {
     if (connected) {
       badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-      badge.textContent = '✅ متزامن لحظياً كل 4 ثوانٍ (' + (cfg.provider === 'github_gist' ? 'GitHub Gist' : 'Firebase') + ')';
+      badge.textContent = cfg.provider === 'firebase_rtdb'
+        ? '⚡ متزامن لحظياً ومباشرةً بدون تأخير (Firebase Live Stream)'
+        : '✅ متزامن لحظياً (GitHub Gist)';
     } else {
       badge.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
       badge.textContent = 'محلي فقط (غير مربوط بعد)';
@@ -8209,7 +8224,14 @@ function mergeStockArrayByNameOrId(localArr, incomingArr, incomingIsNewer) {
       (incItem.name && li.name && cleanArabicItemText(li.name) === cleanArabicItemText(incItem.name))
     );
     if (idx !== -1) {
-      if (incomingIsNewer) merged[idx] = incItem;
+      const existing = merged[idx];
+      const combinedAliases = Array.from(new Set([...(existing.aliases || []), ...(incItem.aliases || [])]));
+      const combinedNotSame = Array.from(new Set([...(existing.notSameAs || []), ...(incItem.notSameAs || [])]));
+      if (incomingIsNewer) {
+        merged[idx] = { ...incItem };
+      }
+      if (combinedAliases.length > 0) merged[idx].aliases = combinedAliases;
+      if (combinedNotSame.length > 0) merged[idx].notSameAs = combinedNotSame;
     } else {
       merged.unshift(incItem);
     }
@@ -8217,42 +8239,59 @@ function mergeStockArrayByNameOrId(localArr, incomingArr, incomingIsNewer) {
   return merged;
 }
 
-function smartMergeIncomingState(incoming) {
+function smartMergeIncomingState(incoming, isAuthoritativePull) {
   if (!incoming || typeof incoming !== 'object') return false;
   const incomingIsNewer = Number(incoming._lastUpdatedAt || 0) >= Number(appState._lastUpdatedAt || 0);
+  const mirrorExact = !!(isAuthoritativePull && !hasDirtyLocalChanges && incomingIsNewer);
 
   // 1. Merge Central Inventory, Showroom Stock, Finished Goods, and B2B Stock
   if (Array.isArray(incoming.inventory)) {
-    appState.inventory = mergeStockArrayByNameOrId(appState.inventory, incoming.inventory, true);
+    if (mirrorExact) {
+      appState.inventory = mergeStockArrayByNameOrId([], incoming.inventory, true);
+    } else {
+      appState.inventory = mergeStockArrayByNameOrId(appState.inventory, incoming.inventory, incomingIsNewer);
+    }
   }
   if (Array.isArray(incoming.showroomStock)) {
-    appState.showroomStock = mergeStockArrayByNameOrId(appState.showroomStock, incoming.showroomStock, incomingIsNewer);
+    appState.showroomStock = mirrorExact
+      ? JSON.parse(JSON.stringify(incoming.showroomStock))
+      : mergeStockArrayByNameOrId(appState.showroomStock, incoming.showroomStock, incomingIsNewer);
   }
   if (Array.isArray(incoming.finishedGoods)) {
-    appState.finishedGoods = mergeStockArrayByNameOrId(appState.finishedGoods, incoming.finishedGoods, incomingIsNewer);
+    appState.finishedGoods = mirrorExact
+      ? JSON.parse(JSON.stringify(incoming.finishedGoods))
+      : mergeStockArrayByNameOrId(appState.finishedGoods, incoming.finishedGoods, incomingIsNewer);
   }
   if (Array.isArray(incoming.b2bStock)) {
-    const localB2b = Array.isArray(appState.b2bStock) ? appState.b2bStock : [];
-    const mergedB2b = [...localB2b];
-    incoming.b2bStock.forEach(inc => {
-      if (!inc) return;
-      const idx = mergedB2b.findIndex(li =>
-        (inc.id && li.id === inc.id) ||
-        (li.name === inc.name && li.vehiclePlate === inc.vehiclePlate)
-      );
-      if (idx !== -1) {
-        if (incomingIsNewer) mergedB2b[idx] = inc;
-      } else {
-        mergedB2b.unshift(inc);
-      }
-    });
-    appState.b2bStock = mergedB2b;
+    if (mirrorExact) {
+      appState.b2bStock = JSON.parse(JSON.stringify(incoming.b2bStock));
+    } else {
+      const localB2b = Array.isArray(appState.b2bStock) ? appState.b2bStock : [];
+      const mergedB2b = [...localB2b];
+      incoming.b2bStock.forEach(inc => {
+        if (!inc) return;
+        const idx = mergedB2b.findIndex(li =>
+          (inc.id && li.id === inc.id) ||
+          (li.name === inc.name && li.vehiclePlate === inc.vehiclePlate)
+        );
+        if (idx !== -1) {
+          if (incomingIsNewer) mergedB2b[idx] = inc;
+        } else {
+          mergedB2b.unshift(inc);
+        }
+      });
+      appState.b2bStock = mergedB2b;
+    }
   }
 
-  // 2. Merge transactional & workflow arrays (updating existing records like SIV/PWO status when incoming is newer)
+  // 2. Merge transactional, payroll, workflow & fleet arrays
   const arrayKeys = ['purchases', 'geminiArchive', 'issues', 'revenues', 'pettyExpenses', 'workOrders', 'wasteLogs', 'supplierPayments', 'transfers', 'dailySalesLogs', 'showroomRemovals', 'fleetVehicles', 'employees'];
   arrayKeys.forEach(key => {
     if (Array.isArray(incoming[key])) {
+      if (mirrorExact) {
+        appState[key] = JSON.parse(JSON.stringify(incoming[key]));
+        return;
+      }
       const localArr = Array.isArray(appState[key]) ? [...appState[key]] : [];
       const additions = [];
       incoming[key].forEach(incItem => {
@@ -8268,30 +8307,55 @@ function smartMergeIncomingState(incoming) {
     }
   });
 
-  // 2b. Merge department sub-inventories per deptId
+  // 2b. Merge department sub-inventories & Par levels per deptId
   if (incoming.deptInventory && typeof incoming.deptInventory === 'object') {
-    if (!appState.deptInventory || typeof appState.deptInventory !== 'object') appState.deptInventory = {};
-    Object.keys(incoming.deptInventory).forEach(deptId => {
-      const incList = incoming.deptInventory[deptId];
-      if (!Array.isArray(incList)) return;
-      if (!Array.isArray(appState.deptInventory[deptId])) appState.deptInventory[deptId] = [];
-      const localList = appState.deptInventory[deptId];
-      incList.forEach(incIt => {
-        const idx = localList.findIndex(li => li.id === incIt.id || cleanArabicItemText(li.name) === cleanArabicItemText(incIt.name));
-        if (idx !== -1) localList[idx] = incIt;
-        else localList.unshift(incIt);
+    if (mirrorExact) {
+      appState.deptInventory = JSON.parse(JSON.stringify(incoming.deptInventory));
+    } else {
+      if (!appState.deptInventory || typeof appState.deptInventory !== 'object') appState.deptInventory = {};
+      Object.keys(incoming.deptInventory).forEach(deptId => {
+        const incList = incoming.deptInventory[deptId];
+        if (!Array.isArray(incList)) return;
+        if (!Array.isArray(appState.deptInventory[deptId])) appState.deptInventory[deptId] = [];
+        const localList = appState.deptInventory[deptId];
+        incList.forEach(incIt => {
+          const idx = localList.findIndex(li => li.id === incIt.id || cleanArabicItemText(li.name) === cleanArabicItemText(incIt.name));
+          if (idx !== -1) {
+            if (incomingIsNewer) localList[idx] = incIt;
+          } else {
+            localList.unshift(incIt);
+          }
+        });
       });
-    });
+    }
+  }
+
+  // 2c. Merge departments & custom recipes when incoming is newer
+  if (Array.isArray(incoming.departments) && incoming.departments.length > 0 && (incomingIsNewer || !Array.isArray(appState.departments) || appState.departments.length === 0)) {
+    appState.departments = mergeStockArrayByNameOrId(appState.departments, incoming.departments, incomingIsNewer);
+  }
+  if (Array.isArray(incoming.recipes) && incoming.recipes.length > 0 && (incomingIsNewer || !Array.isArray(appState.recipes) || appState.recipes.length === 0)) {
+    appState.recipes = mergeStockArrayByNameOrId(appState.recipes, incoming.recipes, incomingIsNewer);
   }
 
   if (incoming.selectedYear) appState.selectedYear = incoming.selectedYear;
   if (incoming.selectedMonth) appState.selectedMonth = incoming.selectedMonth;
-  if (typeof incoming.cashBalance === 'number') appState.cashBalance = incoming.cashBalance;
+  if (typeof incoming.cashBalance === 'number' && incomingIsNewer) appState.cashBalance = incoming.cashBalance;
+  if (typeof incoming.overheadRent === 'number' && incomingIsNewer) appState.overheadRent = incoming.overheadRent;
   if (incomingIsNewer && incoming.rolePins && typeof incoming.rolePins === 'object') {
     appState.rolePins = { ...(appState.rolePins || {}), ...incoming.rolePins };
   }
   if (incomingIsNewer && incoming.deptPins && typeof incoming.deptPins === 'object') {
     appState.deptPins = { ...(appState.deptPins || {}), ...incoming.deptPins };
+  }
+  if (incoming._catalogVersion) {
+    appState._catalogVersion = Math.max(Number(appState._catalogVersion || 0), Number(incoming._catalogVersion || 0));
+  }
+  if (incoming._resetEpoch) {
+    appState._resetEpoch = Math.max(Number(appState._resetEpoch || 0), Number(incoming._resetEpoch || 0));
+  }
+  if (typeof activeSessionState !== 'undefined' && activeSessionState && activeSessionState.role) {
+    appState.role = activeSessionState.role;
   }
   appState._lastUpdatedAt = Math.max(Number(appState._lastUpdatedAt || 0), Number(incoming._lastUpdatedAt || Date.now()));
   return true;
@@ -8436,11 +8500,36 @@ async function pushStateToCloud(cfg) {
       return true;
     }
   } else if (cfg.provider === 'firebase_rtdb' && cfg.firebaseUrl) {
-    const cleanUrl = cfg.firebaseUrl.replace(/\/+$/, '') + '/fatat_erp_state.json';
+    const baseUrl = cfg.firebaseUrl.replace(/\/+$/, '');
+    const cleanUrl = baseUrl + '/fatat_erp_state.json';
+
+    // Lightweight concurrency guard: check remote timestamp before overwriting so concurrent devices never lose records
+    if (!appState._isDefaultSeed && lastMergedRemoteTs > 0 && !window._pushingReset) {
+      try {
+        const tsRes = await fetch(baseUrl + '/fatat_erp_state/_lastUpdatedAt.json');
+        if (tsRes.ok) {
+          const rawTs = await tsRes.json();
+          const remoteTs = typeof rawTs === 'number' ? rawTs : (rawTs && typeof rawTs._lastUpdatedAt === 'number' ? rawTs._lastUpdatedAt : 0);
+          if (remoteTs > lastMergedRemoteTs) {
+            const remote = await fetchStateFromCloud(cfg);
+            const rEpoch = Number((remote && remote._resetEpoch) || 0);
+            const lEpoch = Number(appState._resetEpoch || 0);
+            if (remote && (remote.inventory || remote.purchases) && rEpoch === lEpoch) {
+              smartMergeIncomingState(remote, false);
+              lastMergedRemoteTs = remoteTs;
+              appState._lastUpdatedAt = Date.now();
+              localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+              if (typeof updateAllUI === 'function') updateAllUI();
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     const res = await fetch(cleanUrl, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: payload
+      body: JSON.stringify(appState)
     });
     if (!res.ok) throw new Error('Firebase PUT failed: HTTP ' + res.status);
     return true;
@@ -8474,41 +8563,89 @@ async function fetchStateFromCloud(cfg) {
 }
 
 let liveCloudSyncIntervalId = null;
+let liveCloudEventSource = null;
 let cloudSyncInFlight = false;
 let lastMergedRemoteTs = 0;
+
+function closeCloudEventSource() {
+  if (liveCloudEventSource) {
+    try { liveCloudEventSource.close(); } catch (_) {}
+    liveCloudEventSource = null;
+  }
+}
 
 function startLiveCloudSyncLoop() {
   if (liveCloudSyncIntervalId) {
     clearInterval(liveCloudSyncIntervalId);
     liveCloudSyncIntervalId = null;
   }
+  closeCloudEventSource();
+
   const cfg = getCloudSyncConfig();
   if (!cfg) return;
+
+  // Native Firebase Realtime Database SSE Stream (~150ms instant delivery to all devices!)
+  if (cfg.provider === 'firebase_rtdb' && cfg.firebaseUrl && typeof EventSource !== 'undefined') {
+    try {
+      const sseUrl = cfg.firebaseUrl.replace(/\/+$/, '') + '/fatat_erp_state/_lastUpdatedAt.json';
+      liveCloudEventSource = new EventSource(sseUrl);
+      const handleSseTs = (evt) => {
+        try {
+          if (!evt || !evt.data || evt.data === 'null') return;
+          const payload = JSON.parse(evt.data);
+          const remoteTs = Number(payload && payload.data !== undefined ? payload.data : payload) || 0;
+          const localTs = Number(appState._lastUpdatedAt || 0);
+          if (remoteTs > lastMergedRemoteTs && (remoteTs > localTs || appState._isDefaultSeed) && !cloudSyncInFlight) {
+            syncCloudNow(false);
+          }
+        } catch (_) {}
+      };
+      liveCloudEventSource.addEventListener('put', handleSseTs);
+      liveCloudEventSource.addEventListener('patch', handleSseTs);
+      liveCloudEventSource.onerror = () => {
+        // Fallback interval below keeps devices in sync cleanly if SSE reconnects
+      };
+    } catch (_) {
+      closeCloudEventSource();
+    }
+  }
+
+  // Fallback heartbeat poll (active every 3s if SSE is not open, or 10s safety check alongside SSE)
   liveCloudSyncIntervalId = setInterval(() => {
     if (!document.hidden && getCloudSyncConfig() && !cloudSyncInFlight) {
-      syncCloudNow(false);
+      const sseAlive = !!(liveCloudEventSource && liveCloudEventSource.readyState === 1);
+      if (!sseAlive || (Date.now() % 12000 < 3500)) {
+        syncCloudNow(false);
+      }
     }
-  }, 4000);
+  }, 3000);
 }
 
 function scheduleBackgroundCloudPush() {
   const cfg = getCloudSyncConfig();
   if (!cfg) return;
+  hasPendingCloudPush = true;
   if (cloudPushTimer) clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(async () => {
-    if (cloudSyncInFlight) return;
+    if (cloudSyncInFlight) return; // Will flush cleanly in finally because hasPendingCloudPush === true
     cloudSyncInFlight = true;
     try {
+      hasPendingCloudPush = false;
       await pushStateToCloud(cfg);
+      hasDirtyLocalChanges = false;
       lastMergedRemoteTs = Math.max(lastMergedRemoteTs, Number(appState._lastUpdatedAt || 0));
       const logEl = document.getElementById('cloud-sync-last-log');
-      if (logEl) logEl.textContent = '🟢 آخر تحديث لحظي تلقائي للسحابة: ' + new Date().toLocaleTimeString('ar-EG');
+      if (logEl) logEl.textContent = '⚡ تم البث اللحظي المباشر لكل الأجهزة (' + new Date().toLocaleTimeString('ar-EG') + ')';
     } catch(e) {
+      hasPendingCloudPush = true;
       console.warn('Background cloud push failed:', e);
     } finally {
       cloudSyncInFlight = false;
+      if (hasPendingCloudPush && getCloudSyncConfig()) {
+        scheduleBackgroundCloudPush();
+      }
     }
-  }, 250);
+  }, 80);
 }
 
 async function autoPullFromCloudOnStartup() {
@@ -8543,6 +8680,7 @@ async function saveAndConnectCloudSync() {
   if (logEl) logEl.textContent = '⏳ جاري الاتصال بالسحابة ومزامنة البيانات...';
 
   try {
+    const keepRole = (typeof activeSessionState !== 'undefined' && activeSessionState && activeSessionState.role) ? activeSessionState.role : appState.role;
     if (cfg.gistId || cfg.provider === 'firebase_rtdb') {
       const remote = await fetchStateFromCloud(cfg);
       if (remote && (remote.inventory || remote.purchases)) {
@@ -8550,27 +8688,33 @@ async function saveAndConnectCloudSync() {
                           confirm('تم العثور على بيانات محفوظة مسبقاً في السحابة!\n\nاضغط OK لجلب بيانات السحابة لهذا الجهاز، أو Cancel لرفع بيانات هذا الجهاز فوق السحابة.');
         if (useRemote) {
           appState = remote;
+          appState.role = keepRole || 'director';
           if (!appState.geminiArchive) appState.geminiArchive = [];
+          syncMasterCatalogIntoAppState();
+          hasDirtyLocalChanges = false;
           localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
           initPeriodSelectors();
           updateAllUI();
         } else {
           appState._lastUpdatedAt = Date.now();
           await pushStateToCloud(cfg);
+          hasDirtyLocalChanges = false;
         }
       } else {
         appState._lastUpdatedAt = Date.now();
         await pushStateToCloud(cfg);
+        hasDirtyLocalChanges = false;
       }
     } else {
       appState._lastUpdatedAt = Date.now();
       await pushStateToCloud(cfg);
+      hasDirtyLocalChanges = false;
     }
 
     setCloudSyncConfig(cfg);
     startLiveCloudSyncLoop();
-    if (logEl) logEl.textContent = '🟢 تم الربط بنجاح! التزامن اللحظي كل 4 ثوانٍ مفعل الآن — انسخ رابط الفريق بالأسفل لباقي الأجهزة.';
-    showSuccessNotice('☁️ تم ربط المزامنة السحابية التلقائية بنجاح!', (cfg.gistId ? ('استخدم نفس التوكن ومعرف Gist ID: ' + cfg.gistId + ' على الجهاز الآخر.') : 'اربط نفس الرابط على الجهاز الآخر لتزامن فوري.'));
+    if (logEl) logEl.textContent = '⚡ تم الربط بنجاح! التزامن اللحظي المباشر بدون تأخير مفعل الآن — انسخ رابط الفريق بالأسفل لباقي الأجهزة.';
+    showSuccessNotice('☁️ تم ربط المزامنة السحابية المباشرة بنجاح!', (cfg.gistId ? ('استخدم نفس التوكن ومعرف Gist ID: ' + cfg.gistId + ' على الجهاز الآخر.') : 'اربط نفس الرابط على الجهاز الآخر لتزامن فوري بدون تأخير.'));
     if (cfg.gistId) {
       alert(`✅ تم إنشاء سحابة المزامنة الخاصة بك بنجاح!\n\nلربط الجهاز الآخر (الكمبيوتر أو الموبايل):\n1. افتح "☁️ مزامنة الأجهزة" في الجهاز الآخر.\n2. أدخل نفس التوكن.\n3. أدخل معرف السحابة (Gist ID) التالي:\n\n${cfg.gistId}\n\nبعدها ستنتقل كل الفواتير والأرصدة أوتوماتيكياً بين الجهازين!`);
     }
@@ -8597,45 +8741,57 @@ async function syncCloudNow(interactive) {
     const remoteTs = remote ? Number(remote._lastUpdatedAt || 0) : 0;
     const localIsSeed = !!appState._isDefaultSeed;
     const remoteResetNewer = !!(remote && Number(remote._resetEpoch || 0) > Number(appState._resetEpoch || 0));
+    const keepRole = (typeof activeSessionState !== 'undefined' && activeSessionState && activeSessionState.role) ? activeSessionState.role : appState.role;
 
     if (remote && (remote.inventory || remote.purchases) && (localIsSeed || remoteResetNewer || (remoteTs > lastMergedRemoteTs && remoteTs > localTs))) {
       if (localIsSeed || remoteResetNewer) {
         appState = remote;
+        appState.role = keepRole || 'director';
         const master = window.ERP_MASTER_DATA || {};
         if (!appState.geminiArchive) appState.geminiArchive = [];
         if (!appState.recipes || appState.recipes.length === 0) appState.recipes = master.recipes ? JSON.parse(JSON.stringify(master.recipes)) : [];
         if (!appState.departments || appState.departments.length === 0) appState.departments = master.departments ? JSON.parse(JSON.stringify(master.departments)) : [];
       } else {
-        smartMergeIncomingState(remote);
+        smartMergeIncomingState(remote, true);
       }
-      syncMasterCatalogIntoAppState();
+      const upgradedCatalog = syncMasterCatalogIntoAppState();
+      hasDirtyLocalChanges = false;
       lastMergedRemoteTs = remoteTs;
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       initPeriodSelectors();
       updateAllUI();
-      if (logEl) logEl.textContent = '🟢 تم استلام تحديث تلقائي من جهاز آخر (' + new Date().toLocaleTimeString('ar-EG') + ')';
-      showSuccessNotice('🔄 وصل تحديث تلقائي من جهاز آخر!', 'تم تحديث الأذون والمبيعات والأرصدة لحظياً.');
+      if (logEl) logEl.textContent = '⚡ تم استلام تحديث لحظي مباشر من جهاز آخر (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      showSuccessNotice('🔄 وصل تحديث تلقائي مباشر!', 'تم تحديث الأذون والمبيعات والأرصدة لحظياً على شاشتك.');
+      if (upgradedCatalog && !isReadOnlyOwner()) {
+        appState._lastUpdatedAt = Date.now();
+        localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
+        hasPendingCloudPush = true;
+      }
     } else if ((!remote || localTs > remoteTs) && !localIsSeed) {
       if (!appState._lastUpdatedAt) appState._lastUpdatedAt = Date.now();
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       await pushStateToCloud(cfg);
+      hasDirtyLocalChanges = false;
+      hasPendingCloudPush = false;
       lastMergedRemoteTs = Number(appState._lastUpdatedAt || 0);
-      if (logEl) logEl.textContent = '🟢 متزامن لحظياً مع السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
-      if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'ستظهر تلقائياً على جميع الأجهزة المربوطة خلال 4 ثوانٍ.');
+      if (logEl) logEl.textContent = '⚡ متزامن لحظياً مع السحابة (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      if (interactive) showSuccessNotice('☁️ تم رفع وحفظ البيانات على السحابة!', 'ظهرت مباشرةً على جميع الأجهزة المربوطة بدون تأخير.');
     } else if (!remote && localIsSeed) {
-      // Initial empty cloud DB: seed once from first device
       await pushStateToCloud(cfg);
       lastMergedRemoteTs = Number(appState._lastUpdatedAt || 1);
       if (logEl) logEl.textContent = '🟢 متصل بسحابة مصنع فتات التلقائية (' + new Date().toLocaleTimeString('ar-EG') + ')';
     } else {
       lastMergedRemoteTs = remoteTs;
-      if (logEl && interactive) logEl.textContent = '🟢 جميع الأجهزة متزامنة ومحدثة (' + new Date().toLocaleTimeString('ar-EG') + ')';
+      if (logEl && interactive) logEl.textContent = '⚡ جميع الأجهزة متزامنة ومحدثة (' + new Date().toLocaleTimeString('ar-EG') + ')';
     }
   } catch(e) {
     if (logEl) logEl.textContent = '❌ خطأ بالمزامنة: ' + e.message;
     if (interactive) alert('❌ خطأ أثناء المزامنة: ' + e.message);
   } finally {
     cloudSyncInFlight = false;
+    if (hasPendingCloudPush && getCloudSyncConfig()) {
+      scheduleBackgroundCloudPush();
+    }
   }
 }
 
@@ -8645,6 +8801,7 @@ function disconnectCloudSync() {
       clearInterval(liveCloudSyncIntervalId);
       liveCloudSyncIntervalId = null;
     }
+    closeCloudEventSource();
     setCloudSyncConfig('DISABLED');
     const logEl = document.getElementById('cloud-sync-last-log');
     if (logEl) logEl.textContent = 'تم فصل المزامنة السحابية.';
@@ -14703,25 +14860,17 @@ function handleSaveManualGrn(event) {
   const date = document.getElementById('grn-date').value;
   const total = qty * price;
 
-  // Add to inventory
-  let item = appState.inventory.find(i => i.name.trim().toLowerCase() === itemName.trim().toLowerCase()) || findMatchingInventoryItem(itemName);
-  if (item) {
-    item.qty = Number(((item.qty || 0) + qty).toFixed(2));
-    if (price > 0) item.unitCost = price;
-  } else {
-    item = {
-      id: 'ing-' + (appState.inventory.length + 1),
-      code: 'RM-' + (appState.inventory.length + 1),
-      name: itemName,
-      category: 'خامات مستلمة',
-      unit: 'كجم',
-      qty: qty,
-      minQty: 50,
-      unitCost: price,
-      supplier: supplier
-    };
-    appState.inventory.push(item);
-  }
+  // Unified Central Warehouse upsert (unique RM-XX codes + similar-name confirmation + weighted average cost)
+  const upsertRes = upsertCentralWarehouseItem({
+    name: itemName,
+    qty: qty,
+    unit: 'كجم',
+    unitCost: price,
+    supplier: supplier,
+    category: 'خامات مستلمة',
+    minQty: 50
+  });
+  const storedName = upsertRes && upsertRes.item ? upsertRes.item.name : itemName;
 
   // Record GRN
   appState.purchases.unshift({
@@ -14729,7 +14878,7 @@ function handleSaveManualGrn(event) {
     date: date,
     supplier: supplier,
     dept: dept,
-    desc: 'توريد: ' + qty + ' كجم من ' + itemName,
+    desc: 'توريد: ' + qty + ' كجم من ' + storedName,
     amount: total,
     type: 'cash',
     imageAttachment: currentGrnImageData
@@ -14882,6 +15031,7 @@ function closeAddIngredientModal() {
 }
 function handleSaveNewIngredient(e) {
   e.preventDefault();
+  if (!requireWriteAccess('إضافة خامة جديدة للمستودع')) return false;
 
   const nameEl = document.getElementById('new-ing-name');
   const name = nameEl ? nameEl.value.trim() : '';
