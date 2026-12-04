@@ -53,6 +53,9 @@
   </script>
 
   <style>
+    .hidden {
+      display: none !important;
+    }
     body {
       font-family: 'Cairo', sans-serif;
       background-color: #f8fafc;
@@ -100,7 +103,7 @@
   <!-- ======================================================== -->
   <!-- TOP EXECUTIVE BAR & MONTH / YEAR CONTROLS                -->
   <!-- ======================================================== -->
-  <header id="app-lock-header" class="hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+  <header id="app-lock-header" style="display:none;" class="hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
     
     <!-- Upper Line: Brand, Mobile Camera Snap, Executive Identity -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100 flex-wrap">
@@ -268,7 +271,7 @@
   <!-- ======================================================== -->
   <!-- MAIN APP CONTAINER & TABS                                -->
   <!-- ======================================================== -->
-  <main id="app-lock-main" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
+  <main id="app-lock-main" style="display:none;" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
     
     <!-- Navigation Tabs Bar -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll text-xs font-bold border-b border-slate-200">
@@ -4198,7 +4201,7 @@
   </div>
 
   <!-- Modal: PIN Authentication & Quick Code Login (بوابة القفل الإجبارية بكود المرور) -->
-  <div id="modal-pin-auth" class="fixed inset-0 bg-slate-950 z-[1020] flex items-center justify-center p-4">
+  <div id="modal-pin-auth" style="display:flex;" class="fixed inset-0 bg-slate-950 z-[1020] flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-amber-400/50 flex flex-col gap-4 text-center">
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white mx-auto flex items-center justify-center text-2xl shadow-md">
         <i class="fa-solid fa-shield-halved"></i>
@@ -4210,7 +4213,12 @@
           <strong id="pin-auth-role-name" class="text-amber-800 block mt-1.5"></strong>
         </p>
       </div>
-      <input type="password" id="pin-auth-input" maxlength="12" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyRolePin();}" placeholder="أدخل كود المرور (PIN)..." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-800 focus:border-amber-500">
+      <div class="relative">
+        <input type="password" id="pin-auth-input" maxlength="12" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyRolePin();}" placeholder="أدخل كود المرور (PIN)..." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-10 py-2.5 text-center text-lg font-black tracking-widest text-slate-800 focus:border-amber-500">
+        <button type="button" onclick="const inp=document.getElementById('pin-auth-input'); if(inp){inp.type = inp.type==='password'?'text':'password'; inp.focus();}" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm p-1 cursor-pointer" title="إظهار / إخفاء الرقم">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="verifyRolePin()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-unlock-keyhole ml-1"></i>فتح البرنامج بالكود
@@ -7248,6 +7256,7 @@ function loadStateFromStorage() {
       if (!appState.deptPins || typeof appState.deptPins !== 'object') {
         appState.deptPins = { ...DEFAULT_DEPT_PINS };
       }
+      ensureAppStateArrays(appState);
       ensurePinDefaults();
       syncMasterCatalogIntoAppState();
       if (!appState.selectedYear) appState.selectedYear = 2026;
@@ -7259,6 +7268,23 @@ function loadStateFromStorage() {
   } else {
     initDefaultState();
   }
+}
+
+function ensureAppStateArrays(s) {
+  if (!s || typeof s !== 'object') return s;
+  const arrKeys = [
+    'inventory', 'workOrders', 'issues', 'pettyExpenses', 'employees',
+    'revenues', 'purchases', 'recipes', 'departments', 'finishedGoods',
+    'transfers', 'showroomStock', 'dailySalesLogs', 'showroomRemovals',
+    'wasteLogs', 'supplierPayments', 'fleetVehicles', 'b2bStock', 'geminiArchive'
+  ];
+  arrKeys.forEach(k => {
+    if (!Array.isArray(s[k])) s[k] = [];
+  });
+  if (!s.deptInventory || typeof s.deptInventory !== 'object') s.deptInventory = {};
+  if (typeof s.cashBalance !== 'number' || isNaN(s.cashBalance)) s.cashBalance = Number(s.cashBalance) || 0;
+  if (typeof s.overheadRent !== 'number' || isNaN(s.overheadRent)) s.overheadRent = Number(s.overheadRent) || 0;
+  return s;
 }
 
 const MASTER_CATALOG_VERSION = 20261204;
@@ -7478,15 +7504,27 @@ function setDeviceSession(role, deptId) {
 function lockAppShellToPinGate() {
   const hdr = document.getElementById('app-lock-header');
   const mn = document.getElementById('app-lock-main');
-  if (hdr) hdr.classList.add('hidden');
-  if (mn) mn.classList.add('hidden');
+  if (hdr) {
+    hdr.classList.add('hidden');
+    hdr.style.display = 'none';
+  }
+  if (mn) {
+    mn.classList.add('hidden');
+    mn.style.display = 'none';
+  }
 }
 
 function unlockAppShellFromPinGate() {
   const hdr = document.getElementById('app-lock-header');
   const mn = document.getElementById('app-lock-main');
-  if (hdr) hdr.classList.remove('hidden');
-  if (mn) mn.classList.remove('hidden');
+  if (hdr) {
+    hdr.classList.remove('hidden');
+    hdr.style.display = '';
+  }
+  if (mn) {
+    mn.classList.remove('hidden');
+    mn.style.display = '';
+  }
 }
 
 function lockAppSessionToPinGate() {
@@ -7730,7 +7768,10 @@ function promptSwitchUserRole(selectedVal) {
     pinInput.value = '';
     setTimeout(() => pinInput.focus(), 60);
   }
-  if (pinModal) pinModal.classList.remove('hidden');
+  if (pinModal) {
+    pinModal.classList.remove('hidden');
+    pinModal.style.display = 'flex';
+  }
 }
 
 function openDirectPinLoginModal(mandatory) {
@@ -7740,31 +7781,53 @@ function openDirectPinLoginModal(mandatory) {
   const roleTitleEl = document.getElementById('pin-auth-role-name');
   const cancelBtn = document.getElementById('btn-cancel-pin-modal');
   if (roleTitleEl) roleTitleEl.innerText = 'دخول مباشر بالكود (مدير / مالك / مستودع / رئيس قسم)';
-  if (cancelBtn) cancelBtn.classList.toggle('hidden', !!mandatory);
+  if (cancelBtn) {
+    cancelBtn.classList.toggle('hidden', !!mandatory);
+    cancelBtn.style.display = mandatory ? 'none' : '';
+  }
   const pinInput = document.getElementById('pin-auth-input');
   if (pinInput) {
     pinInput.value = '';
     setTimeout(() => pinInput.focus(), 60);
   }
-  if (pinModal) pinModal.classList.remove('hidden');
+  if (pinModal) {
+    pinModal.classList.remove('hidden');
+    pinModal.style.display = 'flex';
+  }
+}
+
+function normalizePinText(raw) {
+  return String(raw || '')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/\s+/g, '')
+    .trim();
 }
 
 function resolvePinToRoleAndDept(enteredPin) {
   ensurePinDefaults();
-  const pin = String(enteredPin || '').trim();
+  const pin = normalizePinText(enteredPin);
   if (!pin) return null;
 
   const rPins = appState.rolePins || {};
   const roleOrder = ['director', 'owner', 'warehouse', 'showroom', 'purchasing', 'finance', 'production'];
   for (const rKey of roleOrder) {
-    if (String(rPins[rKey] || '').trim() === pin) {
+    const candidate = normalizePinText(rPins[rKey] || DEFAULT_ROLE_PINS[rKey] || '');
+    if (candidate && candidate === pin) {
       return { role: rKey, deptId: '' };
     }
   }
   const dPins = appState.deptPins || {};
   for (const dId of Object.keys(dPins)) {
-    if (String(dPins[dId] || '').trim() === pin) {
+    const candidate = normalizePinText(dPins[dId]);
+    if (candidate && candidate === pin) {
       return { role: 'dept_head', deptId: dId };
+    }
+  }
+  // Fallback to default role/dept PINs if custom state wasn't seeded yet
+  for (const rKey of roleOrder) {
+    if (!rPins[rKey] && normalizePinText(DEFAULT_ROLE_PINS[rKey]) === pin) {
+      return { role: rKey, deptId: '' };
     }
   }
   if (pin === '9999') return { role: 'director', deptId: '' };
@@ -7775,7 +7838,7 @@ function verifyRolePin() {
   ensurePinDefaults();
   const target = window.pendingRoleTarget || '__auto__';
   const pinInput = document.getElementById('pin-auth-input');
-  const enteredPin = pinInput ? pinInput.value.trim() : '';
+  const enteredPin = normalizePinText(pinInput ? pinInput.value : '');
 
   if (target === '__auto__') {
     const match = resolvePinToRoleAndDept(enteredPin);
@@ -7786,9 +7849,13 @@ function verifyRolePin() {
     }
     window.pendingPinModalMandatory = false;
     unlockAppShellFromPinGate();
-    switchUserRole(match.role, match.deptId, false);
-    updateAllUI();
     closePinModal();
+    try {
+      switchUserRole(match.role, match.deptId, false);
+      updateAllUI();
+    } catch (err) {
+      console.error('verifyRolePin UI refresh error:', err);
+    }
     showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(match.role, match.deptId));
     return true;
   }
@@ -7800,17 +7867,21 @@ function verifyRolePin() {
   if (target.startsWith('dept:')) {
     newDeptId = target.slice(5);
     newRole = 'dept_head';
-    expectedPin = String((appState.deptPins && appState.deptPins[newDeptId]) || DEFAULT_DEPT_PINS[newDeptId] || '3101').trim();
+    expectedPin = normalizePinText((appState.deptPins && appState.deptPins[newDeptId]) || DEFAULT_DEPT_PINS[newDeptId] || '3101');
   } else {
-    expectedPin = String((appState.rolePins && appState.rolePins[target]) || DEFAULT_ROLE_PINS[target] || '1234').trim();
+    expectedPin = normalizePinText((appState.rolePins && appState.rolePins[target]) || DEFAULT_ROLE_PINS[target] || '1234');
   }
 
-  if (enteredPin === expectedPin || enteredPin === '9999') {
+  if (enteredPin && (enteredPin === expectedPin || enteredPin === '9999')) {
     window.pendingPinModalMandatory = false;
     unlockAppShellFromPinGate();
-    switchUserRole(newRole, newDeptId, false);
-    updateAllUI();
     closePinModal();
+    try {
+      switchUserRole(newRole, newDeptId, false);
+      updateAllUI();
+    } catch (err) {
+      console.error('verifyRolePin UI refresh error:', err);
+    }
     showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(newRole, newDeptId));
     return true;
   } else {
@@ -7824,8 +7895,11 @@ function verifyRolePin() {
 function closePinModal() {
   if (window.pendingPinModalMandatory) return;
   const pinModal = document.getElementById('modal-pin-auth');
-  if (pinModal) pinModal.classList.add('hidden');
-  populateRoleSelector();
+  if (pinModal) {
+    pinModal.classList.add('hidden');
+    pinModal.style.display = 'none';
+  }
+  try { populateRoleSelector(); } catch (_) {}
   window.pendingRoleTarget = null;
 }
 
@@ -8327,6 +8401,8 @@ function mergeStockArrayByNameOrId(localArr, incomingArr, incomingIsNewer) {
 
 function smartMergeIncomingState(incoming, isAuthoritativePull) {
   if (!incoming || typeof incoming !== 'object') return false;
+  ensureAppStateArrays(appState);
+  ensureAppStateArrays(incoming);
   const incomingIsNewer = Number(incoming._lastUpdatedAt || 0) >= Number(appState._lastUpdatedAt || 0);
   const mirrorExact = !!(isAuthoritativePull && !hasDirtyLocalChanges && incomingIsNewer);
 
@@ -8643,7 +8719,8 @@ async function fetchStateFromCloud(cfg) {
     const cleanUrl = cfg.firebaseUrl.replace(/\/+$/, '') + '/fatat_erp_state.json';
     const res = await fetch(cleanUrl);
     if (!res.ok) throw new Error('Firebase GET failed: HTTP ' + res.status);
-    return await res.json();
+    const data = await res.json();
+    return data ? ensureAppStateArrays(data) : null;
   }
   return null;
 }
@@ -8840,6 +8917,7 @@ async function syncCloudNow(interactive) {
       } else {
         smartMergeIncomingState(remote, true);
       }
+      ensurePinDefaults();
       const upgradedCatalog = syncMasterCatalogIntoAppState();
       hasDirtyLocalChanges = false;
       lastMergedRemoteTs = remoteTs;
@@ -18397,6 +18475,7 @@ function closePrintModal() {
 // RENDERING & UI UPDATES
 // -----------------------------------------------------------------
 function updateAllUI() {
+  ensureAppStateArrays(appState);
   populateDropdowns();
   renderDepartmentStations();
   renderDirectorSivApprovals();
