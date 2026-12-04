@@ -1,4 +1,4 @@
-// Fatat Bakery ERP V4.5 - Cache Cleaner & Direct Network Bypass
+// Fatat Bakery ERP V4.6 - Royal Emerald Icon & Cache Cleaner
 // Force unregister and clear all stale caches immediately on upgrade
 self.addEventListener('install', (e) => {
   self.skipWaiting();
