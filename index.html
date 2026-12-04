@@ -131,7 +131,7 @@
             <i class="fa-solid fa-mobile-screen-button"></i>
             <span class="hidden sm:inline">📱 تثبيت التطبيق</span>
           </button>
-          <button onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
+          <button id="btn-gemini-purchase-bridge" onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
             <i class="fa-solid fa-sparkles text-base"></i>
             <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
           </button>
@@ -188,18 +188,22 @@
 
       <!-- User Role Selector & Admin Actions -->
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 gap-1">
           <span class="text-[11px] text-slate-500 font-bold px-2 hidden md:inline">
-            <i class="fa-solid fa-id-badge text-amber-600 ml-1"></i>الصلاحية:
+            <i class="fa-solid fa-id-badge text-amber-600 ml-1"></i>الحساب:
           </span>
-          <select id="user-role-select" onchange="promptSwitchUserRole(this.value)" class="bg-white text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer">
+          <select id="user-role-select" onchange="promptSwitchUserRole(this.value)" class="bg-white text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer">
             <option value="director">👑 مستر محمد الجندي (كامل الصلاحيات)</option>
-            <option value="purchasing">🛒 مسؤول المشتريات والموردين</option>
+            <option value="owner">👁️ الملاك / أصحاب الشغل (قراءة فقط)</option>
             <option value="warehouse">📦 أمين المستودع والمخازن</option>
-            <option value="production">👨‍🍳 شيف ورئيس قسم الإنتاج</option>
+            <option value="showroom">🏪 كاشير المعرض والـ B2B</option>
+            <option value="purchasing">🛒 مسؤول المشتريات والموردين</option>
             <option value="finance">🧾 مسؤول الحسابات والمالية</option>
-            <option value="owner">👁️ المالك / مجلس الإدارة (قراءة فقط)</option>
           </select>
+          <button type="button" onclick="openDirectPinLoginModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black flex items-center gap-1 transition cursor-pointer" title="تسجيل الدخول السريع بكود الموظف أو القسم">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span class="hidden sm:inline">دخول بكود</span>
+          </button>
         </div>
 
         <!-- Security & User PINs -->
@@ -831,7 +835,7 @@
             <span id="active-depts-count-badge" class="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full font-bold">
               7 أقسام إنتاجية معتمدة
             </span>
-            <button type="button" onclick="openAddDepartmentModal()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-900 font-black text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition active:scale-95">
+            <button type="button" id="btn-new-dept-station" onclick="openAddDepartmentModal()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-900 font-black text-xs rounded-xl flex items-center gap-1.5 shadow-sm transition active:scale-95">
               <i class="fa-solid fa-plus-circle"></i>
               <span>+ تأسيس قسم إنتاجي جديد</span>
             </button>
@@ -907,7 +911,7 @@
       </div>
 
       <!-- Top Action Bar -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-3">
+      <div id="grn-vendor-section" class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-boxes-packing text-emerald-600"></i>
@@ -929,7 +933,7 @@
       </div>
 
       <!-- Goods Receipt Table -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col gap-4">
+      <div id="grn-vendor-table-box" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col gap-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-list-check text-emerald-600"></i>
@@ -967,7 +971,7 @@
     <section id="tab-work-orders" class="tab-content hidden flex flex-col gap-6">
       
       <!-- Top Action Bar -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-3">
+      <div id="grn-vendor-section" class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-fire-burner text-amber-600"></i>
@@ -976,7 +980,7 @@
           <p class="text-xs text-slate-500">حساب الخامات آلياً من الـ 90 وصفة المعتمدة، وإرسالها للشيف بالواتساب والطباعة والصرف</p>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
+        <div id="pwo-director-actions" class="flex items-center gap-2 flex-wrap">
           <button onclick="openAddPwoModal()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 shadow-xs transition">
             <i class="fa-solid fa-plus"></i>
             <span>+ إصدار أمر تصنيع جديد</span>
@@ -3989,80 +3993,93 @@
     </div>
   </div>
 
-  <!-- Modal: PIN Authentication (تسجيل الدخول والتحقق برمز المرور) -->
-  <div id="modal-pin-auth" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+  <!-- Modal: PIN Authentication & Quick Code Login (تسجيل الدخول بكود المرور) -->
+  <div id="modal-pin-auth" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[1020] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center text-xl">
         <i class="fa-solid fa-lock"></i>
       </div>
       <div>
-        <h3 class="text-base font-black text-slate-900">التحقق من هوية الصلاحية</h3>
+        <h3 class="text-base font-black text-slate-900">تسجيل الدخول برمز المرور (PIN)</h3>
         <p class="text-xs text-slate-500 mt-1">
-          يرجى إدخال رمز المرور السريع (PIN) للدخول بصلاحية:
+          أدخل كود الدخول الخاص بك لتظهر لك شاشات صلاحيتك فقط:
           <strong id="pin-auth-role-name" class="text-amber-800 block mt-1"></strong>
         </p>
       </div>
-      <input type="password" id="pin-auth-input" maxlength="10" placeholder="أدخل رقم المرور (PIN)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-800 focus:border-amber-500">
+      <input type="password" id="pin-auth-input" maxlength="12" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyRolePin();}" placeholder="أدخل كود المرور (PIN)..." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-800 focus:border-amber-500">
       <div class="flex items-center gap-2">
-        <button type="button" onclick="verifyRolePin()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95">
+        <button type="button" onclick="verifyRolePin()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-check ml-1"></i>تأكيد الدخول
         </button>
-        <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition">
+        <button type="button" id="btn-cancel-pin-modal" onclick="closePinModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition cursor-pointer">
           إلغاء
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Manage Role PINs & Passwords (إدارة كلمات المرور للمستخدمين) -->
-  <div id="modal-manage-pins" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
+  <!-- Modal: Manage Role PINs & Per-Department Passwords (إدارة كلمات المرور وصلاحيات الأقسام) -->
+  <div id="modal-manage-pins" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[1015] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
-            <h3 class="text-base font-black text-slate-900">إدارة أرقام المرور وصلاحيات المصنع</h3>
-            <p class="text-[11px] text-slate-500">خاصة بـ <strong>مستر محمد الجندي</strong> لتعيين كلمة مرور لكل مستخدم</p>
+            <h3 class="text-base font-black text-slate-900">إدارة أكواد الدخول وصلاحيات الإدارة والأقسام</h3>
+            <p class="text-[11px] text-slate-500">خاصة بـ <strong>مستر محمد الجندي</strong> لتعيين وتعديل كود كل مستخدم وكل رئيس قسم</p>
           </div>
         </div>
-        <button onclick="closeManagePinsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-sm">
+        <button onclick="closeManagePinsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-sm cursor-pointer">
           <i class="fa-solid fa-times"></i>
         </button>
       </div>
 
-      <form onsubmit="handleSaveRolePins(event)" class="flex flex-col gap-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">👑 مستر محمد الجندي (المدير الإقليمي):</label>
-          <input type="text" id="pin-edit-director" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">📦 أمين المستودع والمخازن:</label>
-          <input type="text" id="pin-edit-warehouse" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">🛒 مسؤول المشتريات والموردين:</label>
-          <input type="text" id="pin-edit-purchasing" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">👨‍🍳 شيف ورئيس قسم الإنتاج:</label>
-          <input type="text" id="pin-edit-production" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">🧾 مسؤول الحسابات والمالية:</label>
-          <input type="text" id="pin-edit-finance" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">👁️ المالك / مجلس الإدارة (قراءة فقط):</label>
-          <input type="text" id="pin-edit-owner" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+      <form onsubmit="handleSaveRolePins(event)" class="flex flex-col gap-4 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2 text-xs font-black text-slate-900 border-b border-slate-200 pb-1.5">1. أكواد الإدارة والأدوار التشغيلية:</div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">👑 مستر محمد الجندي (كامل الصلاحيات):</label>
+            <input type="text" id="pin-edit-director" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">👁️ المُلّاك / أصحاب الشغل (قراءة فقط 100%):</label>
+            <input type="text" id="pin-edit-owner" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">📦 أمين المستودع والمخازن:</label>
+            <input type="text" id="pin-edit-warehouse" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">🏪 كاشير المعرض والـ B2B:</label>
+            <input type="text" id="pin-edit-showroom" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">🛒 مسؤول المشتريات والموردين:</label>
+            <input type="text" id="pin-edit-purchasing" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">🧾 مسؤول الحسابات والمالية:</label>
+            <input type="text" id="pin-edit-finance" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:border-amber-500">
+          </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-2">
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95">
-            <i class="fa-solid fa-save ml-1"></i>حفظ وتحديث كلمات المرور
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2 border-b border-amber-200 pb-1.5">
+            <span class="text-xs font-black text-amber-950">2. أكواد رؤساء الأقسام المستقلة (كل قسم يرى قسمه فقط):</span>
+            <button type="button" onclick="copyAllTeamPinCodes()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black transition cursor-pointer">📋 نسخ قائمة كل الأكواد</button>
+          </div>
+          <div id="dept-pins-editor-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Dynamically populated with per-department PIN inputs -->
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
+            <i class="fa-solid fa-save ml-1"></i>حفظ وتحديث كافة الأكواد (تُعمم سحابياً)
           </button>
-          <button type="button" onclick="closeManagePinsModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition">
+          <button type="button" onclick="closeManagePinsModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition cursor-pointer">
             إلغاء
           </button>
         </div>
@@ -4103,7 +4120,7 @@
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">الكمية الفعلية المعبأة والجاهزة (أكياس) *:</label>
-          <input type="number" step="1" min="1" id="complete-pwo-actual-bags" required oninput="calculateYieldPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-black text-slate-800 focus:border-amber-500">
+          <input type="number" step="1" min="0" id="complete-pwo-actual-bags" required oninput="calculateYieldPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-black text-slate-800 focus:border-amber-500">
         </div>
 
         <!-- Yield Efficiency Card -->
@@ -4115,9 +4132,24 @@
           <span class="text-base font-black font-mono text-emerald-700" id="complete-pwo-yield-pct">100%</span>
         </div>
 
+        <!-- Shortage Alert & Auto-Waste Notice -->
+        <div id="complete-pwo-shortage-alert" class="hidden p-3 rounded-2xl border-2 border-rose-300 bg-rose-50/90 text-rose-900 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-xs text-rose-800"><i class="fa-solid fa-triangle-exclamation ml-1"></i>تنبيه عجز إنتاجي: <span id="complete-pwo-shortage-qty">0 كيس</span></span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-mono font-bold text-[10px]" id="complete-pwo-shortage-cost">0.00 ر.س</span>
+          </div>
+          <p class="text-[11px] font-bold text-rose-800 leading-relaxed">
+            يجب كتابة <strong>سبب العجز</strong> أدناه قبل الضغط على اعتماد — وإذا تُرك السبب فارغاً سيتم تسجيل العجز فوراً كـ <strong>«هادر»</strong> في سجل الهوالك!
+          </p>
+          <label class="flex items-center gap-2 text-[11px] font-bold text-rose-900 cursor-pointer pt-1">
+            <input type="checkbox" id="complete-pwo-log-waste" class="rounded border-rose-400 text-rose-600 focus:ring-rose-500">
+            <span>تسجيل هذا العجز أيضاً كـ (هادر تالف) في سجل الهوالك</span>
+          </label>
+        </div>
+
         <div>
-          <label class="block font-bold text-slate-700 mb-1">ملاحظات الشيف أو سبب العجز/الهادر إن وجد:</label>
-          <input type="text" id="complete-pwo-notes" placeholder="مثال: التزام تام بالمعيار، أو فقد عجين أثناء الخبز..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
+          <label id="complete-pwo-notes-label" class="block font-bold text-slate-700 mb-1">ملاحظات الشيف أو سبب العجز/الهادر إن وجد:</label>
+          <input type="text" id="complete-pwo-notes" placeholder="اكتب سبب العجز بوضوح (مثال: احتراق بالفرن، تعديل وزن الرغيف، فقد عجين...)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
         </div>
 
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-[11px] text-indigo-900">
@@ -6064,6 +6096,8 @@ const MONTH_NAMES_AR = [
 // Initialize App
 window.addEventListener('DOMContentLoaded', () => {
   loadStateFromStorage();
+  ensurePinDefaults();
+  loadDeviceSessionOnStartup();
   initPeriodSelectors();
   populateDropdowns();
   updateAllUI();
@@ -6207,13 +6241,18 @@ function loadStateFromStorage() {
       if (!appState.rolePins) {
         appState.rolePins = {
           director: '1234',
-          purchasing: '2026',
+          purchasing: '2027',
           warehouse: '2026',
           production: '3030',
+          showroom: '4040',
           finance: '5050',
           owner: '6060'
         };
       }
+      if (!appState.deptPins || typeof appState.deptPins !== 'object') {
+        appState.deptPins = { ...DEFAULT_DEPT_PINS };
+      }
+      ensurePinDefaults();
       if (!appState.selectedYear) appState.selectedYear = 2026;
       if (!appState.selectedMonth) appState.selectedMonth = 11;
     } catch (e) {
@@ -6275,12 +6314,14 @@ function initDefaultState() {
     geminiArchive: [],
     rolePins: {
       director: '1234',
-      purchasing: '2026',
+      purchasing: '2027',
       warehouse: '2026',
       production: '3030',
+      showroom: '4040',
       finance: '5050',
       owner: '6060'
     },
+    deptPins: { ...DEFAULT_DEPT_PINS },
     purchases: [
       { id: 'GRN-101', date: '2026-11-20', supplier: 'مطاحن الدقيق الوطنية', desc: 'توريد دقيق فوم عادي 500 كجم', amount: 1750, type: 'cash' },
       { id: 'GRN-102', date: '2026-11-22', supplier: 'مزارع ألبان اليوم', desc: 'توريد زبدة لورباك 100 كجم', amount: 2650, type: 'credit' }
@@ -6304,108 +6345,381 @@ function saveState(isSeedInit) {
   scheduleBackgroundCloudPush();
 }
 
-// Role Based Access Control (RBAC)
-function switchUserRole(role) {
-  appState.role = role;
-  saveState();
-  
-  const ownerBanner = document.getElementById('owner-banner');
-  if (role === 'owner') {
-    if (ownerBanner) ownerBanner.classList.remove('hidden');
+const DEFAULT_ROLE_PINS = {
+  director: '1234',
+  warehouse: '2026',
+  purchasing: '2027',
+  production: '3030',
+  showroom: '4040',
+  finance: '5050',
+  owner: '6060'
+};
+
+const DEFAULT_DEPT_PINS = {
+  lebanese: '3101',
+  italian: '3102',
+  french: '3103',
+  european: '3104',
+  london: '3105',
+  cheese: '3106',
+  pastry: '3107'
+};
+
+function ensurePinDefaults() {
+  if (!appState.rolePins || typeof appState.rolePins !== 'object') appState.rolePins = {};
+  Object.keys(DEFAULT_ROLE_PINS).forEach(k => {
+    if (!appState.rolePins[k]) appState.rolePins[k] = DEFAULT_ROLE_PINS[k];
+  });
+  if (!appState.deptPins || typeof appState.deptPins !== 'object') appState.deptPins = {};
+  (appState.departments || []).forEach((d, idx) => {
+    if (!d || d.id === 'showroom') return;
+    if (!appState.deptPins[d.id]) {
+      appState.deptPins[d.id] = DEFAULT_DEPT_PINS[d.id] || String(3101 + idx);
+    }
+  });
+}
+
+let activeSessionState = { role: 'director', deptId: '' };
+
+function getDeviceSession() {
+  try {
+    const raw = localStorage.getItem('FATAT_DEVICE_SESSION');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.role) return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function setDeviceSession(role, deptId) {
+  activeSessionState = { role: role || 'director', deptId: deptId || '' };
+  try {
+    localStorage.setItem('FATAT_DEVICE_SESSION', JSON.stringify(activeSessionState));
+  } catch (_) {}
+}
+
+function getActiveSessionRole() {
+  return (activeSessionState && activeSessionState.role) || appState.role || 'director';
+}
+
+function getActiveSessionDeptId() {
+  return getActiveSessionRole() === 'dept_head' ? (activeSessionState.deptId || '') : '';
+}
+
+function isReadOnlyOwner() {
+  return getActiveSessionRole() === 'owner';
+}
+
+function requireWriteAccess(actionLabel) {
+  if (isReadOnlyOwner()) {
+    alert('👁️ صلاحية المالك (Owner) مخصصة للمتابعة والعرض فقط 100% — لا يمكن تعديل أو إضافة أو حذف (' + (actionLabel || 'البيانات') + ').');
+    return false;
+  }
+  return true;
+}
+
+function loadDeviceSessionOnStartup() {
+  const savedSession = getDeviceSession();
+  if (savedSession && savedSession.role) {
+    activeSessionState = savedSession;
+    switchUserRole(savedSession.role, savedSession.deptId, true);
+    return;
+  }
+  // If user already had active local data on this PC before RBAC upgrade, preserve their role without locking them out;
+  // On a brand-new phone/device (!FATAT_ERP_STATE_V3), lock until they enter their PIN!
+  const hadLocalData = !!localStorage.getItem('FATAT_ERP_STATE_V3');
+  if (hadLocalData && !appState._isDefaultSeed) {
+    setDeviceSession(appState.role || 'director', '');
+    switchUserRole(activeSessionState.role, '', true);
   } else {
-    if (ownerBanner) ownerBanner.classList.add('hidden');
+    setDeviceSession('director', '');
+    switchUserRole('director', '', true);
+    if (!hadLocalData && !window.__skipStartupPinModal) {
+      setTimeout(() => { openDirectPinLoginModal(true); }, 350);
+    }
+  }
+}
+
+const ROLE_ALLOWED_TABS = {
+  director: ['tab-dashboard', 'tab-pnl', 'tab-petty-cash', 'tab-issues', 'tab-smart-receiving', 'tab-work-orders', 'tab-warehouse', 'tab-payroll', 'tab-suppliers', 'tab-finished-goods', 'tab-showroom', 'tab-menu-engineering', 'tab-waste'],
+  owner: ['tab-dashboard', 'tab-pnl', 'tab-petty-cash', 'tab-issues', 'tab-smart-receiving', 'tab-work-orders', 'tab-warehouse', 'tab-payroll', 'tab-suppliers', 'tab-finished-goods', 'tab-showroom', 'tab-menu-engineering', 'tab-waste'],
+  dept_head: ['tab-issues', 'tab-smart-receiving', 'tab-work-orders'],
+  warehouse: ['tab-warehouse', 'tab-smart-receiving', 'tab-issues'],
+  showroom: ['tab-showroom', 'tab-finished-goods'],
+  purchasing: ['tab-suppliers', 'tab-smart-receiving', 'tab-warehouse'],
+  finance: ['tab-dashboard', 'tab-pnl', 'tab-petty-cash', 'tab-payroll', 'tab-suppliers']
+};
+
+function populateRoleSelector() {
+  const sel = document.getElementById('user-role-select');
+  if (!sel) return;
+  const prodDepts = (appState.departments || []).filter(d => d && d.id !== 'showroom');
+  sel.innerHTML =
+    '<option value="director">👑 مستر محمد الجندي (كامل الصلاحيات)</option>' +
+    '<option value="owner">👁️ المُلّاك / أصحاب الشغل (قراءة فقط 100%)</option>' +
+    '<option value="warehouse">📦 أمين المستودع والمخازن</option>' +
+    '<option value="showroom">🏪 كاشير صالة المعرض والـ B2B</option>' +
+    '<option value="purchasing">🛒 مسؤول المشتريات والموردين</option>' +
+    '<option value="finance">🧾 مسؤول الحسابات والمالية</option>' +
+    prodDepts.map(d => '<option value="dept:' + safeAttr(d.id) + '">' + escapeHtmlSafe((d.icon || '👨‍🍳') + ' رئيس قسم: ' + d.name) + '</option>').join('');
+
+  const curRole = getActiveSessionRole();
+  const curDept = getActiveSessionDeptId();
+  sel.value = (curRole === 'dept_head' && curDept) ? ('dept:' + curDept) : curRole;
+}
+
+// Role Based Access Control (RBAC)
+function switchUserRole(role, deptId, skipSave) {
+  const cleanRole = role || 'director';
+  const cleanDeptId = (cleanRole === 'dept_head') ? (deptId || '') : '';
+  activeSessionState = { role: cleanRole, deptId: cleanDeptId };
+  if (!skipSave) setDeviceSession(cleanRole, cleanDeptId);
+
+  const roleSelect = document.getElementById('user-role-select');
+  if (roleSelect) {
+    roleSelect.value = (cleanRole === 'dept_head' && cleanDeptId) ? ('dept:' + cleanDeptId) : cleanRole;
   }
 
-  const isReadOnly = (role === 'owner');
-  const actionButtons = document.querySelectorAll('button[type="submit"], #btn-wipe-data');
-  actionButtons.forEach(btn => {
-    if (btn.id === 'btn-wipe-data') {
-      btn.style.display = (role === 'director') ? 'inline-block' : 'none';
-    } else if (isReadOnly) {
+  applyRolePermissionsToDOM();
+}
+
+function applyRolePermissionsToDOM() {
+  const role = getActiveSessionRole();
+  const isOwner = (role === 'owner');
+  const isDirector = (role === 'director');
+  const isDeptHead = (role === 'dept_head');
+
+  const ownerBanner = document.getElementById('owner-banner');
+  if (ownerBanner) ownerBanner.classList.toggle('hidden', !isOwner);
+
+  // 1. Tab visibility per role
+  const allowedTabs = ROLE_ALLOWED_TABS[role] || ROLE_ALLOWED_TABS.director;
+  let activeAllowed = false;
+  let firstAllowed = allowedTabs[0] || 'tab-dashboard';
+  document.querySelectorAll('.tab-btn[id^="btn-tab-"]').forEach(btn => {
+    const tabId = btn.id.replace(/^btn-/, '');
+    const allowed = allowedTabs.includes(tabId);
+    btn.classList.toggle('hidden', !allowed);
+    if (allowed) {
+      const sec = document.getElementById(tabId);
+      if (sec && !sec.classList.contains('hidden')) activeAllowed = true;
+    }
+  });
+  if (!activeAllowed && firstAllowed && typeof switchTab === 'function') {
+    switchTab(firstAllowed);
+  }
+
+  // 2. Role-specific controls visibility
+  const setVis = (id, show) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', !show);
+  };
+  setVis('btn-manage-pins', isDirector);
+  setVis('btn-wipe-data', isDirector);
+  setVis('btn-gemini-purchase-bridge', isDirector || role === 'purchasing' || role === 'warehouse');
+  setVis('btn-top-director-siv', isDirector || isOwner);
+  setVis('btn-top-wh-dispatch', isDirector || isOwner || role === 'warehouse');
+  setVis('btn-top-dept-receipt', isDirector || isOwner || role === 'warehouse' || isDeptHead);
+  setVis('btn-new-dept-station', isDirector);
+  setVis('pwo-director-actions', isDirector);
+  setVis('grn-vendor-section', !isDeptHead && !isOwner);
+  setVis('grn-vendor-table-box', !isDeptHead);
+
+  // 3. Enforce 100% Read-Only UI for Owner (disable ALL submit & mutating buttons, keep view/nav/close/sync/login interactive!)
+  const safeReadOnlyButtons = new Set([
+    'btn-cloud-sync-status', 'btn-sync-now', 'btn-install-pwa', 'btn-cancel-pin-modal',
+    'btn-top-director-siv', 'btn-top-wh-dispatch', 'btn-top-dept-receipt'
+  ]);
+  const allButtons = document.querySelectorAll('button');
+  allButtons.forEach(btn => {
+    if (btn.classList.contains('tab-btn') || safeReadOnlyButtons.has(btn.id)) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      return;
+    }
+    const oc = btn.getAttribute('onclick') || '';
+    const isReadOrNavAction =
+      /^(switchTab|close[A-Z]|openDirectPin|verifyRolePin|openImageViewer|openGeminiArchiveViewer|copyArchiveRawText|print[A-Z]|filterShowroom|changeMonthOffset|openCloudSyncModal|exportSystemBackup|openDirectorApprovalsInboxModal|openWarehouseDispatchInboxModal|openDeptReceiptsTabFromTop|openDeptWorkspaceModal|openDeptPwoDetailModal|openSivReceiptModal)/.test(oc.trim()) ||
+      btn.closest('#modal-pin-auth');
+    if (isOwner && !isReadOrNavAction) {
       btn.disabled = true;
       btn.classList.add('opacity-50', 'cursor-not-allowed');
-    } else {
+    } else if (!isOwner) {
       btn.disabled = false;
       btn.classList.remove('opacity-50', 'cursor-not-allowed');
     }
   });
-
-  const managePinsBtn = document.getElementById('btn-manage-pins');
-  if (managePinsBtn) managePinsBtn.style.display = (role === 'director') ? 'inline-block' : 'none';
 }
 
 // -----------------------------------------------------------------
-// 🔐 SECURITY & ROLE PIN AUTHENTICATION (إدارة الصلاحيات وأرقام المرور)
+// 🔐 SECURITY & ROLE + PER-DEPT PIN AUTHENTICATION
 // -----------------------------------------------------------------
 
-let currentVerifiedRole = 'director';
 window.pendingRoleTarget = null;
+window.pendingPinModalMandatory = false;
 
-function promptSwitchUserRole(newRole) {
-  if (newRole === appState.role) return;
-
+function getRoleDisplayName(role, deptId) {
+  if (role === 'dept_head' && deptId) {
+    const d = getDeptObj(deptId);
+    return (d.icon || '👨‍🍳') + ' رئيس قسم: ' + d.name;
+  }
   const roleNames = {
-    director: '👑 مستر محمد الجندي (المدير الإقليمي)',
+    director: '👑 مستر محمد الجندي (كامل الصلاحيات)',
+    owner: '👁️ المُلّاك / أصحاب الشغل (قراءة فقط 100%)',
     warehouse: '📦 أمين المستودع والمخازن',
+    showroom: '🏪 كاشير صالة المعرض والـ B2B',
     purchasing: '🛒 مسؤول المشتريات والموردين',
-    production: '👨‍🍳 شيف ورئيس قسم الإنتاج',
     finance: '🧾 مسؤول الحسابات والمالية',
-    owner: '👁️ المالك / مجلس الإدارة (قراءة فقط)'
+    production: '👨‍🍳 قسم الإنتاج'
   };
+  return roleNames[role] || role;
+}
 
-  window.pendingRoleTarget = newRole;
+function promptSwitchUserRole(selectedVal) {
+  const curKey = (getActiveSessionRole() === 'dept_head' && getActiveSessionDeptId())
+    ? ('dept:' + getActiveSessionDeptId())
+    : getActiveSessionRole();
+  if (selectedVal === curKey) return;
+
+  window.pendingRoleTarget = selectedVal;
+  window.pendingPinModalMandatory = false;
   const pinModal = document.getElementById('modal-pin-auth');
   const roleTitleEl = document.getElementById('pin-auth-role-name');
-  if (roleTitleEl) roleTitleEl.innerText = roleNames[newRole] || newRole;
+  const cancelBtn = document.getElementById('btn-cancel-pin-modal');
+  if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+  if (selectedVal && selectedVal.startsWith('dept:')) {
+    const dId = selectedVal.slice(5);
+    if (roleTitleEl) roleTitleEl.innerText = getRoleDisplayName('dept_head', dId);
+  } else {
+    if (roleTitleEl) roleTitleEl.innerText = getRoleDisplayName(selectedVal, '');
+  }
 
   const pinInput = document.getElementById('pin-auth-input');
-  if (pinInput) pinInput.value = '';
-
+  if (pinInput) {
+    pinInput.value = '';
+    setTimeout(() => pinInput.focus(), 60);
+  }
   if (pinModal) pinModal.classList.remove('hidden');
 }
 
-function verifyRolePin() {
-  const targetRole = window.pendingRoleTarget;
-  if (!targetRole) return;
+function openDirectPinLoginModal(mandatory) {
+  window.pendingRoleTarget = '__auto__';
+  window.pendingPinModalMandatory = !!mandatory;
+  const pinModal = document.getElementById('modal-pin-auth');
+  const roleTitleEl = document.getElementById('pin-auth-role-name');
+  const cancelBtn = document.getElementById('btn-cancel-pin-modal');
+  if (roleTitleEl) roleTitleEl.innerText = 'دخول مباشر بالكود (مدير / مالك / مستودع / رئيس قسم)';
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', !!mandatory);
+  const pinInput = document.getElementById('pin-auth-input');
+  if (pinInput) {
+    pinInput.value = '';
+    setTimeout(() => pinInput.focus(), 60);
+  }
+  if (pinModal) pinModal.classList.remove('hidden');
+}
 
+function resolvePinToRoleAndDept(enteredPin) {
+  ensurePinDefaults();
+  const pin = String(enteredPin || '').trim();
+  if (!pin) return null;
+
+  const rPins = appState.rolePins || {};
+  const roleOrder = ['director', 'owner', 'warehouse', 'showroom', 'purchasing', 'finance', 'production'];
+  for (const rKey of roleOrder) {
+    if (String(rPins[rKey] || '').trim() === pin) {
+      return { role: rKey, deptId: '' };
+    }
+  }
+  const dPins = appState.deptPins || {};
+  for (const dId of Object.keys(dPins)) {
+    if (String(dPins[dId] || '').trim() === pin) {
+      return { role: 'dept_head', deptId: dId };
+    }
+  }
+  if (pin === '9999') return { role: 'director', deptId: '' };
+  return null;
+}
+
+function verifyRolePin() {
+  ensurePinDefaults();
+  const target = window.pendingRoleTarget || '__auto__';
   const pinInput = document.getElementById('pin-auth-input');
   const enteredPin = pinInput ? pinInput.value.trim() : '';
-  const correctPin = (appState.rolePins && appState.rolePins[targetRole]) ? String(appState.rolePins[targetRole]).trim() : '1234';
 
-  if (enteredPin === correctPin || enteredPin === '9999') {
-    currentVerifiedRole = targetRole;
-    appState.role = targetRole;
-    saveState();
-    switchUserRole(targetRole);
+  if (target === '__auto__') {
+    const match = resolvePinToRoleAndDept(enteredPin);
+    if (!match) {
+      alert('❌ الكود غير صحيح! يرجى مراجعة مستر محمد للتأكد من كود الدخول الخاص بك.');
+      return;
+    }
+    window.pendingPinModalMandatory = false;
+    switchUserRole(match.role, match.deptId, false);
+    updateAllUI();
     closePinModal();
-    showSuccessNotice('✅ تم تسجيل الدخول بالصلاحية بنجاح', 'أهلاً بك بصلاحية: ' + (targetRole === 'director' ? 'مستر محمد الجندي' : targetRole));
+    showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(match.role, match.deptId));
+    return;
+  }
+
+  let expectedPin = '';
+  let newRole = target;
+  let newDeptId = '';
+
+  if (target.startsWith('dept:')) {
+    newDeptId = target.slice(5);
+    newRole = 'dept_head';
+    expectedPin = String((appState.deptPins && appState.deptPins[newDeptId]) || DEFAULT_DEPT_PINS[newDeptId] || '3101').trim();
+  } else {
+    expectedPin = String((appState.rolePins && appState.rolePins[target]) || DEFAULT_ROLE_PINS[target] || '1234').trim();
+  }
+
+  if (enteredPin === expectedPin || enteredPin === '9999') {
+    window.pendingPinModalMandatory = false;
+    switchUserRole(newRole, newDeptId, false);
+    updateAllUI();
+    closePinModal();
+    showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(newRole, newDeptId));
   } else {
     alert('❌ رمز المرور (PIN) غير صحيح! يرجى إدخال الرقم السري الصحيح.');
-    const roleSelect = document.getElementById('user-role-select');
-    if (roleSelect) roleSelect.value = appState.role;
+    populateRoleSelector();
   }
 }
 
 function closePinModal() {
+  if (window.pendingPinModalMandatory) return;
   const pinModal = document.getElementById('modal-pin-auth');
   if (pinModal) pinModal.classList.add('hidden');
-  const roleSelect = document.getElementById('user-role-select');
-  if (roleSelect) roleSelect.value = appState.role;
+  populateRoleSelector();
   window.pendingRoleTarget = null;
 }
 
 function openManagePinsModal() {
-  if (appState.role !== 'director') {
-    alert('عذراً، هذه اللوحة مخصصة لإدارة مستر محمد الجندي فقط.');
+  if (getActiveSessionRole() !== 'director') {
+    alert('عذراً، إدارة أكواد المرور مخصصة لإدارة مستر محمد الجندي فقط.');
     return;
   }
+  ensurePinDefaults();
   const pins = appState.rolePins || {};
-  if (document.getElementById('pin-edit-director')) document.getElementById('pin-edit-director').value = pins.director || '1234';
-  if (document.getElementById('pin-edit-warehouse')) document.getElementById('pin-edit-warehouse').value = pins.warehouse || '2026';
-  if (document.getElementById('pin-edit-purchasing')) document.getElementById('pin-edit-purchasing').value = pins.purchasing || '2026';
-  if (document.getElementById('pin-edit-production')) document.getElementById('pin-edit-production').value = pins.production || '3030';
-  if (document.getElementById('pin-edit-finance')) document.getElementById('pin-edit-finance').value = pins.finance || '5050';
-  if (document.getElementById('pin-edit-owner')) document.getElementById('pin-edit-owner').value = pins.owner || '6060';
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  setVal('pin-edit-director', pins.director || '1234');
+  setVal('pin-edit-owner', pins.owner || '6060');
+  setVal('pin-edit-warehouse', pins.warehouse || '2026');
+  setVal('pin-edit-showroom', pins.showroom || '4040');
+  setVal('pin-edit-purchasing', pins.purchasing || '2027');
+  setVal('pin-edit-finance', pins.finance || '5050');
+
+  const deptListBox = document.getElementById('dept-pins-editor-list');
+  if (deptListBox) {
+    const prodDepts = (appState.departments || []).filter(d => d && d.id !== 'showroom');
+    deptListBox.innerHTML = prodDepts.map(d => {
+      const code = (appState.deptPins && appState.deptPins[d.id]) || DEFAULT_DEPT_PINS[d.id] || '3101';
+      return '<div class="bg-white border border-amber-200 rounded-xl p-2.5">' +
+        '<label class="block font-bold text-slate-800 mb-1">' + escapeHtmlSafe((d.icon || '🥐') + ' ' + d.name) + ' <span class="text-[10px] text-slate-400">(' + escapeHtmlSafe(d.headName || 'الشيف') + ')</span></label>' +
+        '<input type="text" data-dept-pin-id="' + safeAttr(d.id) + '" value="' + safeAttr(code) + '" class="dept-pin-edit-input w-full bg-slate-50 border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-black text-amber-900">' +
+      '</div>';
+    }).join('');
+  }
 
   const m = document.getElementById('modal-manage-pins');
   if (m) m.classList.remove('hidden');
@@ -6416,19 +6730,54 @@ function closeManagePinsModal() {
   if (m) m.classList.add('hidden');
 }
 
+function copyAllTeamPinCodes() {
+  ensurePinDefaults();
+  const rPins = appState.rolePins || {};
+  const lines = [
+    '🔐 *أكواد الدخول المعتمدة — مصنع مخبوزات فتات*',
+    '• مستر محمد (المدير): ' + (rPins.director || '1234'),
+    '• المُلّاك (متابعة وقراءة فقط): ' + (rPins.owner || '6060'),
+    '• أمين المستودع الرئيسي: ' + (rPins.warehouse || '2026'),
+    '• كاشير المعرض والـ B2B: ' + (rPins.showroom || '4040'),
+    '• المشتريات: ' + (rPins.purchasing || '2027') + ' | المالية: ' + (rPins.finance || '5050'),
+    '-----------------------------------',
+    '👨‍🍳 *أكواد رؤساء الأقسام (كل قسم يرى قسمه فقط):*'
+  ];
+  (appState.departments || []).filter(d => d && d.id !== 'showroom').forEach(d => {
+    lines.push('• ' + d.name + ': `' + ((appState.deptPins && appState.deptPins[d.id]) || '3101') + '`');
+  });
+  const text = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showSuccessNotice('📋 تم نسخ قائمة الأكواد كاملة!', 'يمكنك إرسال كود كل رئيس قسم أو مالك عبر واتساب مباشرة.');
+    }).catch(() => prompt('انسخ قائمة الأكواد من هنا:', text));
+  } else {
+    prompt('انسخ قائمة الأكواد من هنا:', text);
+  }
+}
+
 function handleSaveRolePins(e) {
   e.preventDefault();
+  if (!requireWriteAccess('تحديث أكواد المرور')) return;
   if (!appState.rolePins) appState.rolePins = {};
+  if (!appState.deptPins) appState.deptPins = {};
+
   appState.rolePins.director = document.getElementById('pin-edit-director').value.trim() || '1234';
-  appState.rolePins.warehouse = document.getElementById('pin-edit-warehouse').value.trim() || '2026';
-  appState.rolePins.purchasing = document.getElementById('pin-edit-purchasing').value.trim() || '2026';
-  appState.rolePins.production = document.getElementById('pin-edit-production').value.trim() || '3030';
-  appState.rolePins.finance = document.getElementById('pin-edit-finance').value.trim() || '5050';
   appState.rolePins.owner = document.getElementById('pin-edit-owner').value.trim() || '6060';
+  appState.rolePins.warehouse = document.getElementById('pin-edit-warehouse').value.trim() || '2026';
+  appState.rolePins.showroom = (document.getElementById('pin-edit-showroom')?.value || '').trim() || '4040';
+  appState.rolePins.purchasing = document.getElementById('pin-edit-purchasing').value.trim() || '2027';
+  appState.rolePins.finance = document.getElementById('pin-edit-finance').value.trim() || '5050';
+
+  document.querySelectorAll('.dept-pin-edit-input').forEach(inp => {
+    const dId = inp.getAttribute('data-dept-pin-id');
+    const val = (inp.value || '').trim();
+    if (dId && val) appState.deptPins[dId] = val;
+  });
 
   saveState();
   closeManagePinsModal();
-  showSuccessNotice('🔐 تم حفظ وتحديث أرقام المرور بنجاح', 'أصبح لكل مستخدم كلمة المرور المعتمدة الخاصة به.');
+  showSuccessNotice('🔐 تم حفظ وتعميم كافة الأكواد سحابياً!', 'أصبح لكل مالك ورئيس قسم كود دخول مستقل جاهز للاستخدام على موبايله.');
 }
 
 // -----------------------------------------------------------------
@@ -6874,6 +7223,12 @@ function smartMergeIncomingState(incoming) {
   if (incoming.selectedYear) appState.selectedYear = incoming.selectedYear;
   if (incoming.selectedMonth) appState.selectedMonth = incoming.selectedMonth;
   if (typeof incoming.cashBalance === 'number') appState.cashBalance = incoming.cashBalance;
+  if (incomingIsNewer && incoming.rolePins && typeof incoming.rolePins === 'object') {
+    appState.rolePins = { ...(appState.rolePins || {}), ...incoming.rolePins };
+  }
+  if (incomingIsNewer && incoming.deptPins && typeof incoming.deptPins === 'object') {
+    appState.deptPins = { ...(appState.deptPins || {}), ...incoming.deptPins };
+  }
   appState._lastUpdatedAt = Math.max(Number(appState._lastUpdatedAt || 0), Number(incoming._lastUpdatedAt || Date.now()));
   return true;
 }
@@ -7308,6 +7663,7 @@ function populateDropdowns() {
 
   // SIV items datalist
   populateSivDatalist();
+  populateRoleSelector();
 }
 
 // -----------------------------------------------------------------
@@ -11465,8 +11821,12 @@ function renderReceivingDeptSivBox() {
   const box = document.getElementById('receiving-dept-siv-box');
   if (!box) return;
 
-  const incomingReceipts = (appState.issues || []).filter(s => s.status === 'pending_receipt');
-  const recentDeptReceipts = (appState.issues || []).filter(s => s.status === 'received' && s.transferredToDeptInventory).slice(0, 6);
+  const sessionDeptId = getActiveSessionDeptId();
+  const sessionDeptObj = sessionDeptId ? getDeptObj(sessionDeptId) : null;
+  const matchSession = (s) => !sessionDeptObj || doesSivMatchDept(s, sessionDeptObj);
+
+  const incomingReceipts = (appState.issues || []).filter(s => s.status === 'pending_receipt' && matchSession(s));
+  const recentDeptReceipts = (appState.issues || []).filter(s => s.status === 'received' && s.transferredToDeptInventory && matchSession(s)).slice(0, 6);
 
   box.innerHTML =
     '<div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 ' + (incomingReceipts.length > 0 ? 'border-emerald-400' : 'border-emerald-200') + ' rounded-3xl p-5 shadow-sm flex flex-col gap-4">' +
@@ -11553,7 +11913,7 @@ function renderDirectorSivApprovals() {
 }
 
 function approveSivByDirector(sivId) {
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
   const siv = (appState.issues || []).find(s => s.id === sivId);
   if (!siv) return;
   if (siv.status !== 'pending_director') {
@@ -11569,7 +11929,7 @@ function approveSivByDirector(sivId) {
 }
 
 function rejectSivByDirector(sivId) {
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
   const siv = (appState.issues || []).find(s => s.id === sivId);
   if (!siv) return;
   const reason = prompt('سبب رفض طلب الصرف (' + siv.id + '):', '');
@@ -11628,7 +11988,7 @@ function renderWarehouseSivDispatchBox() {
 }
 
 function dispatchSivFromWarehouse(sivId) {
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
   const siv = (appState.issues || []).find(s => s.id === sivId);
   if (!siv) return;
 
@@ -11910,7 +12270,7 @@ function closeDeptPwoDetailModal() {
 }
 
 function acceptDeptPwoAndDeductStock(pwoId) {
-  if (appState.role === 'owner') return false;
+  if (!requireWriteAccess()) return false;
   const order = (appState.workOrders || []).find(o => o.id === pwoId);
   if (!order) return false;
   if (order.deductedFromDept || order.sivCreated) return true;
@@ -11980,11 +12340,14 @@ function renderDepartmentStations() {
   if (!container) return;
 
   const depts = appState.departments || [];
-  const prodDepts = depts.filter(d => d.id !== 'showroom');
+  const sessionDeptId = getActiveSessionDeptId();
+  const prodDepts = depts.filter(d => d.id !== 'showroom' && (!sessionDeptId || d.id === sessionDeptId));
 
   const countBadge = document.getElementById('active-depts-count-badge');
   if (countBadge) {
-    countBadge.innerText = prodDepts.length + ' أقسام إنتاجية معتمدة';
+    countBadge.innerText = sessionDeptId
+      ? ('شاشة القسم المخصصة: ' + (prodDepts[0] ? prodDepts[0].name : sessionDeptId))
+      : (prodDepts.length + ' أقسام إنتاجية معتمدة');
   }
 
   container.innerHTML = prodDepts.map(d => {
@@ -12108,6 +12471,8 @@ function handleSaveNewDepartment(e) {
     headName: chef,
     headEmpId: null
   });
+  if (!appState.deptPins) appState.deptPins = {};
+  appState.deptPins[id] = String(3100 + appState.departments.length);
 
   saveState();
   populateDropdowns();
@@ -12196,7 +12561,7 @@ function handleSnapFileSelect(event) {
 
 function handleQuickCameraSubmit(event) {
   event.preventDefault();
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
 
   const type = document.getElementById('snap-doc-type').value;
   const dept = document.getElementById('snap-dept').value;
@@ -12544,6 +12909,7 @@ function handleSivImageSelect(event) {
 
 function handleSaveManualSiv(event) {
   event.preventDefault();
+  if (!requireWriteAccess('إصدار إذن صرف')) return;
 
   const deptSelect = document.getElementById('siv-target-dept');
   const rawDeptVal = deptSelect ? deptSelect.value : '';
@@ -12783,6 +13149,7 @@ function closeSivReceiptModal() {
 }
 
 function confirmChefSivReceipt(sivId) {
+  if (!requireWriteAccess('قبول إذن استلام')) return;
   const siv = (appState.issues || []).find(s => s.id === sivId);
   if (!siv) return;
 
@@ -12891,7 +13258,7 @@ function handleGrnImageSelect(event) {
 
 function handleSaveManualGrn(event) {
   event.preventDefault();
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
 
   const dept = document.getElementById('grn-target-dept').value;
   const supplier = document.getElementById('grn-supplier-name').value;
@@ -12999,10 +13366,7 @@ function calcNewEmpNetPreview() {
 
 function handleSaveNewEmployee(e) {
   e.preventDefault();
-  if (appState.role === 'owner') {
-    alert('حساب المالك للعرض والمراقبة فقط.');
-    return;
-  }
+  if (!requireWriteAccess()) return;
 
   const name = document.getElementById('new-emp-name').value.trim();
   const job = document.getElementById('new-emp-job').value.trim();
@@ -13155,7 +13519,7 @@ function closeAddPettyModal() {
 }
 function handleSavePettyExpense(e) {
   e.preventDefault();
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
 
   const date = document.getElementById('new-petty-date').value;
   const cat = document.getElementById('new-petty-category').value;
@@ -13194,7 +13558,7 @@ function closeAddRevenueModal() {
 }
 function handleSaveRevenue(e) {
   e.preventDefault();
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
 
   const date = document.getElementById('new-rev-date').value;
   const source = document.getElementById('new-rev-source').value;
@@ -13898,6 +14262,7 @@ function updateModalRecipePreview() {
 
 function handleCreatePWO(event) {
   event.preventDefault();
+  if (!requireWriteAccess('إنشاء أمر تصنيع')) return false;
   updateModalRecipePreview();
 
   const depts = appState.departments || [];
@@ -14340,7 +14705,7 @@ function recalcPoTotals() {
 
 function handleSavePurchase(e) {
   e.preventDefault();
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
 
   const date = document.getElementById('new-po-date').value || new Date().toISOString().split('T')[0];
   const supplier = document.getElementById('new-po-supplier').value.trim();
@@ -14551,10 +14916,7 @@ function closeEmpAdjustModal() {
 
 function handleSaveEmpAdjust(e) {
   e.preventDefault();
-  if (appState.role === 'owner') {
-    alert('حساب المالك للعرض والمراقبة فقط.');
-    return;
-  }
+  if (!requireWriteAccess()) return;
 
   const empId = document.getElementById('adj-emp-id').value;
   const type = document.getElementById('adj-type').value;
@@ -14591,10 +14953,7 @@ function handleSaveEmpAdjust(e) {
 }
 
 function deleteEmployee(empId) {
-  if (appState.role === 'owner') {
-    alert('حساب المالك للعرض والمراقبة فقط.');
-    return;
-  }
+  if (!requireWriteAccess()) return;
   const emp = (appState.employees || []).find(e => e.id === empId);
   if (!emp) return;
 
@@ -14625,15 +14984,21 @@ function executeSystemWipe() {
 }
 
 function executeFactoryReset(type) {
+  if (!requireWriteAccess('تصفير بيانات النظام')) return false;
   if (type === 'zero_inventory') {
-    if (!confirm('هل أنت متأكد من تصفير كافة أرصدة المخزون إلى صفر (0 كجم)؟\nسيبقى كتالوج الخامات والأسعار وحدود الأمان محفوظاً لأمين المستودع.')) return;
+    if (!confirm('هل أنت متأكد من تصفير كافة أرصدة المخزون إلى صفر (0 كجم)؟\nسيبقى كتالوج الخامات والوصفات والأقسام والأكواد محفوظاً.')) return;
     if (appState.inventory && Array.isArray(appState.inventory)) {
       appState.inventory.forEach(item => { item.qty = 0; });
     }
+    appState.deptInventory = {};
+    if (Array.isArray(appState.finishedGoods)) appState.finishedGoods.forEach(f => { f.bagsOnHand = 0; });
+    if (Array.isArray(appState.showroomStock)) appState.showroomStock.forEach(s => { s.onHand = 0; });
+    appState.b2bStock = [];
+    appState._resetEpoch = Date.now();
     saveState();
     updateAllUI();
     closeWipeModal();
-    showSuccessNotice('✅ تم تصفير أرصدة المستودع بالكامل', 'أصبح رصيد كافة الخامات (0 كجم). المستودع جاهز لاستلام التوريدات الفعلية!');
+    showSuccessNotice('✅ تم تصفير أرصدة المستودع والأقسام والمعرض بالكامل', 'أصبح رصيد كافة الخامات والأصناف (0) مع الحفاظ الكامل على الشجرة.');
   } else if (type === 'clear_transactions') {
     if (!confirm('هل أنت متأكد من مسح كافة الحركات والأذون وأوامر التصنيع التجريبية؟\nسيبقى رصيد المخزون وقائمة الوصفات كما هي.')) return;
     appState.workOrders = [];
@@ -14644,15 +15009,16 @@ function executeFactoryReset(type) {
     appState.transfers = [];
     appState.wasteLogs = [];
     appState.supplierPayments = [];
-    if (appState.finishedGoods) {
-      appState.finishedGoods.forEach(f => { f.bagsOnHand = 0; });
-    }
+    appState.dailySalesLogs = [];
+    appState.showroomRemovals = [];
+    appState.geminiArchive = [];
+    appState._resetEpoch = Date.now();
     saveState();
     updateAllUI();
     closeWipeModal();
-    showSuccessNotice('✅ تم مسح كافة الحركات التجريبية', 'تم تنظيف أذون الصرف والاستلام وأوامر التصنيع بنجاح.');
+    showSuccessNotice('✅ تم مسح كافة الحركات التجريبية', 'تم تنظيف أذون الصرف والاستلام وأوامر التصنيع والمبيعات بنجاح.');
   } else if (type === 'fresh_launch') {
-    const confirmVal = prompt('⚠️ تحذير: أنت على وشك تصفير النظام بالكامل لبدء التشغيل الفعلي الحقيقي للمصنع!\n\nسيتم:\n1. تصفير رصيد جميع الخامات إلى (0).\n2. تصفير رصيد المنتجات التامة إلى (0).\n3. مسح كافة الحركات والأذون التجريبية السابقة.\n4. الحفاظ الكامل على كافة الوصفات الـ 90 والأقسام والموظفين.\n\nاكتب كلمة "تصفير" للمتابعة:');
+    const confirmVal = prompt('⚠️ تحذير: أنت على وشك تصفير الحركات والأرصدة لبدء التشغيل الفعلي الحقيقي للمصنع!\n\nسيتم:\n1. تصفير رصيد جميع الخامات بالمستودع الرئيسي والأقسام والمعرض والـ B2B إلى (0).\n2. تصفير رصيد المنتجات التامة إلى (0).\n3. مسح كافة الحركات وأذون الصرف والاستلام القديمة.\n4. الحفاظ الكامل على الوصفات الـ 90 والأقسام وكتالوج الخامات والموظفين والأكواد.\n\nاكتب كلمة "تصفير" للمتابعة:');
     if (confirmVal === 'تصفير' || confirmVal === 'confirm') {
       if (appState.inventory && Array.isArray(appState.inventory)) {
         appState.inventory.forEach(item => { item.qty = 0; });
@@ -14666,17 +15032,22 @@ function executeFactoryReset(type) {
       appState.wasteLogs = [];
       appState.supplierPayments = [];
       appState.dailySalesLogs = [];
+      appState.showroomRemovals = [];
       appState.b2bStock = [];
       appState.deptInventory = {};
       appState.geminiArchive = [];
+      appState.cashBalance = 0;
       appState._resetEpoch = Date.now();
       if (appState.finishedGoods) {
         appState.finishedGoods.forEach(f => { f.bagsOnHand = 0; });
       }
+      if (appState.showroomStock) {
+        appState.showroomStock.forEach(s => { s.onHand = 0; });
+      }
       saveState();
       updateAllUI();
       closeWipeModal();
-      showSuccessNotice('🚀 تم تهيئة المصنع للتشغيل الفعلي الحقيقي!', 'المخزون الآن صفر، وتم مسح الحركات السابقة، مع حماية كاملة لكافة الوصفات والأقسام.');
+      showSuccessNotice('🚀 تم تهيئة المصنع للتشغيل الفعلي الحقيقي!', 'كل الأرصدة الآن (0)، وكل الحركات القديمة ممسوحة، والشجرة والوصفات والأكواد محفوظة 100% ومزامنة على كل الأجهزة.');
     } else if (confirmVal !== null) {
       alert('تم إلغاء العملية، الكلمة المدخلة غير صحيحة.');
     }
@@ -14695,7 +15066,7 @@ function executeFactoryReset(type) {
 // -----------------------------------------------------------------
 
 function changePwoStatus(id, newStatus) {
-  if (appState.role === 'owner') return;
+  if (!requireWriteAccess()) return;
   const order = appState.workOrders.find(o => o.id === id);
   if (!order) return;
 
@@ -14724,7 +15095,14 @@ function openCompletePwoModal(orderId) {
   document.getElementById('complete-pwo-planned-qty').innerText = planned + ' كيس';
   document.getElementById('complete-pwo-recipe-label').innerText = (order.recipeName || 'أمر تصنيع') + ' — (' + (order.deptName || '') + ')';
   document.getElementById('complete-pwo-actual-bags').value = planned;
-  document.getElementById('complete-pwo-notes').value = '';
+
+  const notesEl = document.getElementById('complete-pwo-notes');
+  if (notesEl) {
+    notesEl.value = '';
+    notesEl.className = 'w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500';
+  }
+  const wasteCb = document.getElementById('complete-pwo-log-waste');
+  if (wasteCb) wasteCb.checked = false;
 
   calculateYieldPreview();
 
@@ -14744,11 +15122,18 @@ function calculateYieldPreview() {
   if (!order) return;
 
   const planned = getPwoPlannedBags(order);
-  const actual = Number(document.getElementById('complete-pwo-actual-bags').value) || 0;
+  const rawActual = document.getElementById('complete-pwo-actual-bags').value;
+  const actual = rawActual === '' ? 0 : Math.max(0, Number(rawActual) || 0);
+  const deficit = Math.max(0, Number((planned - actual).toFixed(2)));
 
   const pct = planned > 0 ? ((actual / planned) * 100).toFixed(1) : 0;
   const pctEl = document.getElementById('complete-pwo-yield-pct');
   const statusEl = document.getElementById('complete-pwo-yield-status');
+  const alertBox = document.getElementById('complete-pwo-shortage-alert');
+  const shortageQtyEl = document.getElementById('complete-pwo-shortage-qty');
+  const shortageCostEl = document.getElementById('complete-pwo-shortage-cost');
+  const notesLabelEl = document.getElementById('complete-pwo-notes-label');
+  const notesEl = document.getElementById('complete-pwo-notes');
 
   if (pctEl) pctEl.innerText = pct + '%';
   if (statusEl) {
@@ -14756,81 +15141,155 @@ function calculateYieldPreview() {
       statusEl.innerText = 'كفاءة ممتازة ومطابقة للمعيار 🌟';
       statusEl.className = 'text-xs text-emerald-700 font-bold';
     } else if (pct >= 95) {
-      statusEl.innerText = 'انحراف طفيف مقبول ضمن حد التسامح (عجز: ' + (planned - actual) + ' كيس)';
+      statusEl.innerText = 'انحراف طفيف (عجز: ' + deficit + ' كيس — اكتب السبب وإلا يُسجل هادر)';
       statusEl.className = 'text-xs text-amber-700 font-bold';
     } else {
-      statusEl.innerText = 'عجز وانحراف كبير (عجز: ' + (planned - actual) + ' كيس يُنصح بتسجيله كهادر)';
+      statusEl.innerText = 'عجز وانحراف إنتاجي (عجز: ' + deficit + ' كيس — اكتب السبب وإلا يُسجل هادر)';
       statusEl.className = 'text-xs text-rose-700 font-bold';
+    }
+  }
+
+  if (alertBox) {
+    if (deficit > 0) {
+      alertBox.classList.remove('hidden');
+      const bagUnitCost = Number(order.unitCost || (order.estimatedCost && planned > 0 ? (order.estimatedCost / planned) : 2.0)) || 2.0;
+      if (shortageQtyEl) shortageQtyEl.innerText = deficit + ' كيس (من أصل ' + planned + ')';
+      if (shortageCostEl) shortageCostEl.innerText = Number((deficit * bagUnitCost).toFixed(2)).toFixed(2) + ' ر.س';
+      if (notesLabelEl) {
+        notesLabelEl.innerText = 'سبب العجز * (مطلوب قبل الاعتماد — وإلا يُسجل الـ ' + deficit + ' كيس هادر تلقائياً):';
+        notesLabelEl.className = 'block font-black text-rose-700 mb-1';
+      }
+      if (notesEl) {
+        notesEl.className = 'w-full bg-rose-50/40 border-2 border-rose-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-rose-500';
+      }
+    } else {
+      alertBox.classList.add('hidden');
+      if (notesLabelEl) {
+        notesLabelEl.innerText = 'ملاحظات الشيف أو سبب العجز/الهادر إن وجد:';
+        notesLabelEl.className = 'block font-bold text-slate-700 mb-1';
+      }
+      if (notesEl) {
+        notesEl.className = 'w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500';
+      }
     }
   }
 }
 
 function handleConfirmCompletePwo(e) {
-  e.preventDefault();
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (!requireWriteAccess('إتمام أمر التصنيع')) return false;
+
   const orderId = document.getElementById('complete-pwo-id').value;
   const order = appState.workOrders.find(o => o.id === orderId);
-  if (!order) return;
+  if (!order) return false;
+
+  const planned = getPwoPlannedBags(order);
+  const rawActual = document.getElementById('complete-pwo-actual-bags').value;
+  const actual = rawActual === '' ? planned : Math.max(0, Number(rawActual) || 0);
+  const notesEl = document.getElementById('complete-pwo-notes');
+  const notes = (notesEl ? notesEl.value : '').trim();
+  const forceWasteChecked = Boolean(document.getElementById('complete-pwo-log-waste')?.checked);
+  const deficitBags = Math.max(0, Number((planned - actual).toFixed(2)));
+
+  let shouldRecordAsWaste = false;
+  let isAutoWaste = false;
+
+  if (deficitBags > 0) {
+    if (!notes) {
+      const proceedAsAutoWaste = confirm(
+        '⚠️ عجز إنتاجي: تم تسليم (' + actual + ' كيس) من أصل (' + planned + ' كيس) — يوجد عجز (' + deficitBags + ' كيس) ولم يتم كتابة سبب العجز!\n\n' +
+        '• اضغط (Cancel / إلغاء) للرجوع وكتابة سبب العجز قبل الضغط على الاعتماد.\n' +
+        '• أو اضغط (OK / موافق) للاعتماد وتسجيل الـ (' + deficitBags + ' كيس) فوراً كـ «هادر» في سجل الهوالك.'
+      );
+      if (!proceedAsAutoWaste) {
+        if (notesEl) {
+          notesEl.className = 'w-full bg-rose-50 border-2 border-rose-500 ring-2 ring-rose-300 rounded-xl px-3 py-2 text-xs text-slate-900';
+          notesEl.focus();
+        }
+        return false;
+      }
+      shouldRecordAsWaste = true;
+      isAutoWaste = true;
+    } else {
+      shouldRecordAsWaste = forceWasteChecked;
+      isAutoWaste = false;
+    }
+  }
 
   // Auto-deduct raw materials strictly from DEPARTMENT SUB-INVENTORY (never Central Warehouse!)
   if (!order.sivCreated && !order.deductedFromDept) {
     const okDeptDeduct = executePwoSivDeduction(order, false);
-    if (!okDeptDeduct) return;
+    if (!okDeptDeduct) return false;
   }
 
-  const planned = getPwoPlannedBags(order);
-  const actual = Number(document.getElementById('complete-pwo-actual-bags').value) || planned;
-  const notes = document.getElementById('complete-pwo-notes').value.trim();
-
   const pct = planned > 0 ? ((actual / planned) * 100).toFixed(1) : 100;
+  const bagBasis = actual > 0 ? actual : (planned > 0 ? planned : 1);
+  const cost = Number(order.unitCost || (order.estimatedCost ? (order.estimatedCost / bagBasis) : 2.0)).toFixed(2) * 1;
+  const wasteUnitCost = Number(order.unitCost || (order.estimatedCost && planned > 0 ? (order.estimatedCost / planned) : 2.0)) || 2.0;
+  const todayStr = new Date().toISOString().split('T')[0];
 
   order.status = 'completed';
   order.actualYieldBags = actual;
   order.yieldEfficiency = pct + '%';
   if (notes) order.completionNotes = notes;
+  if (deficitBags > 0) {
+    order.shortageBags = deficitBags;
+    order.shortageReason = notes || 'لم يُكتب سبب العجز — سُجل هادر تلقائياً';
+    order.recordedAsWaste = shouldRecordAsWaste;
+    order.autoWaste = isAutoWaste;
+  } else {
+    order.shortageBags = 0;
+    delete order.shortageReason;
+    order.recordedAsWaste = false;
+    order.autoWaste = false;
+  }
 
   // Feed Finished Goods Inventory (المخزن الجاهز قبل المعرض)!
   if (!appState.finishedGoods) appState.finishedGoods = [];
-  let fgIdx = appState.finishedGoods.findIndex(f => f.recipeId === order.recipeId || f.name === order.recipeName);
-  const cost = Number(order.unitCost || (order.estimatedCost && actual > 0 ? (order.estimatedCost / actual) : 2.0)).toFixed(2) * 1;
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  if (fgIdx !== -1) {
-    const fg = appState.finishedGoods[fgIdx];
-    fg.bagsOnHand = Number(((fg.bagsOnHand || 0) + actual).toFixed(2));
-    if (cost > 0) fg.unitCost = cost;
-    fg.lastUpdated = todayStr;
-    fg.lastProducedFromPwo = order.id;
-    // Move to top so user immediately sees it in مستودع المخبوزات التامة!
-    appState.finishedGoods.splice(fgIdx, 1);
-    appState.finishedGoods.unshift(fg);
-  } else {
-    appState.finishedGoods.unshift({
-      id: 'FG-' + Date.now() + '-' + (appState.finishedGoods.length + 1),
-      recipeId: order.recipeId,
-      name: order.recipeName,
-      dept: order.deptName,
-      bagsOnHand: actual,
-      unitCost: cost,
-      sellingPrice: Number((cost * 1.5).toFixed(2)),
-      lastUpdated: todayStr,
-      lastProducedFromPwo: order.id
-    });
+  if (actual > 0) {
+    let fgIdx = appState.finishedGoods.findIndex(f => f.recipeId === order.recipeId || f.name === order.recipeName);
+    if (fgIdx !== -1) {
+      const fg = appState.finishedGoods[fgIdx];
+      fg.bagsOnHand = Number(((fg.bagsOnHand || 0) + actual).toFixed(2));
+      if (cost > 0) fg.unitCost = cost;
+      fg.lastUpdated = todayStr;
+      fg.lastProducedFromPwo = order.id;
+      // Move to top so user immediately sees it in مستودع المخبوزات التامة!
+      appState.finishedGoods.splice(fgIdx, 1);
+      appState.finishedGoods.unshift(fg);
+    } else {
+      appState.finishedGoods.unshift({
+        id: 'FG-' + Date.now() + '-' + (appState.finishedGoods.length + 1),
+        recipeId: order.recipeId,
+        name: order.recipeName,
+        dept: order.deptName,
+        bagsOnHand: actual,
+        unitCost: cost,
+        sellingPrice: Number((cost * 1.5).toFixed(2)),
+        lastUpdated: todayStr,
+        lastProducedFromPwo: order.id
+      });
+    }
   }
 
-  // If deficit > 0, auto-record in waste
-  if (actual < planned) {
-    const deficitBags = planned - actual;
-    const estDeficitCost = Number((deficitBags * cost).toFixed(2));
+  // Record in waste logs ONLY if no reason was written (auto-waste) OR user explicitly marked shortage as waste
+  if (deficitBags > 0 && shouldRecordAsWaste) {
+    const estDeficitCost = Number((deficitBags * wasteUnitCost).toFixed(2));
     if (!appState.wasteLogs) appState.wasteLogs = [];
     appState.wasteLogs.unshift({
-      id: 'WST-' + (100 + appState.wasteLogs.length + 1),
+      id: 'WST-' + Date.now().toString().slice(-4) + '-' + (appState.wasteLogs.length + 1),
       date: todayStr,
       dept: order.deptName,
-      category: 'عجين زائد أو تالف قبل الخبز',
-      itemName: order.recipeName + ' (' + deficitBags + ' كيس عجز)',
+      pwoId: order.id,
+      qtyBags: deficitBags,
+      category: isAutoWaste ? 'عجز إنتاج — هادر تلقائي (بدون سبب)' : 'عجز إنتاج مسجل كهادر',
+      itemName: order.recipeName + ' (' + deficitBags + ' كيس عجز من ' + planned + ')',
       cost: estDeficitCost,
-      reason: notes || 'عجز إنتاج بين المخطط والفعلي بأمر التصنيع ' + order.id,
-      reporter: order.chefName || 'شيف القسم'
+      reason: isAutoWaste
+        ? ('لم يُذكر سبب العجز بأمر التصنيع ' + order.id + ' — سُجل هادر تلقائياً')
+        : notes,
+      reporter: order.chefName || 'شيف القسم',
+      autoGenerated: isAutoWaste
     });
   }
 
@@ -14840,7 +15299,13 @@ function handleConfirmCompletePwo(e) {
   if (typeof switchTab === 'function') {
     switchTab('tab-finished-goods');
   }
-  showSuccessNotice('🎉 تم تنفيذ التصنيع وترحيله للإنتاج التام (قبل المعرض)!', 'تمت إضافة ' + actual + ' كيس (' + order.recipeName + ') وجاهزة الآن للضغط على "إضافة للمعرض".');
+  const noticeMsg = deficitBags > 0
+    ? (shouldRecordAsWaste
+        ? ('تم اعتماد (' + actual + ' كيس) وتفادي خطأ التسليم، وتم تسجيل العجز (' + deficitBags + ' كيس) فوراً كـ «هادر» في سجل الهوالك.')
+        : ('تم اعتماد (' + actual + ' كيس) وتوثيق سبب العجز (' + deficitBags + ' كيس): ' + notes))
+    : ('تمت إضافة ' + actual + ' كيس (' + order.recipeName + ') وجاهزة الآن للضغط على "إضافة للمعرض".');
+  showSuccessNotice('🎉 تم تنفيذ التصنيع وترحيله للإنتاج التام (قبل المعرض)!', noticeMsg);
+  return true;
 }
 
 // -----------------------------------------------------------------
@@ -15042,6 +15507,7 @@ function onTransferFgSelectChange(fgId) {
 
 function handleSaveNewTransfer(e) {
   e.preventDefault();
+  if (!requireWriteAccess('توجيه منتجات تامة')) return;
   const fgId = document.getElementById('transfer-fg-select').value;
   const fg = (appState.finishedGoods || []).find(f => f.id === fgId);
   if (!fg) return;
@@ -15254,18 +15720,19 @@ function renderWasteTable() {
 
   tbody.innerHTML = wasteList.map(w => `
     <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-      <td class="py-3 px-3 font-mono font-bold text-rose-700">${w.id}</td>
-      <td class="py-3 px-3 font-mono text-slate-600">${w.date}</td>
-      <td class="py-3 px-3 font-bold text-slate-800">${w.dept || 'عام'}</td>
+      <td class="py-3 px-3 font-mono font-bold text-rose-700">${escapeHtmlSafe(w.id)}</td>
+      <td class="py-3 px-3 font-mono text-slate-600">${escapeHtmlSafe(w.date)}</td>
+      <td class="py-3 px-3 font-bold text-slate-800">${escapeHtmlSafe(w.dept || 'عام')}</td>
       <td class="py-3 px-3">
         <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">
-          ${w.category}
+          ${escapeHtmlSafe(w.category)}
         </span>
+        ${w.autoGenerated ? '<span class="block text-[9px] text-rose-600 font-bold mt-0.5">⚡ سُجل هادر تلقائياً لعدم ذكر سبب العجز</span>' : ''}
       </td>
-      <td class="py-3 px-3 font-bold text-slate-900">${w.itemName}</td>
+      <td class="py-3 px-3 font-bold text-slate-900">${escapeHtmlSafe(w.itemName)}</td>
       <td class="py-3 px-3 text-center font-mono font-black text-rose-700">${(w.cost || 0).toFixed(2)} ر.س</td>
-      <td class="py-3 px-3 text-slate-600">${w.reason || '-'}</td>
-      <td class="py-3 px-3 text-slate-700">${w.reporter || '-'}</td>
+      <td class="py-3 px-3 text-slate-600">${escapeHtmlSafe(w.reason || '-')}</td>
+      <td class="py-3 px-3 text-slate-700">${escapeHtmlSafe(w.reporter || '-')}</td>
     </tr>
   `).join('');
 }
@@ -16059,10 +16526,7 @@ function printPnlReport() {
 }
 
 function disburseAllPayroll() {
-  if (appState.role === 'owner') {
-    alert('حساب المالك للعرض والمراقبة فقط.');
-    return;
-  }
+  if (!requireWriteAccess()) return;
   if (!appState.employees || appState.employees.length === 0) {
     alert('لا يوجد موظفون أو رواتب مسجلة في مسير الشهر للصرف.');
     return;
@@ -16128,6 +16592,7 @@ function updateAllUI() {
   renderShowroomRemovalsTable();
   renderMenuEngineering();
   updateBadges();
+  applyRolePermissionsToDOM();
 }
 
 function renderDashboard() {
@@ -16364,10 +16829,12 @@ function renderPayrollTable() {
 function renderWorkOrdersTable() {
   const filter = document.getElementById('pwo-filter-status').value;
   const tbody = document.getElementById('pwo-tbody');
+  const sessionDeptId = getActiveSessionDeptId();
   
   const filtered = appState.workOrders.filter(o => {
     const periodMatch = matchesSelectedPeriod(o.date);
     if (!periodMatch) return false;
+    if (sessionDeptId && resolveDeptId(o.deptId || o.deptName) !== sessionDeptId) return false;
     if (filter === 'all') return true;
     return o.status === filter;
   });
@@ -16386,10 +16853,18 @@ function renderWorkOrdersTable() {
       '<td class="py-3 px-3 font-bold text-slate-900">' + o.deptName + '</td>' +
       '<td class="py-3 px-3 text-slate-700">' + o.chefName + '</td>' +
       '<td class="py-3 px-3">' +
-        '<div class="font-bold text-slate-900">' + o.recipeName + '</div>' +
-        '<div class="mt-1"><span class="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200 text-[11px]">' +
-          '<i class="fa-solid fa-box-archive text-amber-600 text-[10px]"></i>' + o.targetQty +
-        '</span></div>' +
+        '<div class="font-bold text-slate-900">' + escapeHtmlSafe(o.recipeName) + '</div>' +
+        '<div class="mt-1 flex flex-wrap items-center gap-1">' +
+          '<span class="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200 text-[11px]">' +
+            '<i class="fa-solid fa-box-archive text-amber-600 text-[10px]"></i>' + escapeHtmlSafe(o.targetQty) +
+          '</span>' +
+          (o.status === 'completed' && o.actualYieldBags !== undefined ?
+            '<span class="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200 text-[10px]">الفعلي: ' + o.actualYieldBags + ' كيس (' + escapeHtmlSafe(o.yieldEfficiency || '100%') + ')</span>'
+            : '') +
+          (o.shortageBags > 0 ?
+            '<span class="inline-flex items-center gap-1 font-bold ' + (o.recordedAsWaste ? 'text-rose-800 bg-rose-50 border-rose-200' : 'text-amber-900 bg-amber-100 border-amber-300') + ' px-2 py-0.5 rounded-lg border text-[10px]">⚠️ عجز ' + o.shortageBags + ' كيس: ' + escapeHtmlSafe(o.recordedAsWaste && o.autoWaste ? 'هادر تلقائي (بدون سبب)' : (o.shortageReason || 'مسجل هادر')) + '</span>'
+            : '') +
+        '</div>' +
       '</td>' +
       '<td class="py-3 px-3">' +
         '<select onchange="changePwoStatus(\'' + o.id + '\', this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-[11px] text-slate-800">' +
@@ -16566,7 +17041,10 @@ function renderWarehouseTable() {
 }
 
 function renderSivTable() {
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date));
+  const sessionDeptId = getActiveSessionDeptId();
+  const sessionDeptObj = sessionDeptId ? getDeptObj(sessionDeptId) : null;
+  const role = getActiveSessionRole();
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!sessionDeptObj || doesSivMatchDept(s, sessionDeptObj)));
   const tbody = document.getElementById('siv-tbody');
 
   if (monthIssues.length === 0) {
@@ -16587,10 +17065,14 @@ function renderSivTable() {
 
     if (isPendingDirector) {
       statusBadge = '<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-300 inline-flex items-center gap-1"><i class="fa-solid fa-user-shield"></i>بانتظار موافقة مستر محمد</span>';
-      actionBtn = '<button type="button" onclick="approveSivByDirector(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>✅ موافقة المدير</span></button>';
+      actionBtn = (role === 'director')
+        ? '<button type="button" onclick="approveSivByDirector(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>✅ موافقة المدير</span></button>'
+        : '<span class="text-[11px] text-indigo-700 font-bold">بانتظار موافقة المدير</span>';
     } else if (isApprovedWarehouse) {
       statusBadge = '<span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-bold border border-orange-300 inline-flex items-center gap-1"><i class="fa-solid fa-dolly"></i>معتمد — عند المستودع للتجهيز</span>';
-      actionBtn = '<button type="button" onclick="dispatchSivFromWarehouse(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>🚚 تجهيز وإرسال للقسم</span></button>';
+      actionBtn = (role === 'director' || role === 'warehouse')
+        ? '<button type="button" onclick="dispatchSivFromWarehouse(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-xs transition flex items-center gap-1 mx-auto cursor-pointer"><span>🚚 تجهيز وإرسال للقسم</span></button>'
+        : '<span class="text-[11px] text-amber-700 font-bold">جاري التجهيز بالمستودع</span>';
     } else if (isPending) {
       statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-300 inline-flex items-center gap-1 animate-pulse"><i class="fa-solid fa-clock-rotate-left"></i>بانتظار مطابقة واستلام القسم</span>';
       actionBtn = '<button onclick="openSivReceiptModal(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition flex items-center gap-1.5 mx-auto cursor-pointer"><i class="fa-solid fa-clipboard-check"></i><span>مطابقة واستلام 📥</span></button>';
@@ -16743,8 +17225,10 @@ function renderPurchasesTable() {
 }
 
 function updateBadges() {
-  const activePwo = appState.workOrders.filter(o => matchesSelectedPeriod(o.date) && o.status !== 'completed' && o.status !== 'cancelled').length;
-  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date)).length;
+  const sessionDeptId = getActiveSessionDeptId();
+  const sessionDeptObj = sessionDeptId ? getDeptObj(sessionDeptId) : null;
+  const activePwo = appState.workOrders.filter(o => matchesSelectedPeriod(o.date) && o.status !== 'completed' && o.status !== 'cancelled' && (!sessionDeptId || resolveDeptId(o.deptId || o.deptName) === sessionDeptId)).length;
+  const monthIssues = appState.issues.filter(s => matchesSelectedPeriod(s.date) && (!sessionDeptObj || doesSivMatchDept(s, sessionDeptObj))).length;
   const monthPetty = appState.pettyExpenses.filter(p => matchesSelectedPeriod(p.date)).length;
 
   document.getElementById('nav-badge-pwo').innerText = activePwo;
@@ -16773,7 +17257,7 @@ function updateBadges() {
 
   const pendingDirectorCount = (appState.issues || []).filter(s => s.status === 'pending_director').length;
   const approvedWhCount = (appState.issues || []).filter(s => s.status === 'approved_for_warehouse').length;
-  const incomingReceiptCount = (appState.issues || []).filter(s => s.status === 'pending_receipt').length;
+  const incomingReceiptCount = (appState.issues || []).filter(s => s.status === 'pending_receipt' && (!sessionDeptObj || doesSivMatchDept(s, sessionDeptObj))).length;
 
   const topDirBadge = document.getElementById('top-badge-director-siv');
   const topDirBtn = document.getElementById('btn-top-director-siv');
