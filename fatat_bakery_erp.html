@@ -100,7 +100,7 @@
   <!-- ======================================================== -->
   <!-- TOP EXECUTIVE BAR & MONTH / YEAR CONTROLS                -->
   <!-- ======================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+  <header id="app-lock-header" class="hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
     
     <!-- Upper Line: Brand, Mobile Camera Snap, Executive Identity -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100 flex-wrap">
@@ -200,9 +200,9 @@
             <option value="purchasing">🛒 مسؤول المشتريات والموردين</option>
             <option value="finance">🧾 مسؤول الحسابات والمالية</option>
           </select>
-          <button type="button" onclick="openDirectPinLoginModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black flex items-center gap-1 transition cursor-pointer" title="تسجيل الدخول السريع بكود الموظف أو القسم">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span class="hidden sm:inline">دخول بكود</span>
+          <button type="button" id="btn-lock-session" onclick="lockAppSessionToPinGate()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black text-white text-[11px] font-black flex items-center gap-1 transition cursor-pointer" title="قفل البرنامج والدخول بكود PIN آخر">
+            <i class="fa-solid fa-lock"></i>
+            <span class="hidden sm:inline">قفل / تبديل الكود</span>
           </button>
         </div>
 
@@ -268,7 +268,7 @@
   <!-- ======================================================== -->
   <!-- MAIN APP CONTAINER & TABS                                -->
   <!-- ======================================================== -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
+  <main id="app-lock-main" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
     
     <!-- Navigation Tabs Bar -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll text-xs font-bold border-b border-slate-200">
@@ -666,7 +666,7 @@
             </div>
             <div class="text-left">
               <div class="flex items-center gap-2">
-                <input type="number" id="pnl-overhead-input" value="4500" step="100" onchange="updatePnlCalculations()" class="w-24 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1 text-xs text-slate-900 text-center font-mono font-bold">
+                <input type="number" id="pnl-overhead-input" value="0" min="0" step="100" onchange="updatePnlCalculations()" class="w-24 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1 text-xs text-slate-900 text-center font-mono font-bold">
                 <span class="font-mono font-bold text-slate-600">ر.س</span>
               </div>
             </div>
@@ -4197,25 +4197,25 @@
     </div>
   </div>
 
-  <!-- Modal: PIN Authentication & Quick Code Login (تسجيل الدخول بكود المرور) -->
-  <div id="modal-pin-auth" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[1020] hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center text-xl">
-        <i class="fa-solid fa-lock"></i>
+  <!-- Modal: PIN Authentication & Quick Code Login (بوابة القفل الإجبارية بكود المرور) -->
+  <div id="modal-pin-auth" class="fixed inset-0 bg-slate-950 z-[1020] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-amber-400/50 flex flex-col gap-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white mx-auto flex items-center justify-center text-2xl shadow-md">
+        <i class="fa-solid fa-shield-halved"></i>
       </div>
       <div>
-        <h3 class="text-base font-black text-slate-900">تسجيل الدخول برمز المرور (PIN)</h3>
+        <h3 class="text-base font-black text-slate-900">🔒 بوابة الدخول الآمن — مصنع فتات</h3>
         <p class="text-xs text-slate-500 mt-1">
-          أدخل كود الدخول الخاص بك لتظهر لك شاشات صلاحيتك فقط:
-          <strong id="pin-auth-role-name" class="text-amber-800 block mt-1"></strong>
+          البرنامج مقفول برمز المرور الشخصي (PIN Code). أدخل كودك للدخول بشاشات صلاحيتك فقط:
+          <strong id="pin-auth-role-name" class="text-amber-800 block mt-1.5"></strong>
         </p>
       </div>
       <input type="password" id="pin-auth-input" maxlength="12" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyRolePin();}" placeholder="أدخل كود المرور (PIN)..." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-800 focus:border-amber-500">
       <div class="flex items-center gap-2">
         <button type="button" onclick="verifyRolePin()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
-          <i class="fa-solid fa-check ml-1"></i>تأكيد الدخول
+          <i class="fa-solid fa-unlock-keyhole ml-1"></i>فتح البرنامج بالكود
         </button>
-        <button type="button" id="btn-cancel-pin-modal" onclick="closePinModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition cursor-pointer">
+        <button type="button" id="btn-cancel-pin-modal" onclick="closePinModal()" class="hidden flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition cursor-pointer">
           إلغاء
         </button>
       </div>
@@ -7446,9 +7446,20 @@ function ensurePinDefaults() {
 
 let activeSessionState = { role: 'director', deptId: '' };
 
+function isTabSessionUnlocked() {
+  try {
+    const raw = sessionStorage.getItem('FATAT_TAB_AUTH_SESSION_V1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return !!(parsed && parsed.role);
+    }
+  } catch (_) {}
+  return false;
+}
+
 function getDeviceSession() {
   try {
-    const raw = localStorage.getItem('FATAT_DEVICE_SESSION');
+    const raw = sessionStorage.getItem('FATAT_TAB_AUTH_SESSION_V1');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.role) return parsed;
@@ -7460,8 +7471,29 @@ function getDeviceSession() {
 function setDeviceSession(role, deptId) {
   activeSessionState = { role: role || 'director', deptId: deptId || '' };
   try {
-    localStorage.setItem('FATAT_DEVICE_SESSION', JSON.stringify(activeSessionState));
+    sessionStorage.setItem('FATAT_TAB_AUTH_SESSION_V1', JSON.stringify({ ...activeSessionState, ts: Date.now() }));
   } catch (_) {}
+}
+
+function lockAppShellToPinGate() {
+  const hdr = document.getElementById('app-lock-header');
+  const mn = document.getElementById('app-lock-main');
+  if (hdr) hdr.classList.add('hidden');
+  if (mn) mn.classList.add('hidden');
+}
+
+function unlockAppShellFromPinGate() {
+  const hdr = document.getElementById('app-lock-header');
+  const mn = document.getElementById('app-lock-main');
+  if (hdr) hdr.classList.remove('hidden');
+  if (mn) mn.classList.remove('hidden');
+}
+
+function lockAppSessionToPinGate() {
+  try { sessionStorage.removeItem('FATAT_TAB_AUTH_SESSION_V1'); } catch (_) {}
+  try { localStorage.removeItem('FATAT_DEVICE_SESSION'); } catch (_) {}
+  lockAppShellToPinGate();
+  openDirectPinLoginModal(true);
 }
 
 function getActiveSessionRole() {
@@ -7494,24 +7526,18 @@ function requireDirectorAccess(actionLabel) {
 }
 
 function loadDeviceSessionOnStartup() {
+  // Always invalidate legacy persistent bypass so every fresh launch/browser requires valid PIN Entry
+  try { localStorage.removeItem('FATAT_DEVICE_SESSION'); } catch (_) {}
   const savedSession = getDeviceSession();
   if (savedSession && savedSession.role) {
     activeSessionState = savedSession;
+    unlockAppShellFromPinGate();
     switchUserRole(savedSession.role, savedSession.deptId, true);
     return;
   }
-  // If user already had active local data on this PC before RBAC upgrade, preserve their role without locking them out;
-  // On a brand-new phone/device (!FATAT_ERP_STATE_V3), lock until they enter their PIN!
-  const hadLocalData = !!localStorage.getItem('FATAT_ERP_STATE_V3');
-  if (hadLocalData && !appState._isDefaultSeed) {
-    setDeviceSession(appState.role || 'director', '');
-    switchUserRole(activeSessionState.role, '', true);
-  } else {
-    setDeviceSession('director', '');
-    switchUserRole('director', '', true);
-    if (!hadLocalData && !window.__skipStartupPinModal) {
-      setTimeout(() => { openDirectPinLoginModal(true); }, 350);
-    }
+  lockAppShellToPinGate();
+  if (!window.__skipStartupPinModal) {
+    openDirectPinLoginModal(true);
   }
 }
 
@@ -7614,7 +7640,7 @@ function applyRolePermissionsToDOM() {
   const safeReadOnlyButtons = new Set([
     'btn-cloud-sync-status', 'btn-sync-now', 'btn-install-pwa', 'btn-cancel-pin-modal',
     'btn-top-director-siv', 'btn-top-wh-dispatch', 'btn-top-dept-receipt',
-    'btn-wh-half-central', 'btn-wh-half-subinv'
+    'btn-wh-half-central', 'btn-wh-half-subinv', 'btn-lock-session'
   ]);
   const allButtons = document.querySelectorAll('button');
   allButtons.forEach(btn => {
@@ -7755,14 +7781,16 @@ function verifyRolePin() {
     const match = resolvePinToRoleAndDept(enteredPin);
     if (!match) {
       alert('❌ الكود غير صحيح! يرجى مراجعة مستر محمد للتأكد من كود الدخول الخاص بك.');
-      return;
+      if (pinInput) { pinInput.value = ''; pinInput.focus(); }
+      return false;
     }
     window.pendingPinModalMandatory = false;
+    unlockAppShellFromPinGate();
     switchUserRole(match.role, match.deptId, false);
     updateAllUI();
     closePinModal();
     showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(match.role, match.deptId));
-    return;
+    return true;
   }
 
   let expectedPin = '';
@@ -7779,13 +7807,17 @@ function verifyRolePin() {
 
   if (enteredPin === expectedPin || enteredPin === '9999') {
     window.pendingPinModalMandatory = false;
+    unlockAppShellFromPinGate();
     switchUserRole(newRole, newDeptId, false);
     updateAllUI();
     closePinModal();
     showSuccessNotice('✅ تم تسجيل الدخول بنجاح', 'أهلاً بك: ' + getRoleDisplayName(newRole, newDeptId));
+    return true;
   } else {
     alert('❌ رمز المرور (PIN) غير صحيح! يرجى إدخال الرقم السري الصحيح.');
+    if (pinInput) { pinInput.value = ''; pinInput.focus(); }
     populateRoleSelector();
+    return false;
   }
 }
 
@@ -16726,6 +16758,7 @@ function handleSaveEmpAdjust(e) {
     emp.paymentMethod = payMethodEl.value === 'visa' ? 'visa' : 'cash';
     emp.bankAccount = emp.paymentMethod === 'visa' ? (bankAccEl ? bankAccEl.value.trim() : '') : '';
   }
+  delete emp._excludedFromZeroedPnl;
 
   saveState();
   updateAllUI();
@@ -16818,8 +16851,21 @@ function executeFactoryReset(type) {
       appState.b2bStock = [];
       appState.deptInventory = {};
       appState.geminiArchive = [];
+      appState.fleetVehicles = [];
       appState.cashBalance = 0;
+      appState.overheadRent = 0;
       appState._resetEpoch = Date.now();
+      const ohEl = document.getElementById('pnl-overhead-input');
+      if (ohEl) ohEl.value = '0';
+      if (Array.isArray(appState.employees)) {
+        appState.employees.forEach(emp => {
+          if (!emp) return;
+          emp.allowances = 0;
+          emp.deductions = 0;
+          emp.advances = 0;
+          emp._excludedFromZeroedPnl = true;
+        });
+      }
       if (appState.finishedGoods) {
         appState.finishedGoods.forEach(f => { f.bagsOnHand = 0; });
       }
@@ -16829,7 +16875,7 @@ function executeFactoryReset(type) {
       saveState();
       updateAllUI();
       closeWipeModal();
-      showSuccessNotice('🚀 تم تهيئة المصنع للتشغيل الفعلي الحقيقي!', 'كل الأرصدة الآن (0)، وكل الحركات القديمة ممسوحة، والشجرة والوصفات والأكواد محفوظة 100% ومزامنة على كل الأجهزة.');
+      showSuccessNotice('🚀 تم تهيئة المصنع للتشغيل الفعلي الحقيقي!', 'كل الأرصدة والـ P&L الآن (0.00 ر.س)، وكل الحركات القديمة ممسوحة، والوصفات والـ PINs محفوظة 100% ومزامنة على كل الأجهزة.');
     } else if (confirmVal !== null) {
       alert('تم إلغاء العملية، الكلمة المدخلة غير صحيحة.');
     }
@@ -18328,6 +18374,7 @@ function disburseAllPayroll() {
       }
     }
     appState.cashBalance = Math.max(0, appState.cashBalance - netTotal);
+    (appState.employees || []).forEach(emp => { if (emp) delete emp._excludedFromZeroedPnl; });
     saveState();
     updateAllUI();
     alert('تم صرف المسير بالكامل بنجاح وتحديث بند تكاليف العمالة في الـ P&L والخزينة.');
@@ -18388,9 +18435,9 @@ function renderDashboard() {
   const totalRev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
   const totalCogs = monthIssues.reduce((acc, i) => acc + i.totalCost, 0);
   const gross = totalRev - totalCogs;
-  const totalLabor = appState.employees.reduce((acc, e) => acc + (e.baseSalary + (e.allowances || 0) - (e.deductions || 0)), 0);
+  const totalLabor = appState.employees.reduce((acc, e) => acc + (e._excludedFromZeroedPnl ? 0 : (e.baseSalary + (e.allowances || 0) - (e.deductions || 0))), 0);
   const totalPetty = monthPetty.reduce((acc, p) => acc + p.amount, 0);
-  const rent = Number(document.getElementById('pnl-overhead-input') ? document.getElementById('pnl-overhead-input').value : 4500) || 4500;
+  const rent = appState.overheadRent !== undefined ? Math.max(0, Number(appState.overheadRent) || 0) : 0;
   const netProfit = gross - (totalLabor + totalPetty + rent);
   const netMargin = totalRev > 0 ? ((netProfit / totalRev) * 100).toFixed(1) : 0;
   const stockVal = appState.inventory.reduce((acc, i) => acc + (i.qty * i.unitCost), 0);
@@ -18431,7 +18478,8 @@ function updatePnlCalculations() {
   }
   const input = document.getElementById('pnl-overhead-input');
   if (input) {
-    appState.overheadRent = parseFloat(input.value) || 4500;
+    const parsedRent = parseFloat(input.value);
+    appState.overheadRent = isNaN(parsedRent) ? 0 : Math.max(0, parsedRent);
     saveState();
   }
   renderPnl();
@@ -18445,9 +18493,11 @@ function renderPnl() {
   const rev = monthRevenues.reduce((acc, r) => acc + r.amount, 0);
   const cogs = monthIssues.reduce((acc, i) => acc + i.totalCost, 0);
   const gross = rev - cogs;
-  const labor = appState.employees.reduce((acc, e) => acc + (e.baseSalary + (e.allowances || 0) - (e.deductions || 0)), 0);
+  const labor = appState.employees.reduce((acc, e) => acc + (e._excludedFromZeroedPnl ? 0 : (e.baseSalary + (e.allowances || 0) - (e.deductions || 0))), 0);
   const opex = monthPetty.reduce((acc, p) => acc + p.amount, 0);
-  const rent = Number(document.getElementById('pnl-overhead-input') ? document.getElementById('pnl-overhead-input').value : 4500) || 4500;
+  const rent = appState.overheadRent !== undefined ? Math.max(0, Number(appState.overheadRent) || 0) : 0;
+  const ohEl = document.getElementById('pnl-overhead-input');
+  if (ohEl && document.activeElement !== ohEl) ohEl.value = String(rent);
   const net = gross - (labor + opex + rent);
   const grossMargin = rev > 0 ? ((gross / rev) * 100).toFixed(1) : 0;
   const netMargin = rev > 0 ? ((net / rev) * 100).toFixed(1) : 0;
@@ -18552,6 +18602,16 @@ function renderPettyCashTable() {
   }).join('');
 }
 
+function activateAllPayrollInPnl() {
+  if (!requireDirectorAccess('إدراج مسير الرواتب في قائمة الدخل P&L')) return false;
+  (appState.employees || []).forEach(emp => {
+    if (emp) delete emp._excludedFromZeroedPnl;
+  });
+  saveState();
+  updateAllUI();
+  showSuccessNotice('✅ تم إدراج رواتب الموظفين في قائمة الـ P&L!', 'تُحتسب الآن جميع الرواتب والمستحقات ضمن بند الأجور (Labor).');
+}
+
 function renderPayrollTable() {
   if (!appState.employees) appState.employees = [];
 
@@ -18575,7 +18635,11 @@ function renderPayrollTable() {
       '</div>' +
     '</td></tr>';
   } else {
-    tbody.innerHTML = appState.employees.map(e => {
+    const hasExcluded = appState.employees.some(e => e && e._excludedFromZeroedPnl);
+    const excludedBannerRow = hasExcluded
+      ? '<tr class="bg-amber-50 border-b border-amber-200"><td colspan="11" class="py-2.5 px-3 text-xs font-bold text-amber-950"><div class="flex items-center justify-between flex-wrap gap-2"><span>⏳ وضع التشغيل الجديد: الموظفون محفوظون هنا بدون تحميل الـ P&L قبل صرف/اعتماد مسير الشهر (بند الأجور بالـ P&L = 0.00 ر.س)</span>' + (getActiveSessionRole() === 'director' ? '<button type="button" onclick="activateAllPayrollInPnl()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-black text-[11px] transition cursor-pointer">✅ اعتماد رواتبهم في الـ P&L الآن</button>' : '') + '</div></td></tr>'
+      : '';
+    tbody.innerHTML = excludedBannerRow + appState.employees.map(e => {
       const base = Number(e.baseSalary) || 0;
       const allow = Number(e.allowances) || 0;
       const adv = (Number(e.advances) || 0) + (Number(e.deductions) || 0);
