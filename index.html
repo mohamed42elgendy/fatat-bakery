@@ -2053,6 +2053,18 @@
         <!-- Datalist for raw materials autocomplete -->
         <datalist id="siv-raw-materials-datalist"></datalist>
 
+        <!-- Department Recipe Ingredients Scope Strip -->
+        <div id="siv-dept-scope-box" class="bg-teal-50/70 border border-teal-200 rounded-2xl p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="siv-dept-scope-label" class="text-[11px] font-black text-teal-900">🧪 خامات القسم المتاحة حسب وصفات الإنتاج فقط:</span>
+            <label id="siv-show-all-wrap" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-600 cursor-pointer">
+              <input type="checkbox" id="siv-show-all-toggle" onchange="onSivScopeToggle()" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+              <span>إظهار كل خامات المستودع (استثنائي)</span>
+            </label>
+          </div>
+          <div id="siv-dept-quick-pills" class="flex flex-wrap gap-1"></div>
+        </div>
+
         <!-- Multi-Item Table Container -->
         <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/60 flex flex-col gap-2">
           <div class="flex items-center justify-between">
@@ -3353,10 +3365,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الوصفة المطلوبة (من الـ 90 وصفة):</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الوصفة المطلوبة (مرتبطة بمقادير القسم بالجرامات):</label>
           <select id="modal-pwo-recipe" onchange="onModalPwoRecipeChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-amber-500">
             <!-- Dynamically populated -->
           </select>
+          <div id="pwo-recipe-base-info" class="mt-1.5 text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-1.5 font-bold hidden"></div>
         </div>
 
         <!-- Sales Forecasting & Demand Advisory Card (المستشار الذكي للتنبؤ بالمبيعات) -->
@@ -4824,49 +4837,79 @@ window.ERP_MASTER_DATA = {
       "id": "leb-01",
       "section": "قسم الخبز اللبناني",
       "category": "لبناني أبيض",
-      "name": "خبز لبناني أبيض (الخط الآلي)",
+      "name": "خبز لبناني أبيض (شيف محمود)",
       "rawIngredients": "دقيق فوم عادي 10000ج، مياه 5500ج، سكر ابيض 400ج، ملح 30ج، خميرة 100ج",
-      "deptId": "lebanese"
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق (100 كيس)"
     },
     {
       "id": "leb-02",
       "section": "قسم الخبز اللبناني",
       "category": "لبناني بر",
-      "name": "خبز بر لبناني (الخط الآلي)",
-      "rawIngredients": "دقيق بر 5000ج، دقيق ابيض 5000ج، مياه 6500ج، سكر 400ج، خميرة 100ج، مغمق 50ج، ملح 30ج",
-      "deptId": "lebanese"
+      "name": "خبز بر لبناني (شيف محمود)",
+      "rawIngredients": "دقيق بر 5000ج، دقيق ابيض 5000ج، مياه 6500ج، ملح 30ج، سكر 400ج، خميرة 100ج، مغمق 50ج",
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق (100 كيس)"
     },
     {
       "id": "leb-03",
       "section": "قسم الخبز اللبناني",
       "category": "لبناني نخالة",
-      "name": "خبز لبناني نخالة (الخط الآلي)",
-      "rawIngredients": "دقيق بر 3000ج، دقيق نخالة القمح 2000ج، دقيق ابيض 5000ج، مياه 6500ج، سكر 400ج، خميرة 100ج، مغمق 60ج، ملح 30ج",
-      "deptId": "lebanese"
+      "name": "خبز لبناني نخالة (شيف محمود)",
+      "rawIngredients": "دقيق بر 3000ج، دقيق نخالة القمح 2000ج، دقيق ابيض 5000ج، مياه 6500ج، سكر 400ج، ملح 30ج، مغمق 60ج، خميرة 100ج",
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق (100 كيس)"
     },
     {
       "id": "leb-04",
       "section": "قسم الخبز اللبناني",
       "category": "صحي وبدون سكر",
-      "name": "خبز سم القصيم (صم القصيم - صحي)",
-      "rawIngredients": "دقيق سم القصيم 10000ج، مياه 6500ج، خميرة 100ج، مغمق 30ج",
-      "deptId": "lebanese"
+      "name": "سم القصيم (صم القصيم - صحي)",
+      "rawIngredients": "دقيق سم القصيم 10000ج، مياه 6500ج، مغمق 30ج، خميرة 120ج",
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق"
     },
     {
       "id": "leb-05",
       "section": "قسم الخبز اللبناني",
       "category": "صحي وبدون سكر",
-      "name": "خبز صم القصيم بخلطة السكر",
-      "rawIngredients": "دقيق صم القصيم 7000ج، دقيق خلطة السكر 3000ج، مياه 6500ج، خميرة 100ج",
-      "deptId": "lebanese"
+      "name": "خلطة السكر (صم القصيم)",
+      "rawIngredients": "دقيق صم القصيم 7500ج، دقيق خلطة السكر 2500ج، مياه 6500ج، خميرة 120ج",
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق"
     },
     {
       "id": "leb-06",
       "section": "قسم الخبز اللبناني",
       "category": "صحي وبدون سكر",
       "name": "خبز الشعير (صحي بدون سكر وملح)",
-      "rawIngredients": "دقيق صم القصيم 6000ج، دقيق الشعير 4000ج، مياه 6500ج، خميرة 100ج",
-      "deptId": "lebanese"
+      "rawIngredients": "دقيق صم القصيم 7000ج، دقيق الشعير 3000ج، مياه 6500ج، خميرة 120ج",
+      "deptId": "lebanese",
+      "yieldUnits": 100,
+      "piecesPerBag": 5,
+      "yieldPerBatch": 500,
+      "unitName": "رغيف",
+      "batchLabel": "عجنة 10 كجم دقيق"
     },
     {
       "id": "frn-01",
@@ -4874,7 +4917,11 @@ window.ERP_MASTER_DATA = {
       "category": "الجراميش",
       "name": "خبز جراميش الحبوب (1)",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 100ج سكر، 100ج ملح، 50ج شعير محمص، 1000ج زيت زيتون، 500ج زبدة، 1000ج سمسم، 1000ج كتان، 1000ج لب دوار الشمس",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 65,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)",
+      "notes": "قبل الخبز 17,625ج — العلبة 200 جم"
     },
     {
       "id": "frn-02",
@@ -4882,7 +4929,11 @@ window.ERP_MASTER_DATA = {
       "category": "الجراميش",
       "name": "خبز جراميش الحبوب (2)",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 100ج سكر، 100ج ملح، 50ج شعير محمص، 1000ج زيت زيتون، 500ج زبدة، 600ج سمسم، 600ج كتان، 600ج لب دوار الشمس",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 65,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)",
+      "notes": "قبل الخبز 19,000ج / بعد 13,000ج — 65 علبة"
     },
     {
       "id": "frn-03",
@@ -4890,7 +4941,11 @@ window.ERP_MASTER_DATA = {
       "category": "الجراميش",
       "name": "خبز جراميش الزعتر",
       "rawIngredients": "10000ج ابيض، 100ج سكر، 100ج ملح، 1000ج زيت زيتون، 1000ج زبدة، 700ج زعتر، 500ج سمسم",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 59,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)",
+      "notes": "قبل الخبز 17,400ج / بعد 11,850ج — 59 علبة"
     },
     {
       "id": "frn-04",
@@ -4898,7 +4953,11 @@ window.ERP_MASTER_DATA = {
       "category": "الجراميش",
       "name": "خبز جراميش الزيتون",
       "rawIngredients": "10000ج ابيض، 2500ج زيتون مفروم، 100ج سكر، 100ج ملح، 1500ج زيت زيتون، 500ج زبدة، 500ج سمسم",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 57,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)",
+      "notes": "قبل الخبز 20,000ج / بعد 11,400ج — 57 علبة"
     },
     {
       "id": "frn-05",
@@ -4906,7 +4965,11 @@ window.ERP_MASTER_DATA = {
       "category": "الجراميش",
       "name": "خبز جراميش الشوفان",
       "rawIngredients": "7000ج ابيض، 3000ج نخالة، 100ج سكر، 100ج ملح، 50ج مغمق، 1000ج زيت زيتون، 500ج زبدة، 500ج شوفان",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 54,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)",
+      "notes": "قبل الخبز 17,000ج / بعد 10,900ج — 54 علبة"
     },
     {
       "id": "frn-06",
@@ -4914,7 +4977,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز توست البر الكبير",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 23,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "قبل الخبز 700ج / بعد 627ج"
     },
     {
       "id": "frn-07",
@@ -4922,7 +4989,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز توست البر الصغير",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 32,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "قبل الخبز 480ج / بعد 434ج — 32 حبة"
     },
     {
       "id": "frn-08",
@@ -4930,7 +5001,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز التوست العادي",
       "rawIngredients": "10000ج ابيض، 800ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 23,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "قبل الخبز 700ج / بعد 600ج — 23 حبة"
     },
     {
       "id": "frn-09",
@@ -4938,7 +5013,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز توست البريوش",
       "rawIngredients": "10000ج ابيض، 1000ج ماء، 2500ج حليب، 2000ج بيض، 250ج خميرة، 70ج محسن، 200ج حليب بودر، 1500ج زبدة، 800ج سكر",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 26,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "صغير 480ج (38 حبة) / كبير 700ج (26 حبة)"
     },
     {
       "id": "frn-10",
@@ -4946,7 +5025,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز التوست الحليب",
       "rawIngredients": "10000ج ابيض، 900ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة، 500ج بيض",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 25,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "قبل 700ج / بعد 600ج — 25 حبة"
     },
     {
       "id": "frn-11",
@@ -4954,7 +5037,11 @@ window.ERP_MASTER_DATA = {
       "category": "التوست",
       "name": "خبز التوست الفاخر",
       "rawIngredients": "10000ج ابيض، 1000ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 25,
+      "piecesPerBag": 1,
+      "unitName": "قالب توست",
+      "notes": "قبل 700ج / بعد 600ج — 25 حبة"
     },
     {
       "id": "frn-12",
@@ -4962,7 +5049,11 @@ window.ERP_MASTER_DATA = {
       "category": "الصامولي",
       "name": "خبز الصامولي البر وسط",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 235,
+      "piecesPerBag": 5,
+      "unitName": "حبة صامولي",
+      "notes": "الكيس 5 حبات — 235 حبة (47 كيس)"
     },
     {
       "id": "frn-13",
@@ -4970,7 +5061,11 @@ window.ERP_MASTER_DATA = {
       "category": "الصامولي",
       "name": "خبز الصامولي البر جامبو",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 118,
+      "piecesPerBag": 5,
+      "unitName": "حبة صامولي",
+      "notes": "قبل 100ج / بعد 90ج — 118 حبة"
     },
     {
       "id": "frn-14",
@@ -4978,7 +5073,11 @@ window.ERP_MASTER_DATA = {
       "category": "الصامولي",
       "name": "خبز الصامولي البر ميني",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 295,
+      "piecesPerBag": 5,
+      "unitName": "حبة صامولي",
+      "notes": "قبل 40ج / بعد 35ج — 295 حبة"
     },
     {
       "id": "frn-15",
@@ -4986,7 +5085,11 @@ window.ERP_MASTER_DATA = {
       "category": "الصامولي",
       "name": "خبز الصامولي العادي",
       "rawIngredients": "10000ج ابيض، 800ج سكر، 100ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 235,
+      "piecesPerBag": 5,
+      "unitName": "حبة صامولي",
+      "notes": "قبل 70ج / بعد 60ج — 235 حبة"
     },
     {
       "id": "frn-16",
@@ -4994,7 +5097,11 @@ window.ERP_MASTER_DATA = {
       "category": "البرجر",
       "name": "خبز البرجر العادي",
       "rawIngredients": "10000ج ابيض، 800ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 235,
+      "piecesPerBag": 5,
+      "unitName": "حبة برجر",
+      "notes": "قبل 70ج / بعد 63ج — 235 حبة"
     },
     {
       "id": "frn-17",
@@ -5002,7 +5109,10 @@ window.ERP_MASTER_DATA = {
       "category": "البرجر",
       "name": "خبز البرجر الحليب",
       "rawIngredients": "10000ج ابيض، 900ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة، 500ج بيض",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 250,
+      "piecesPerBag": 5,
+      "unitName": "حبة برجر"
     },
     {
       "id": "frn-18",
@@ -5010,7 +5120,10 @@ window.ERP_MASTER_DATA = {
       "category": "البرجر",
       "name": "خبز البرجر الفاخر",
       "rawIngredients": "10000ج ابيض، 1000ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 244,
+      "piecesPerBag": 5,
+      "unitName": "حبة برجر"
     },
     {
       "id": "frn-19",
@@ -5018,7 +5131,10 @@ window.ERP_MASTER_DATA = {
       "category": "البرجر",
       "name": "خبز البرجر البريوش",
       "rawIngredients": "10000ج ابيض، 1000ج ماء، 2500ج حليب، 2000ج بيض، 250ج خميرة، 70ج محسن، 200ج حليب بودر، 1500ج زبدة، 800ج سكر",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 260,
+      "piecesPerBag": 5,
+      "unitName": "حبة برجر"
     },
     {
       "id": "frn-20",
@@ -5026,31 +5142,44 @@ window.ERP_MASTER_DATA = {
       "category": "البرجر",
       "name": "خبز البرجر البر",
       "rawIngredients": "7000ج ابيض، 3000ج بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 233,
+      "piecesPerBag": 5,
+      "unitName": "حبة برجر"
     },
     {
       "id": "frn-21",
       "section": "البيكري الإفرنجي",
       "category": "الباتون ساليه",
       "name": "خبز باتون ساليه شمر",
-      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج شمر، 150ج ملح، 10 حبة بيض، 500ج بيض، 2000ج مياة (فنش: 50 شمر، 50 لبن فريش+بيضة)",
-      "deptId": "european"
+      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج شمر، 150ج ملح، 500ج بيض، 10 حبة بيض، 2000ج مياة",
+      "deptId": "european",
+      "yieldPerBatch": 50,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)",
+      "notes": "فنش: 50 شمر، 50 لبن فريش + بيضة — 50 علبة"
     },
     {
       "id": "frn-22",
       "section": "البيكري الإفرنجي",
       "category": "الباتون ساليه",
       "name": "خبز باتون ساليه كمون",
-      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج كمون، 10 حبة بيض، 150ج ملح، 500ج بيض، 2000ج مياة",
-      "deptId": "european"
+      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج كمون، 150ج ملح، 500ج بيض، 10 حبة بيض، 2000ج مياة",
+      "deptId": "european",
+      "yieldPerBatch": 50,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)"
     },
     {
       "id": "frn-23",
       "section": "البيكري الإفرنجي",
       "category": "الباتون ساليه",
       "name": "خبز باتون ساليه سمسم",
-      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج سمسم، 150ج ملح، 10 حبة بيض، 500ج بيض، 2000ج مياة",
-      "deptId": "european"
+      "rawIngredients": "10000ج ابيض، 3000ج زبدة، 500ج سمسم، 150ج ملح، 500ج بيض، 10 حبة بيض، 2000ج مياة",
+      "deptId": "european",
+      "yieldPerBatch": 50,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)"
     },
     {
       "id": "frn-24",
@@ -5058,7 +5187,10 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز شابورة زيتون",
       "rawIngredients": "10000ج ابيض، 500ج سكر، 150ج ملح، 1700ج زيت زيتون، 200ج خميرة، 500ج مياة، 1000ج زيتون مفروم",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 41,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)"
     },
     {
       "id": "frn-25",
@@ -5066,7 +5198,10 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز شابورة زعتر",
       "rawIngredients": "10000ج ابيض، 500ج سكر، 150ج ملح، 1700ج زيت، 200ج خميرة، 100ج زعتر، 500ج مياة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 39,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)"
     },
     {
       "id": "frn-26",
@@ -5074,7 +5209,10 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز شابورة سمسم",
       "rawIngredients": "10000ج ابيض، 500ج سكر، 150ج ملح، 1700ج زيت، 200ج خميرة، 500ج مياة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 39,
+      "piecesPerBag": 1,
+      "unitName": "علبة (300ج)"
     },
     {
       "id": "frn-27",
@@ -5082,7 +5220,10 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز شابورة سادة",
       "rawIngredients": "10000ج ابيض، 500ج سكر، 150ج ملح، 1700ج زيت، 200ج خميرة، 500ج مياة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 39,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)"
     },
     {
       "id": "frn-28",
@@ -5090,15 +5231,21 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز شابورة بر",
       "rawIngredients": "3000ج بر، 7000ج ابيض، 500ج سكر، 150ج ملح، 1700ج زيت، 200ج خميرة، 500ج مياة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 39,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)"
     },
     {
       "id": "frn-29",
       "section": "البيكري الإفرنجي",
       "category": "الشابورة",
-      "name": "خبز شابورة كويتي غنية بالبهارات",
+      "name": "خبز شابورة كويتي",
       "rawIngredients": "6000ج بر، 4000ج شعير، 3500ج سكر، 3000ج بيض، 50ج ملح، 2500ج زيت، 200ج بيكنج بودر، 4000ج حليب، 50ج هيل، 50ج شمر، 50ج فانيليا، 100ج بذور الكتان",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 78,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)"
     },
     {
       "id": "frn-30",
@@ -5106,15 +5253,21 @@ window.ERP_MASTER_DATA = {
       "category": "الشابورة",
       "name": "خبز الشابورة العريضة",
       "rawIngredients": "10000ج ابيض، 900ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة، 500ج بيض",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 25,
+      "piecesPerBag": 1,
+      "unitName": "علبة (200ج)"
     },
     {
       "id": "frn-31",
       "section": "البيكري الإفرنجي",
       "category": "مشلتت",
-      "name": "فطير مشلتت فاسي",
+      "name": "فطير مشلتت",
       "rawIngredients": "10000ج ابيض، 700ج سكر، 100ج ملح، 5000ج ماء، 2500ج زبدة تبنيط",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 20,
+      "piecesPerBag": 1,
+      "unitName": "فطيرة"
     },
     {
       "id": "frn-32",
@@ -5122,15 +5275,21 @@ window.ERP_MASTER_DATA = {
       "category": "أخرى",
       "name": "خبز الفتوش",
       "rawIngredients": "10000ج ابيض، 40ج سكر، 40ج ملح، 6000ج ماء، 100ج خميرة",
-      "deptId": "european"
+      "deptId": "european",
+      "yieldPerBatch": 220,
+      "piecesPerBag": 5,
+      "unitName": "حبة فتوش"
     },
     {
       "id": "frn-33",
       "section": "البيكري الإفرنجي",
       "category": "أخرى",
-      "name": "خبز الباجت العادي بالزعتر والزيتون",
-      "rawIngredients": "10000ج ابيض، 200ج خميرة، 150ج ملح، 5000ج مياة، 100ج زعتر، 500ج زيت زيتون",
-      "deptId": "european"
+      "name": "خبز الباجت العادي",
+      "rawIngredients": "10000ج ابيض، 200ج خميرة، 150ج ملح، 500ج مياة، 100ج زعتر، 500ج زيت زيتون",
+      "deptId": "european",
+      "yieldPerBatch": 36,
+      "piecesPerBag": 1,
+      "unitName": "قطعة باجت"
     },
     {
       "id": "frb-01",
@@ -5138,15 +5297,21 @@ window.ERP_MASTER_DATA = {
       "category": "مخبوزات فرنسية",
       "name": "بريتزيل ألماني / فرنسي (Pretzel)",
       "rawIngredients": "500ج دقيق نوع 65، 137ج ماء، 12.5ج سكر، 18ج ملح، 6ج خميرة، 50ج زبدة، 500ج بوليش",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 12,
+      "piecesPerBag": 1,
+      "unitName": "قطعة بريتزيل"
     },
     {
       "id": "frb-02",
       "section": "المخبوزات الفرنسية",
       "category": "فوكاشيا",
       "name": "فوكاشيا إيطاليا (Focaccia)",
-      "rawIngredients": "500ج دقيق نوع 45، 375ج ماء، 15ج زيت الزيتون، 2ج خميرة، 15ج حليب بودره، 10ج ملح، 45ج سكر",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق نوع 45، 375ج ماء، 15ج زيت الزيتون، 2ج خميرة، 15ج حليب بودرة، 10ج ملح، 45ج سكر",
+      "deptId": "french",
+      "yieldPerBatch": 2,
+      "piecesPerBag": 1,
+      "unitName": "قطعة فوكاشيا"
     },
     {
       "id": "frb-03",
@@ -5154,15 +5319,21 @@ window.ERP_MASTER_DATA = {
       "category": "فوكاشيا",
       "name": "فوكاشيا فرنسية بالطماطم والزعتر",
       "rawIngredients": "500ج دقيق نوع 45، 262ج ماء، 50ج زيت الزيتون، 3ج خميرة، 10ج ملح، 40ج طماطم شيري، 12ج زعتر",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 2,
+      "piecesPerBag": 1,
+      "unitName": "قطعة فوكاشيا"
     },
     {
       "id": "frb-04",
       "section": "المخبوزات الفرنسية",
       "category": "الساوردو والريفي",
       "name": "الخبز الريفي أبيض (السوردو بالخميرة الطبيعية)",
-      "rawIngredients": "500ج دقيق T55، 350ج ماء، 10ج ملح، 100ج خميرة طبيعية (ساوردو)",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق T55، 350ج ماء، 10ج ملح، 100ج خميرة طبيعية",
+      "deptId": "french",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "رغيف ريفي"
     },
     {
       "id": "frb-05",
@@ -5170,7 +5341,10 @@ window.ERP_MASTER_DATA = {
       "category": "الساوردو والريفي",
       "name": "الخبز الأسود بالخميرة الطبيعية",
       "rawIngredients": "350ج دقيق T00، 150ج دقيق القمح، 10ج ملح، 100ج خميرة طبيعية",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "رغيف أسود"
     },
     {
       "id": "frb-06",
@@ -5178,7 +5352,10 @@ window.ERP_MASTER_DATA = {
       "category": "باجت فرنسي",
       "name": "الخبز الفرنسي باجت الكلاسيكي (Baguette)",
       "rawIngredients": "1000ج دقيق 55 أو 65، 680ج ماء، 20ج ملح، 2ج خميرة",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 5,
+      "piecesPerBag": 1,
+      "unitName": "رغيف باجت"
     },
     {
       "id": "frb-07",
@@ -5186,7 +5363,10 @@ window.ERP_MASTER_DATA = {
       "category": "باجت فرنسي",
       "name": "الخبز الفرنسي بالسمسم",
       "rawIngredients": "1000ج دقيق 55 أو 65، 680ج ماء، 20ج ملح، 2ج خميرة، 100ج سمسم",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 6,
+      "piecesPerBag": 4,
+      "unitName": "رغيف باجت"
     },
     {
       "id": "frb-08",
@@ -5194,31 +5374,43 @@ window.ERP_MASTER_DATA = {
       "category": "باجت فرنسي",
       "name": "الخبز الفرنسي بالزيتون",
       "rawIngredients": "1000ج دقيق 55 أو 65، 680ج ماء، 20ج ملح، 2ج خميرة، 100ج زيتون",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 6,
+      "piecesPerBag": 4,
+      "unitName": "رغيف باجت"
     },
     {
       "id": "frb-09",
       "section": "المخبوزات الفرنسية",
       "category": "باجت فرنسي",
       "name": "الخبز الفرنسي بالزعتر",
-      "rawIngredients": "1000ج دقيق 55 أو 65، 680ج ماء، 20ج ملح، 2ج خميرة، 5ج نباتي، 30ج زيت زيتون، 4ج زعتر",
-      "deptId": "french"
+      "rawIngredients": "1000ج دقيق 55 أو 65، 680ج ماء، 20ج ملح، 2ج خميرة، 5ج زيت نباتي، 30ج زيت زيتون، 4ج زعتر",
+      "deptId": "french",
+      "yieldPerBatch": 6,
+      "piecesPerBag": 1,
+      "unitName": "رغيف باجت"
     },
     {
       "id": "frb-10",
       "section": "المخبوزات الفرنسية",
       "category": "مخبوزات طرية",
       "name": "الخبز بالحليب (Pain au Lait)",
-      "rawIngredients": "500ج دقيق T55، 200ج ماء، 75ج بيض (1.5 بيضة)، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق T55، 200ج ماء، 75ج بيض، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
+      "deptId": "french",
+      "yieldPerBatch": 10,
+      "piecesPerBag": 5,
+      "unitName": "حبة حليب"
     },
     {
       "id": "frb-11",
       "section": "المخبوزات الفرنسية",
       "category": "مخبوزات طرية",
       "name": "الخبز بالبر الفرنسي",
-      "rawIngredients": "500ج دقيق بر، 200ج ماء، 75ج بيض (1.5 بيضة)، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق بر، 200ج ماء، 75ج بيض، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
+      "deptId": "french",
+      "yieldPerBatch": 9,
+      "piecesPerBag": 5,
+      "unitName": "حبة بر"
     },
     {
       "id": "frb-12",
@@ -5226,15 +5418,21 @@ window.ERP_MASTER_DATA = {
       "category": "مخبوزات عالمية",
       "name": "السميت التركي (Simit)",
       "rawIngredients": "500ج دقيق نوع 55، 130ج ماء، 50ج زيت، 45ج زيت زيتون، 10ج سكر، 10ج ملح، 7ج خميرة",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 8,
+      "piecesPerBag": 5,
+      "unitName": "حبة سميت"
     },
     {
       "id": "frb-13",
       "section": "المخبوزات الفرنسية",
       "category": "مخبوزات فرنسية",
       "name": "فوجاس بروفنسال (Fougasse)",
-      "rawIngredients": "470ج دقيق 55t، 280ج مياه، 80ج زيت زيتون، 30ج زيتون أسود، 10ج ملح، 10ج سكر، 2ج خميره، 1ج زعتر",
-      "deptId": "french"
+      "rawIngredients": "470ج دقيق T55، 280ج مياه، 80ج زيت زيتون، 30ج زيتون أسود، 10ج ملح، 10ج سكر، 2ج خميرة، 1ج زعتر",
+      "deptId": "french",
+      "yieldPerBatch": 2,
+      "piecesPerBag": 1,
+      "unitName": "قطعة فوجاس"
     },
     {
       "id": "frb-14",
@@ -5242,175 +5440,241 @@ window.ERP_MASTER_DATA = {
       "category": "مخبوزات فرنسية",
       "name": "خبز البايجل / البغل (Bagel Bread)",
       "rawIngredients": "700ج دقيق T55، 350ج ماء، 28ج سكر بني، 14ج ملح، 7ج زيت زيتون، 6ج خميرة",
-      "deptId": "french"
+      "deptId": "french",
+      "yieldPerBatch": 11,
+      "piecesPerBag": 8,
+      "unitName": "حبة بغل"
     },
     {
       "id": "frb-15",
       "section": "المخبوزات الفرنسية",
       "category": "كرواسون ومعجنات",
       "name": "كرواسون فرنسي أصيل (Croissant Pur Beurre)",
-      "rawIngredients": "دقيق 500، حليب 140، ماء 75، ثلج 50، عجينة مخمرة (فيرمنت) 50، سكر 65، زبدة 25، خميرة 15، ملح 10، محسن بودرة 2.5 (بالإضافة لزبدة التوريق)",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق، 140ج حليب، 75ج ماء، 50ج ثلج، 50ج عجينة مخمرة، 65ج سكر، 25ج زبدة، 15ج خميرة، 10ج ملح، 2.5ج محسن بودرة",
+      "deptId": "french",
+      "yieldPerBatch": 9,
+      "piecesPerBag": 7,
+      "unitName": "حبة كرواسون"
     },
     {
       "id": "frb-16",
       "section": "المخبوزات الفرنسية",
       "category": "كرواسون ومعجنات",
       "name": "سينابون رول القرفة (Cinnabon Roll)",
-      "rawIngredients": "دقيق أبيض 550، حليب 350، زبدة 100، سكر 100، ملح 9، خميرة 7",
-      "deptId": "french"
+      "rawIngredients": "550ج دقيق أبيض، 350ج حليب، 100ج زبدة، 100ج سكر، 9ج ملح، 7ج خميرة",
+      "deptId": "french",
+      "yieldPerBatch": 14,
+      "piecesPerBag": 6,
+      "unitName": "قطعة سينابون"
     },
     {
       "id": "frb-17",
       "section": "المخبوزات الفرنسية",
       "category": "مخبوزات شرقية وفاخرة",
       "name": "شريك بالتمر الفاخر",
-      "rawIngredients": "500 دقيق ابيض، حليب 225، تمر 150، بيض 50، سكر 50، زبدة 50، ملح 8، خميرة 7",
-      "deptId": "french"
+      "rawIngredients": "500ج دقيق ابيض، 225ج حليب، 150ج تمر، 50ج بيض، 50ج سكر، 50ج زبدة، 8ج ملح، 7ج خميرة",
+      "deptId": "french",
+      "yieldPerBatch": 9,
+      "piecesPerBag": 4,
+      "unitName": "قطعة شريك"
     },
     {
       "id": "frb-18",
       "section": "المخبوزات الفرنسية",
       "category": "مخبوزات فرنسية",
       "name": "خبز تشاباتا (Ciabatta Bread)",
-      "rawIngredients": "دقيق أبيض 750 جرام، ماء 660 جرام، زيت زيتون 60 جرام، ملح 18 جرام، خميرة 2 جرام",
-      "deptId": "french"
+      "rawIngredients": "750ج دقيق أبيض، 660ج ماء، 60ج زيت زيتون، 18ج ملح، 2ج خميرة",
+      "deptId": "french",
+      "yieldPerBatch": 5,
+      "piecesPerBag": 4,
+      "unitName": "قطعة شيباطه"
     },
     {
       "id": "shb-01",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دايت وبروتين",
       "name": "خبز بروتين أسمر (Protein Brown Bread)",
-      "rawIngredients": "100 جم دقيق أبيض، 150 جم دقيق بر، 15 جم جلوتين القمح، 15 جم سكر، 3 جم ملح، 3 جم خميرة، 135 جم ماء، 2.5 جم محسن خبز، 3.5 جم حليب بودرة، 25 جم بذور الكتان، 25 جم زيت دوار الشمس، 10 جم زبدة، 12.5 جم بذور دوار الشمس، 3 جم دقيق شعير محمص",
-      "deptId": "london"
+      "rawIngredients": "100ج دقيق أبيض، 150ج دقيق بر، 15ج جلوتين القمح، 15ج سكر، 3ج ملح، 3ج خميرة، 135ج ماء، 2.5ج محسن خبز، 3.5ج حليب بودرة، 25ج بذور الكتان، 25ج زيت دوار الشمس، 10ج زبدة، 12.5ج بذور دوار الشمس، 3ج دقيق شعير محمص",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "عبوة (14 شريحة)"
     },
     {
       "id": "shb-02",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دايت وبروتين",
       "name": "خبز الحبوب المتعددة بالساوردو (MultiGrain w/ Sourdough)",
-      "rawIngredients": "150 جم دقيق أبيض، 100 جم دقيق بر، 152.5 جم ماء، 50 جم ساوردو، 25 جم زيت دوار الشمس، 15 جم سكر، 8 جم بذور الكتان، 8 جم بذور دوار الشمس، 8 جم سمسم أبيض، 4 جم رقائق شوفان، 3 جم ملح، 2 جم خميرة، 2 جم محسن، 1.5 جم دقيق شعير محمص",
-      "deptId": "london"
+      "rawIngredients": "150ج دقيق أبيض، 100ج دقيق بر، 152.5ج ماء، 50ج ساوردو، 25ج زيت دوار الشمس، 15ج سكر، 8ج بذور الكتان، 8ج بذور دوار الشمس، 8ج سمسم أبيض، 4ج رقائق شوفان، 3ج ملح، 2ج خميرة، 2ج محسن، 1.5ج دقيق شعير محمص",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "عبوة (14 شريحة)"
     },
     {
       "id": "shb-03",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "كيتو (Keto)",
       "name": "خبز توست كيتو (KETO Toast Bread)",
-      "rawIngredients": "177 جم ماء ساخن، 81 جم جلوتين القمح، 75 جم دقيق اللوز، 63 جم بياض بيض، 29 جم مسحوق جوز هند مجفف، 16 جم دقيق الشوفان، 13 جم إكسيليتول، 13 جم بذور الكتان، 9 جم خميرة، 8 جم بذور دوار الشمس، 6.5 جم سمسم أبيض، 4 جم رقائق الشوفان، 3 جم بيكنج بودر، 1.6 جم ملح، 1.3 جم صمغ الزانثان",
-      "deptId": "london"
+      "rawIngredients": "177ج ماء ساخن، 81ج جلوتين القمح، 75ج دقيق اللوز، 63ج بياض بيض، 29ج مسحوق جوز هند مجفف، 16ج دقيق الشوفان، 13ج إكسيليتول، 13ج بذور الكتان، 9ج خميرة، 8ج بذور دوار الشمس، 6.5ج سمسم أبيض، 4ج رقائق الشوفان، 3ج بيكنج بودر، 1.6ج ملح، 1.3ج صمغ الزانثان",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "عبوة (14 شريحة)"
     },
     {
       "id": "shb-04",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "كيتو (Keto)",
       "name": "خبز برجر كيتو (KETO Burger Bun)",
-      "rawIngredients": "250 جم ماء ساخن، 125 جم جلوتين القمح، 115 جم دقيق اللوز، 96 جم بياض بيض، 45 جم مسحوق جوز هند، 25 جم دقيق الشوفان، 20 جم إكسيليتول، 20 جم بذور الكتان، 13 جم خميرة، 12 جم بذور دوار الشمس، 10 جم سمسم أبيض، 5 جم رقائق الشوفان، 5 جم سمسم أبيض محمص، 4 جم بيكنج بودر، 2.5 جم ملح، 2 جم صمغ الزانثان",
-      "deptId": "london"
+      "rawIngredients": "250ج ماء ساخن، 125ج جلوتين القمح، 115ج دقيق اللوز، 96ج بياض بيض، 45ج مسحوق جوز هند، 25ج دقيق الشوفان، 20ج إكسيليتول، 20ج بذور الكتان، 13ج خميرة، 12ج بذور دوار الشمس، 10ج سمسم أبيض، 5ج رقائق الشوفان، 5ج سمسم أبيض محمص، 4ج بيكنج بودر، 2.5ج ملح، 2ج صمغ الزانثان",
+      "deptId": "london",
+      "yieldPerBatch": 5,
+      "piecesPerBag": 2,
+      "unitName": "حبة برجر كيتو"
     },
     {
       "id": "shb-05",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "حلويات ومخبوزات",
       "name": "لندن بن (London Bun)",
-      "rawIngredients": "عجينة لندن بن الهشة الخاصة",
-      "deptId": "london"
+      "rawIngredients": "",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "حبة (100ج)"
     },
     {
       "id": "shb-06",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "حلويات ومخبوزات",
       "name": "هني توست (Honey Toast)",
-      "rawIngredients": "زبده 300، سكر 150، سكر بنى 150، 10 جم ويبد كريم، 2 جم كراميل صوص",
-      "deptId": "london"
+      "rawIngredients": "300ج زبدة، 150ج سكر، 150ج سكر بني، 10ج ويبد كريم، 2ج كراميل صوص",
+      "deptId": "london",
+      "yieldPerBatch": 5,
+      "piecesPerBag": 5,
+      "unitName": "قطعة هني توست"
     },
     {
       "id": "shb-07",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وكرواسون",
       "name": "ألموند كرواسون (Almond Croissant)",
-      "rawIngredients": "67 جم بيض، 67 جم سكر، 67 جم زبدة، 67 جم فانيليا، 10 جم ألموند بودر",
-      "deptId": "london"
+      "rawIngredients": "10ج ألموند بودر، 67ج بيض، 67ج سكر، 67ج زبدة، 67ج فانيليا",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة (145ج)"
     },
     {
       "id": "shb-08",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وموالح",
       "name": "حلومي بالجبن دانش",
-      "rawIngredients": "حلومى 10 جرام، جبنة كريمى 10 جرام، لبنة 5 جرام",
-      "deptId": "london"
+      "rawIngredients": "10ج حلومي، 5ج لبنة، 10ج جبنة كريمي",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة دانش (140ج)"
     },
     {
       "id": "shb-09",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وكرواسون",
       "name": "بان سويس بالشوكولاتة (Pain Suisse)",
-      "rawIngredients": "جبنة كريمى 10 جرام، شوكلت باللبن 10 جرام",
-      "deptId": "london"
+      "rawIngredients": "10ج جبنة كريمي، 10ج شوكولاتة بالحليب",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة (75ج)"
     },
     {
       "id": "shb-10",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وموالح",
       "name": "دانش البيستو والفيتا",
-      "rawIngredients": "لبنة 20 جرام، فيتا جبن 10 جرام، صوص البيستو 4 جرام، قطعة من الطماطم",
-      "deptId": "london"
+      "rawIngredients": "20ج لبنة، 10ج جبنة فيتا، 20ج طماطم شيري، 4ج صوص البيستو",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة (75ج)"
     },
     {
       "id": "shb-11",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وكرواسون",
       "name": "كرواسون زعتر وموتزاريلا",
-      "rawIngredients": "موتزاريلا 10 جرام، زعتر 8 جرام",
-      "deptId": "london"
+      "rawIngredients": "10ج موتزاريلا، 8ج زعتر",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة كرواسون (100ج)"
     },
     {
       "id": "shb-12",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وكرواسون",
       "name": "بلوبيري دانش (Blueberry Danish)",
-      "rawIngredients": "جبنة كريمى 20 جرام، بلوبيري بيوريه وصحيح 15 جرام",
-      "deptId": "london"
+      "rawIngredients": "20ج جبنة كريمي، 15ج بلوبيري",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة (95ج)"
     },
     {
       "id": "shb-13",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وموالح",
       "name": "دانش الطحينة مع الفيتا والبيستاشيو",
-      "rawIngredients": "طحينة 25 جرام، فيتا 10 جرام، بودرة فستق بيستاشيو 3 جرام",
-      "deptId": "london"
+      "rawIngredients": "25ج طحينة، 10ج جبنة فيتا، 3ج فستق بيستاشيو مطحون",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة دانش"
     },
     {
       "id": "shb-14",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "مخبوزات إيطالية",
       "name": "خبز البانيني الإيطالي (Panini Bread)",
-      "rawIngredients": "دقيق عالي البروتين، ماء، زيت زيتون، خميرة، ملح",
-      "deptId": "london"
+      "rawIngredients": "",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة بانيني"
     },
     {
       "id": "shb-15",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وكرواسون",
       "name": "كرواسون ألموند شوكليت (Almond Chocolate Croissant)",
-      "rawIngredients": "كرواسون، كريمة اللوز، شوكولاتة داكنة، شرائح اللوز",
-      "deptId": "london"
+      "rawIngredients": "",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة (140ج)"
     },
     {
       "id": "shb-16",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "فوكاشيا وموالح",
       "name": "فطيرة الجبن فوكاشيا",
-      "rawIngredients": "عجينة فوكاشيا بزيت الزيتون، تشكيلة أجبان غنية، أعشاب إيطالية",
-      "deptId": "london"
+      "rawIngredients": "",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة فوكاشيا"
     },
     {
       "id": "shb-17",
-      "section": "قسم صهيب",
+      "section": "قسم لندن (الشيف صهيب)",
       "category": "دانش وموالح",
-      "name": "كرافين بالزعتر واللبنة (Cruffin Zaatar)",
-      "rawIngredients": "عجينة كرافين مورقة، لبنة 25 جرام، زعتر بلدي 15 جرام",
-      "deptId": "london"
+      "name": "كرافين بالزعتر واللبنة (كراقين بالزعتر)",
+      "rawIngredients": "15ج زعتر، 25ج لبنة",
+      "deptId": "london",
+      "yieldPerBatch": 1,
+      "piecesPerBag": 1,
+      "unitName": "قطعة كراقين"
     },
     {
       "id": "rec-01",
@@ -5560,28 +5824,28 @@ window.ERP_MASTER_DATA = {
       "id": "french",
       "name": "القسم الفرنسي",
       "nameEn": "French Section",
-      "headName": "",
+      "headName": "شيف إبراهيم",
       "headEmpId": null
     },
     {
       "id": "european",
-      "name": "القسم الأفرنجي",
+      "name": "القسم الأفرنجي (البيكري)",
       "nameEn": "European Bakery",
-      "headName": "احمد عبدالمجيد عبد الخالق ابوعميره",
+      "headName": "شيف أحمد",
       "headEmpId": "e_1794486099443"
     },
     {
       "id": "lebanese",
       "name": "القسم اللبناني",
       "nameEn": "Lebanese Section",
-      "headName": "MAHMOUD GAMAL HASSAN IBRAHIM",
+      "headName": "شيف محمود",
       "headEmpId": "e_1794513168359"
     },
     {
       "id": "london",
-      "name": "قسم لندن",
+      "name": "قسم لندن (الشيف صهيب)",
       "nameEn": "London Section",
-      "headName": "SHAIK SWAHEB AKTAR",
+      "headName": "الشيف صهيب",
       "headEmpId": "e_1794512749891"
     },
     {
@@ -5868,6 +6132,523 @@ window.ERP_MASTER_DATA = {
       "minQty": 20,
       "unitCost": 35,
       "supplier": "الموزع المعتمد"
+    },
+    {
+      "id": "ing-17",
+      "code": "RM-17",
+      "name": "دقيق بر كامل",
+      "category": "مطاحن",
+      "unit": "كجم",
+      "qty": 800,
+      "minQty": 200,
+      "unitCost": 3.8,
+      "supplier": "مطاحن الدقيق الوطنية"
+    },
+    {
+      "id": "ing-18",
+      "code": "RM-18",
+      "name": "دقيق نخالة القمح (ردة)",
+      "category": "مطاحن",
+      "unit": "كجم",
+      "qty": 350,
+      "minQty": 80,
+      "unitCost": 2.9,
+      "supplier": "مطاحن الدقيق الوطنية"
+    },
+    {
+      "id": "ing-19",
+      "code": "RM-19",
+      "name": "دقيق صم القصيم (سم القصيم)",
+      "category": "مطاحن",
+      "unit": "كجم",
+      "qty": 600,
+      "minQty": 150,
+      "unitCost": 4.5,
+      "supplier": "مطاحن الدقيق الوطنية"
+    },
+    {
+      "id": "ing-20",
+      "code": "RM-20",
+      "name": "دقيق خلطة السكر",
+      "category": "مطاحن",
+      "unit": "كجم",
+      "qty": 250,
+      "minQty": 60,
+      "unitCost": 4.8,
+      "supplier": "مطاحن الدقيق الوطنية"
+    },
+    {
+      "id": "ing-21",
+      "code": "RM-21",
+      "name": "دقيق الشعير",
+      "category": "مطاحن",
+      "unit": "كجم",
+      "qty": 300,
+      "minQty": 75,
+      "unitCost": 5.5,
+      "supplier": "مطاحن الدقيق الوطنية"
+    },
+    {
+      "id": "ing-22",
+      "code": "RM-22",
+      "name": "مغمق خبز",
+      "category": "محسنات ومضافات",
+      "unit": "كجم",
+      "qty": 40,
+      "minQty": 10,
+      "unitCost": 22,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-23",
+      "code": "RM-23",
+      "name": "محسن خبز",
+      "category": "محسنات ومضافات",
+      "unit": "كجم",
+      "qty": 60,
+      "minQty": 15,
+      "unitCost": 19,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-24",
+      "code": "RM-24",
+      "name": "شعير محمص (مولت)",
+      "category": "محسنات ومضافات",
+      "unit": "كجم",
+      "qty": 45,
+      "minQty": 10,
+      "unitCost": 21,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-25",
+      "code": "RM-25",
+      "name": "زيت نباتي / دوار الشمس",
+      "category": "زيوت",
+      "unit": "لتر",
+      "qty": 400,
+      "minQty": 80,
+      "unitCost": 8.5,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-26",
+      "code": "RM-26",
+      "name": "حليب طازج سائل",
+      "category": "ألبان ودهون",
+      "unit": "لتر",
+      "qty": 180,
+      "minQty": 40,
+      "unitCost": 5.5,
+      "supplier": "مزارع ألبان اليوم"
+    },
+    {
+      "id": "ing-27",
+      "code": "RM-27",
+      "name": "بيض طازج",
+      "category": "ألبان وبيض",
+      "unit": "كجم",
+      "qty": 150,
+      "minQty": 30,
+      "unitCost": 14,
+      "supplier": "مزارع الدواجن الوطنية"
+    },
+    {
+      "id": "ing-28",
+      "code": "RM-28",
+      "name": "زبدة تبنيط وتوريق",
+      "category": "ألبان ودهون",
+      "unit": "كجم",
+      "qty": 160,
+      "minQty": 40,
+      "unitCost": 21,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-29",
+      "code": "RM-29",
+      "name": "بذور الكتان",
+      "category": "حبوب وإضافات",
+      "unit": "كجم",
+      "qty": 75,
+      "minQty": 15,
+      "unitCost": 18,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-30",
+      "code": "RM-30",
+      "name": "لب دوار الشمس (بذور)",
+      "category": "حبوب وإضافات",
+      "unit": "كجم",
+      "qty": 80,
+      "minQty": 20,
+      "unitCost": 16.5,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-31",
+      "code": "RM-31",
+      "name": "شوفان / رقائق شوفان",
+      "category": "حبوب وإضافات",
+      "unit": "كجم",
+      "qty": 90,
+      "minQty": 20,
+      "unitCost": 12,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-32",
+      "code": "RM-32",
+      "name": "زيتون مفروم / شرائح أسود",
+      "category": "إضافات ومقبلات",
+      "unit": "كجم",
+      "qty": 95,
+      "minQty": 20,
+      "unitCost": 23,
+      "supplier": "خيرات الشام"
+    },
+    {
+      "id": "ing-33",
+      "code": "RM-33",
+      "name": "شمر",
+      "category": "بهارات وتوابل",
+      "unit": "كجم",
+      "qty": 35,
+      "minQty": 8,
+      "unitCost": 24,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-34",
+      "code": "RM-34",
+      "name": "كمون",
+      "category": "بهارات وتوابل",
+      "unit": "كجم",
+      "qty": 35,
+      "minQty": 8,
+      "unitCost": 26,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-35",
+      "code": "RM-35",
+      "name": "بيكنج بودر",
+      "category": "خمائر ومخبوزات",
+      "unit": "كجم",
+      "qty": 30,
+      "minQty": 8,
+      "unitCost": 17,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-36",
+      "code": "RM-36",
+      "name": "هيل مطحون",
+      "category": "بهارات وتوابل",
+      "unit": "كجم",
+      "qty": 15,
+      "minQty": 4,
+      "unitCost": 85,
+      "supplier": "عطارة الحرمين"
+    },
+    {
+      "id": "ing-37",
+      "code": "RM-37",
+      "name": "فانيليا",
+      "category": "نكهات وحلويات",
+      "unit": "كجم",
+      "qty": 20,
+      "minQty": 5,
+      "unitCost": 42,
+      "supplier": "شركة الأغذية المتحدة"
+    },
+    {
+      "id": "ing-38",
+      "code": "RM-38",
+      "name": "دقيق فرنسي T55 / نوع 55",
+      "category": "مطاحن فرنسية",
+      "unit": "كجم",
+      "qty": 450,
+      "minQty": 100,
+      "unitCost": 6.5,
+      "supplier": "التوريدات الفرنسية"
+    },
+    {
+      "id": "ing-39",
+      "code": "RM-39",
+      "name": "دقيق فرنسي T45 / نوع 45",
+      "category": "مطاحن فرنسية",
+      "unit": "كجم",
+      "qty": 300,
+      "minQty": 60,
+      "unitCost": 7,
+      "supplier": "التوريدات الفرنسية"
+    },
+    {
+      "id": "ing-40",
+      "code": "RM-40",
+      "name": "دقيق فرنسي نوع 65 / T00",
+      "category": "مطاحن فرنسية",
+      "unit": "كجم",
+      "qty": 250,
+      "minQty": 50,
+      "unitCost": 7.2,
+      "supplier": "التوريدات الفرنسية"
+    },
+    {
+      "id": "ing-41",
+      "code": "RM-41",
+      "name": "دقيق القمح الكامل الفرنسي",
+      "category": "مطاحن فرنسية",
+      "unit": "كجم",
+      "qty": 150,
+      "minQty": 30,
+      "unitCost": 6,
+      "supplier": "التوريدات الفرنسية"
+    },
+    {
+      "id": "ing-42",
+      "code": "RM-42",
+      "name": "خميرة طبيعية / ساوردو / بوليش",
+      "category": "خمائر",
+      "unit": "كجم",
+      "qty": 60,
+      "minQty": 15,
+      "unitCost": 15,
+      "supplier": "الإنتاج الداخلي / التخمير"
+    },
+    {
+      "id": "ing-43",
+      "code": "RM-43",
+      "name": "طماطم شيري",
+      "category": "خضروات وإضافات",
+      "unit": "كجم",
+      "qty": 25,
+      "minQty": 5,
+      "unitCost": 14,
+      "supplier": "توريدات الخضار الطازجة"
+    },
+    {
+      "id": "ing-44",
+      "code": "RM-44",
+      "name": "سكر بني",
+      "category": "سكريات",
+      "unit": "كجم",
+      "qty": 60,
+      "minQty": 15,
+      "unitCost": 8.5,
+      "supplier": "السكر السعودي"
+    },
+    {
+      "id": "ing-45",
+      "code": "RM-45",
+      "name": "تمر معجون فاخر",
+      "category": "حلويات وحشوات",
+      "unit": "كجم",
+      "qty": 80,
+      "minQty": 20,
+      "unitCost": 16,
+      "supplier": "خيرات القصيم"
+    },
+    {
+      "id": "ing-46",
+      "code": "RM-46",
+      "name": "جلوتين القمح (كيتو/بروتين)",
+      "category": "مطاحن ودايت",
+      "unit": "كجم",
+      "qty": 70,
+      "minQty": 15,
+      "unitCost": 29,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-47",
+      "code": "RM-47",
+      "name": "دقيق اللوز (ألموند بودر)",
+      "category": "مطاحن ودايت",
+      "unit": "كجم",
+      "qty": 65,
+      "minQty": 15,
+      "unitCost": 48,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-48",
+      "code": "RM-48",
+      "name": "مسحوق جوز هند مجفف",
+      "category": "مطاحن ودايت",
+      "unit": "كجم",
+      "qty": 50,
+      "minQty": 10,
+      "unitCost": 24,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-49",
+      "code": "RM-49",
+      "name": "دقيق الشوفان",
+      "category": "مطاحن ودايت",
+      "unit": "كجم",
+      "qty": 55,
+      "minQty": 10,
+      "unitCost": 15,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-50",
+      "code": "RM-50",
+      "name": "إكسيليتول (محلي كيتو)",
+      "category": "سكريات ودايت",
+      "unit": "كجم",
+      "qty": 30,
+      "minQty": 8,
+      "unitCost": 39,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-51",
+      "code": "RM-51",
+      "name": "صمغ الزانثان",
+      "category": "محسنات ودايت",
+      "unit": "كجم",
+      "qty": 15,
+      "minQty": 3,
+      "unitCost": 55,
+      "supplier": "مورد خامات الكيتو"
+    },
+    {
+      "id": "ing-52",
+      "code": "RM-52",
+      "name": "بياض بيض مبستر",
+      "category": "ألبان وبيض",
+      "unit": "كجم",
+      "qty": 45,
+      "minQty": 10,
+      "unitCost": 19,
+      "supplier": "مزارع الدواجن الوطنية"
+    },
+    {
+      "id": "ing-53",
+      "code": "RM-53",
+      "name": "كريمة خفق (ويبد كريم)",
+      "category": "ألبان وحلويات",
+      "unit": "لتر",
+      "qty": 60,
+      "minQty": 15,
+      "unitCost": 22,
+      "supplier": "مزارع ألبان اليوم"
+    },
+    {
+      "id": "ing-54",
+      "code": "RM-54",
+      "name": "كراميل صوص",
+      "category": "حلويات وحشوات",
+      "unit": "كجم",
+      "qty": 35,
+      "minQty": 8,
+      "unitCost": 26,
+      "supplier": "الموزع المعتمد"
+    },
+    {
+      "id": "ing-55",
+      "code": "RM-55",
+      "name": "لبنة طازجة",
+      "category": "أجبان",
+      "unit": "كجم",
+      "qty": 70,
+      "minQty": 15,
+      "unitCost": 25,
+      "supplier": "أجبان بلودان"
+    },
+    {
+      "id": "ing-56",
+      "code": "RM-56",
+      "name": "جبنة كريمي (كريم تشيز)",
+      "category": "أجبان",
+      "unit": "كجم",
+      "qty": 80,
+      "minQty": 20,
+      "unitCost": 28,
+      "supplier": "أجبان بلودان"
+    },
+    {
+      "id": "ing-57",
+      "code": "RM-57",
+      "name": "جبنة فيتا",
+      "category": "أجبان",
+      "unit": "كجم",
+      "qty": 60,
+      "minQty": 15,
+      "unitCost": 22,
+      "supplier": "أجبان بلودان"
+    },
+    {
+      "id": "ing-58",
+      "code": "RM-58",
+      "name": "جبنة موتزاريلا مبشورة",
+      "category": "أجبان",
+      "unit": "كجم",
+      "qty": 90,
+      "minQty": 20,
+      "unitCost": 30,
+      "supplier": "أجبان بلودان"
+    },
+    {
+      "id": "ing-59",
+      "code": "RM-59",
+      "name": "شوكولاتة بالحليب",
+      "category": "حلويات وحشوات",
+      "unit": "كجم",
+      "qty": 70,
+      "minQty": 15,
+      "unitCost": 34,
+      "supplier": "الموزع المعتمد"
+    },
+    {
+      "id": "ing-60",
+      "code": "RM-60",
+      "name": "صوص البيستو",
+      "category": "صلصات",
+      "unit": "كجم",
+      "qty": 25,
+      "minQty": 5,
+      "unitCost": 38,
+      "supplier": "شركة التوريدات الإيطالية"
+    },
+    {
+      "id": "ing-61",
+      "code": "RM-61",
+      "name": "بلوبيري (توت أزرق)",
+      "category": "حلويات وحشوات",
+      "unit": "كجم",
+      "qty": 35,
+      "minQty": 8,
+      "unitCost": 42,
+      "supplier": "الموزع المعتمد"
+    },
+    {
+      "id": "ing-62",
+      "code": "RM-62",
+      "name": "طحينة",
+      "category": "صلصات وحشوات",
+      "unit": "كجم",
+      "qty": 40,
+      "minQty": 10,
+      "unitCost": 20,
+      "supplier": "خيرات الشام"
+    },
+    {
+      "id": "ing-63",
+      "code": "RM-63",
+      "name": "فستق بيستاشيو مطحون",
+      "category": "مكسرات وحشوات",
+      "unit": "كجم",
+      "qty": 25,
+      "minQty": 5,
+      "unitCost": 75,
+      "supplier": "عطارة الحرمين"
     }
   ],
   "initialPettyExpenses": [
@@ -6253,6 +7034,7 @@ function loadStateFromStorage() {
         appState.deptPins = { ...DEFAULT_DEPT_PINS };
       }
       ensurePinDefaults();
+      syncMasterCatalogIntoAppState();
       if (!appState.selectedYear) appState.selectedYear = 2026;
       if (!appState.selectedMonth) appState.selectedMonth = 11;
     } catch (e) {
@@ -6262,6 +7044,67 @@ function loadStateFromStorage() {
   } else {
     initDefaultState();
   }
+}
+
+const MASTER_CATALOG_VERSION = 20261204;
+
+function syncMasterCatalogIntoAppState() {
+  if (!appState || typeof appState !== 'object') return false;
+  if (Number(appState._catalogVersion || 0) >= MASTER_CATALOG_VERSION) return false;
+
+  const master = window.ERP_MASTER_DATA || {};
+
+  // 1. Sync departments & chef names non-destructively
+  if (Array.isArray(master.departments) && master.departments.length > 0) {
+    if (!Array.isArray(appState.departments)) appState.departments = [];
+    const chefDeptIds = new Set(['lebanese', 'european', 'london', 'french']);
+    master.departments.forEach(md => {
+      if (!md || !md.id) return;
+      const existing = appState.departments.find(d => d && d.id === md.id);
+      if (existing) {
+        if (chefDeptIds.has(md.id)) {
+          existing.name = md.name;
+          if (md.headName) existing.headName = md.headName;
+        }
+      } else {
+        appState.departments.push(JSON.parse(JSON.stringify(md)));
+      }
+    });
+  }
+
+  // 2. Upsert master recipes by ID while keeping user-defined custom recipes intact
+  if (Array.isArray(master.recipes) && master.recipes.length > 0) {
+    if (!Array.isArray(appState.recipes)) appState.recipes = [];
+    master.recipes.forEach(mr => {
+      if (!mr || !mr.id) return;
+      const idx = appState.recipes.findIndex(r => r && r.id === mr.id);
+      if (idx !== -1) {
+        appState.recipes[idx] = { ...appState.recipes[idx], ...JSON.parse(JSON.stringify(mr)) };
+      } else {
+        appState.recipes.push(JSON.parse(JSON.stringify(mr)));
+      }
+    });
+  }
+
+  // 3. Add any new raw material SKUs at qty=0 without altering existing stock balances
+  if (Array.isArray(master.initialInventory) && master.initialInventory.length > 0) {
+    if (!Array.isArray(appState.inventory)) appState.inventory = [];
+    master.initialInventory.forEach(mi => {
+      if (!mi || !mi.name) return;
+      const exists = appState.inventory.some(x =>
+        x && (x.id === mi.id || cleanArabicItemText(x.name) === cleanArabicItemText(mi.name))
+      );
+      if (!exists) {
+        appState.inventory.push({
+          ...JSON.parse(JSON.stringify(mi)),
+          qty: 0
+        });
+      }
+    });
+  }
+
+  appState._catalogVersion = MASTER_CATALOG_VERSION;
+  return true;
 }
 
 function initDefaultState() {
@@ -7544,6 +8387,7 @@ async function syncCloudNow(interactive) {
       } else {
         smartMergeIncomingState(remote);
       }
+      syncMasterCatalogIntoAppState();
       lastMergedRemoteTs = remoteTs;
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       initPeriodSelectors();
@@ -11558,7 +12402,16 @@ function resolveDeptId(deptIdOrName) {
   const exact = depts.find(d => d.id === raw || d.name === raw);
   if (exact) return exact.id;
   const fuzzy = depts.find(d => (d.name && raw.includes(d.name)) || (d.name && d.name.includes(raw)));
-  return fuzzy ? fuzzy.id : raw;
+  if (fuzzy) return fuzzy.id;
+  const cr = cleanArabicItemText(raw);
+  if (cr.includes('لبنان')) return 'lebanese';
+  if (cr.includes('افرن') || cr.includes('بيكر')) return 'european';
+  if (cr.includes('فرنس')) return 'french';
+  if (cr.includes('لندن') || cr.includes('صهيب')) return 'london';
+  if (cr.includes('ايطال')) return 'italian';
+  if (cr.includes('اجبان') || cr.includes('جبن')) return 'cheese';
+  if (cr.includes('بيستر')) return 'pastry';
+  return raw;
 }
 
 function getDeptObj(deptIdOrName) {
@@ -12199,7 +13052,7 @@ function openDeptPwoDetailModal(pwoId) {
   let hasDeptShortage = false;
 
   const rowsHtml = required.map(ing => {
-    const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+    const isWater = isWaterIngredientName(ing.name);
     const deptItem = findDeptInventoryItem(deptId, ing.name);
     const targetUnit = deptItem ? (deptItem.unit || ing.unit || 'كجم') : (ing.unit || 'كجم');
     const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', targetUnit);
@@ -12717,23 +13570,133 @@ function closeAddSivModal() {
 
 function onSivDeptChange() {
   const deptSelect = document.getElementById('siv-target-dept');
-  const deptId = deptSelect ? deptSelect.value : '';
-  const d = (appState.departments || []).find(dep => dep.id === deptId || dep.name === deptId);
+  const deptVal = deptSelect ? deptSelect.value : '';
+  const dObj = getDeptObj(deptVal);
+  const d = (appState.departments || []).find(dep => dep.id === dObj.id || dep.name === deptVal) || dObj;
   const recipientInput = document.getElementById('siv-recipient-name');
   if (recipientInput && d) {
     recipientInput.value = d.headName || ('شيف ' + d.name);
   }
+  const toggleEl = document.getElementById('siv-show-all-toggle');
+  if (toggleEl) toggleEl.checked = false;
+  populateSivDatalist(dObj.id);
 }
 
-function populateSivDatalist() {
+function onSivScopeToggle() {
+  const deptSelect = document.getElementById('siv-target-dept');
+  const dObj = getDeptObj(deptSelect ? deptSelect.value : getActiveSessionDeptId());
+  populateSivDatalist(dObj.id);
+}
+
+function getDepartmentAllowedInventoryItems(deptId) {
+  const targetDeptId = resolveDeptId(deptId);
+  const allInv = appState.inventory || [];
+  if (!targetDeptId) return { items: allInv, isFallbackAll: true, deptName: 'كل الأقسام' };
+
+  const deptObj = getDeptObj(targetDeptId);
+  const deptRecipes = (appState.recipes || []).filter(r => {
+    if (!r) return false;
+    if (r.section && r.section.includes('إعادة التدوير')) return false;
+    return resolveDeptId(r.deptId || r.section) === targetDeptId;
+  });
+
+  const allowedKeys = new Set();
+  deptRecipes.forEach(r => {
+    const ings = parseRecipeIngredients(r.rawIngredients || '');
+    ings.forEach(ing => {
+      if (!ing || !ing.name || isWaterIngredientName(ing.name)) return;
+      if (ing.unit === 'وحدة' && (!ing.amount || ing.amount === 1) && String(ing.name).split(/\s+/).length > 3) return;
+      const inv = findMatchingInventoryItem(ing.name);
+      if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+    });
+  });
+
+  // Always allow raw materials already held in that department's sub-inventory
+  const deptStockList = getDeptInventoryList(targetDeptId);
+  deptStockList.forEach(di => {
+    if (!di || !di.name) return;
+    const inv = findMatchingInventoryItem(di.name);
+    if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+  });
+
+  if (allowedKeys.size === 0) {
+    return { items: allInv, isFallbackAll: true, deptName: deptObj.name || targetDeptId };
+  }
+
+  const filtered = allInv.filter(i => i && allowedKeys.has(i.id || cleanArabicItemText(i.name)));
+  return {
+    items: filtered.length > 0 ? filtered : allInv,
+    isFallbackAll: filtered.length === 0,
+    deptName: deptObj.name || targetDeptId
+  };
+}
+
+function addSivQuickPillItem(itemName) {
+  const inv = findMatchingInventoryItem(itemName);
+  if (!inv) return;
+  const emptyIdx = sivModalItems.findIndex(it => !it.name || it.name.trim() === '');
+  if (emptyIdx !== -1) {
+    onSivItemNameChange(emptyIdx, inv.name);
+  } else {
+    sivModalItems.push({
+      name: inv.name,
+      availableQty: Number(inv.qty) || 0,
+      qty: 10,
+      unit: inv.unit || 'كجم',
+      unitCost: Number(inv.unitCost) || 0,
+      totalCost: 10 * (Number(inv.unitCost) || 0)
+    });
+    renderSivItemRows();
+  }
+}
+
+function populateSivDatalist(deptIdOverride) {
   const dl = document.getElementById('siv-raw-materials-datalist');
   if (!dl) return;
-  const items = appState.inventory || [];
+
+  const deptSelect = document.getElementById('siv-target-dept');
+  const effectiveDeptId = resolveDeptId(deptIdOverride || (deptSelect ? deptSelect.value : '') || getActiveSessionDeptId());
+  const role = getActiveSessionRole();
+
+  const showAllWrap = document.getElementById('siv-show-all-wrap');
+  const showAllToggle = document.getElementById('siv-show-all-toggle');
+  if (showAllWrap) {
+    if (role === 'dept_head') {
+      showAllWrap.classList.add('hidden');
+      if (showAllToggle) showAllToggle.checked = false;
+    } else {
+      showAllWrap.classList.remove('hidden');
+    }
+  }
+
+  const forceShowAll = (role !== 'dept_head') && Boolean(showAllToggle && showAllToggle.checked);
+  const scope = getDepartmentAllowedInventoryItems(effectiveDeptId);
+  const items = forceShowAll ? (appState.inventory || []) : scope.items;
+
   dl.innerHTML = items.map(i => {
     const qty = i.qty || 0;
     const unit = i.unit || 'كجم';
     return '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (المتاح بالمستودع: ' + qty + ' ' + unit + ')</option>';
   }).join('');
+
+  const labelEl = document.getElementById('siv-dept-scope-label');
+  const pillsEl = document.getElementById('siv-dept-quick-pills');
+  if (labelEl) {
+    if (forceShowAll) {
+      labelEl.innerText = '📦 وضع استثنائي: عرض كافة خامات المستودع الرئيسي (' + items.length + ' صنف)';
+    } else if (scope.isFallbackAll) {
+      labelEl.innerText = '🧪 (' + scope.deptName + '): لا توجد وصفات مضافة بعد — متاح جميع خامات المستودع مؤقتاً';
+    } else {
+      labelEl.innerText = '🧪 خامات (' + scope.deptName + ') المعتمدة بالوصفات فقط (' + items.length + ' خامة — محجوب باقي الأقسام):';
+    }
+  }
+  if (pillsEl) {
+    pillsEl.innerHTML = items.slice(0, 24).map(i =>
+      '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-teal-600 hover:text-white text-teal-900 border border-teal-300 text-[10px] font-bold transition cursor-pointer">' +
+        '+ ' + escapeHtmlSafe(i.name) +
+      '</button>'
+    ).join('');
+  }
 }
 
 function renderSivItemRows() {
@@ -12926,7 +13889,12 @@ function handleSaveManualSiv(event) {
     return;
   }
 
-  // Validate requested item definitions & warehouse existence
+  // Validate requested item definitions, dept recipe allowance, & warehouse existence
+  const role = getActiveSessionRole();
+  const forceShowAll = (role !== 'dept_head') && Boolean(document.getElementById('siv-show-all-toggle')?.checked);
+  const deptScope = getDepartmentAllowedInventoryItems(deptId);
+  const allowedIds = new Set((deptScope.items || []).map(x => x.id || cleanArabicItemText(x.name)));
+
   const stockErrors = [];
   validItems.forEach((it, idx) => {
     const inv = findMatchingInventoryItem(it.name);
@@ -12939,6 +13907,8 @@ function handleSaveManualSiv(event) {
 
     if (!inv) {
       stockErrors.push('• الخامة (' + it.name + '): غير مسجلة في المستودع الرئيسي إطلاقاً!');
+    } else if (!forceShowAll && !deptScope.isFallbackAll && !allowedIds.has(inv.id || cleanArabicItemText(inv.name))) {
+      stockErrors.push('• الخامة (' + inv.name + '): غير مخصصة لوصفات (' + deptName + ')! مسموح فقط بطلب الخامات المستخدمة في وصفات هذا القسم.');
     } else if (inv.qty <= 0) {
       stockErrors.push('• الخامة (' + inv.name + '): رصيدها الحالي في المستودع الرئيسي هو (0 ' + (inv.unit || 'كجم') + ')!');
     } else if (reqQty > inv.qty) {
@@ -13583,17 +14553,40 @@ function handleSaveRevenue(e) {
 // PWO Modal & Smart Unit Translation
 let activePwoUnit = 'bag'; // 'bag' | 'piece' | 'batch'
 
+function isWaterIngredientName(name) {
+  const n = cleanArabicItemText(name || '');
+  return n.includes('ماء') || n.includes('مياه') || n.includes('ثلج');
+}
+
 function toInventoryUnitQty(amount, recipeUnit, invUnit) {
   const amt = Number(amount) || 0;
   const rUnit = String(recipeUnit || 'كجم').trim();
   const iUnit = String(invUnit || 'كجم').trim();
-  if ((rUnit === 'جم' || rUnit === 'جرام' || rUnit === 'ج') && (iUnit === 'كجم' || iUnit === 'كيلو')) {
+  if ((rUnit === 'حبة' || rUnit === 'بيضة' || rUnit === 'بيضه') && (iUnit === 'كجم' || iUnit === 'كيلو')) {
+    return Number((amt * 0.05).toFixed(4)); // standard 50g per egg
+  }
+  if ((rUnit === 'جم' || rUnit === 'جرام' || rUnit === 'ج') && (iUnit === 'كجم' || iUnit === 'كيلو' || iUnit === 'لتر')) {
     return Number((amt / 1000).toFixed(4));
   }
-  if ((rUnit === 'كجم' || rUnit === 'كيلو') && (iUnit === 'جم' || iUnit === 'جرام' || iUnit === 'ج')) {
+  if ((rUnit === 'كجم' || rUnit === 'كيلو' || rUnit === 'لتر') && (iUnit === 'جم' || iUnit === 'جرام' || iUnit === 'ج')) {
     return Number((amt * 1000).toFixed(2));
   }
   return Number(amt.toFixed(4));
+}
+
+function isFlourIngredientName(name) {
+  const n = cleanArabicItemText(name || '');
+  if (!n || isWaterIngredientName(n)) return false;
+  if (n.includes('دقيق') || n.includes('طحين') || n.includes('جلوتين')) {
+    return !n.includes('شعير محمص');
+  }
+  if (n.includes('ابيض') && !n.includes('سكر') && !n.includes('بياض') && !n.includes('فلفل') && !n.includes('سمسم')) {
+    return true;
+  }
+  if (/(^|\s)بر(\s|$)/.test(n)) {
+    return true;
+  }
+  return false;
 }
 
 function getRecipeBaseFlourKg(recipe) {
@@ -13603,16 +14596,15 @@ function getRecipeBaseFlourKg(recipe) {
   let nonWaterDryKg = 0;
   ings.forEach(ing => {
     const n = String(ing.name || '');
-    const isWater = n.includes('ماء') || n.includes('مياه');
-    if (isWater) return;
+    if (isWaterIngredientName(n)) return;
     const kg = toInventoryUnitQty(ing.amount, ing.unit, 'كجم');
     nonWaterDryKg += kg;
-    if (n.includes('دقيق') || n.includes('طحين')) {
+    if (isFlourIngredientName(n)) {
       flourKg += kg;
     }
   });
   const base = flourKg > 0 ? flourKg : (nonWaterDryKg > 0 ? nonWaterDryKg : 10);
-  return Number(Math.max(0.1, base).toFixed(3));
+  return Number(Math.max(0.05, base).toFixed(3));
 }
 
 function setPwoActiveUnit(unit) {
@@ -13649,6 +14641,13 @@ function setPwoActiveUnit(unit) {
 
 function getRecipePackagingDefaults(recipe) {
   if (!recipe) return { piecesPerBag: 5, yieldPerBatch: 500, unitName: 'رغيف' };
+  if (recipe.yieldPerBatch && recipe.unitName) {
+    return {
+      piecesPerBag: Number(recipe.piecesPerBag) || 1,
+      yieldPerBatch: Number(recipe.yieldPerBatch) || 1,
+      unitName: recipe.unitName
+    };
+  }
   const name = (recipe.name || '').toLowerCase();
   const cat = (recipe.category || recipe.section || '').toLowerCase();
 
@@ -13656,13 +14655,25 @@ function getRecipePackagingDefaults(recipe) {
     return { piecesPerBag: 5, yieldPerBatch: 500, unitName: 'رغيف' };
   }
   if (name.includes('صامولي') || cat.includes('صامولي') || name.includes('فينو') || cat.includes('فينو')) {
-    return { piecesPerBag: 6, yieldPerBatch: 300, unitName: 'حبة صامولي' };
+    return { piecesPerBag: 5, yieldPerBatch: 235, unitName: 'حبة صامولي' };
+  }
+  if (name.includes('برجر') || cat.includes('برجر')) {
+    return { piecesPerBag: 5, yieldPerBatch: 235, unitName: 'حبة برجر' };
+  }
+  if (name.includes('جراميش') || cat.includes('جراميش')) {
+    return { piecesPerBag: 1, yieldPerBatch: 59, unitName: 'علبة (200ج)' };
+  }
+  if (name.includes('شابورة') || cat.includes('شابورة')) {
+    return { piecesPerBag: 1, yieldPerBatch: 39, unitName: 'علبة' };
+  }
+  if (name.includes('باتون') || cat.includes('باتون')) {
+    return { piecesPerBag: 1, yieldPerBatch: 50, unitName: 'علبة (300ج)' };
   }
   if (name.includes('توست') || cat.includes('توست')) {
-    return { piecesPerBag: 1, yieldPerBatch: 50, unitName: 'قالب توست' };
+    return { piecesPerBag: 1, yieldPerBatch: 25, unitName: 'قالب توست' };
   }
   if (name.includes('كرواسون') || cat.includes('كرواسون') || name.includes('فرنسي') || cat.includes('فرنسي')) {
-    return { piecesPerBag: 5, yieldPerBatch: 150, unitName: 'حبة كرواسون' };
+    return { piecesPerBag: 5, yieldPerBatch: 10, unitName: 'قطعة' };
   }
   if (name.includes('بيتزا') || cat.includes('بيتزا') || cat.includes('إيطالي')) {
     return { piecesPerBag: 1, yieldPerBatch: 100, unitName: 'قطعة بيتزا' };
@@ -13682,22 +14693,29 @@ function parseRecipeIngredients(rawText) {
   const items = [];
 
   parts.forEach(part => {
-    let match = part.match(/^([\d\.]+)\s*(?:جم|جرام|ج|كجم|كيلو|لتر|مل|ملم)?\s*(.+)$/);
+    let match = part.match(/^([\d\.]+)\s*(حبة|حبات|بيضة|قطعة|كجم|كيلو|لتر|جرام|جم|ملم|مل|ج)?\s+(.+)$/) ||
+                part.match(/^([\d\.]+)\s*(كجم|كيلو|لتر|جرام|جم|ملم|مل|ج)\s*(.+)$/);
     if (match) {
       const amount = parseFloat(match[1]);
-      let name = match[2].trim().replace(/^[\s\-_:]+|[\s\-_:]+$/g, '');
-      let unit = part.includes('كجم') || part.includes('كيلو') ? 'كجم' : (part.includes('لتر') ? 'لتر' : 'جم');
-      if (amount && name) {
+      const uToken = (match[2] || '').trim();
+      let name = match[3].trim().replace(/^[\s\-_:]+|[\s\-_:]+$/g, '');
+      let unit = (uToken === 'كجم' || uToken === 'كيلو') ? 'كجم' :
+                 (uToken === 'لتر') ? 'لتر' :
+                 (uToken === 'حبة' || uToken === 'حبات' || uToken === 'بيضة') ? 'حبة' : 'جم';
+      if (amount > 0 && name) {
         items.push({ name: name, amount: amount, unit: unit });
         return;
       }
     }
-    match = part.match(/^(.+?)\s*([\d\.]+)\s*(?:جم|جرام|ج|كجم|كيلو|لتر|مل|ملم)?$/);
+    match = part.match(/^(.+?)\s*([\d\.]+)\s*(حبة|حبات|بيضة|كجم|كيلو|لتر|جرام|جم|ملم|مل|ج)?$/);
     if (match) {
       let name = match[1].trim().replace(/^[\s\-_:]+|[\s\-_:]+$/g, '');
       const amount = parseFloat(match[2]);
-      let unit = part.includes('كجم') || part.includes('كيلو') ? 'كجم' : (part.includes('لتر') ? 'لتر' : 'جم');
-      if (amount && name) {
+      const uToken = (match[3] || '').trim();
+      let unit = (uToken === 'كجم' || uToken === 'كيلو') ? 'كجم' :
+                 (uToken === 'لتر') ? 'لتر' :
+                 (uToken === 'حبة' || uToken === 'حبات' || uToken === 'بيضة') ? 'حبة' : 'جم';
+      if (amount > 0 && name) {
         items.push({ name: name, amount: amount, unit: unit });
         return;
       }
@@ -13713,8 +14731,8 @@ function cleanArabicItemText(str) {
   return String(str).trim().toLowerCase()
     .replace(/[ًٌٍَُِّْ]/g, '')
     .replace(/[أإآ]/g, 'ا')
-    .replace(/ة\b/g, 'ه')
-    .replace(/ى\b/g, 'ي');
+    .replace(/ة/g, 'ه')
+    .replace(/ى(?=\s|$)/g, 'ي');
 }
 
 function findMatchingItemInList(list, name) {
@@ -13727,31 +14745,104 @@ function findMatchingItemInList(list, name) {
   let match = list.find(i => i.id === raw || cleanArabicItemText(i.name) === n || cleanArabicItemText(i.name) === nNoAl);
   if (match) return match;
 
-  // 2. Starts with / prefix
-  match = list.find(i => {
-    const iname = cleanArabicItemText(i.name);
-    const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
-    return iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl) ||
-           iname.includes(' ' + n) || iname.includes(' ' + nNoAl) ||
-           n.includes(' ' + iname) || n.includes(' ' + inameNoAl);
-  });
-  if (match) return match;
-
-  // 3. Substring match
-  match = list.find(i => {
-    const iname = cleanArabicItemText(i.name);
-    const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
-    return iname.includes(nNoAl) || nNoAl.includes(inameNoAl);
-  });
-  if (match) return match;
-
-  // 4. Keyword heuristic
-  const keywords = ['دقيق', 'طحين', 'خميرة', 'سكر', 'ملح', 'زبدة', 'حليب', 'سمسم', 'زعتر', 'زيت', 'قشقوان', 'حلوم', 'عكاوي', 'شوكولاتة', 'صلصة', 'محسن', 'بيض'];
-  for (const kw of keywords) {
-    if (n.includes(kw)) {
-      match = list.find(i => cleanArabicItemText(i.name).includes(kw));
-      if (match) return match;
+  // 2. Canonical bakery ingredient mapping (prevents false collisions like بر -> حبة البركة or زيت -> زيتون)
+  const findByTargets = (targets) => {
+    for (const t of targets) {
+      const ct = cleanArabicItemText(t);
+      const found = list.find(i => cleanArabicItemText(i.name).includes(ct));
+      if (found) return found;
     }
+    return null;
+  };
+
+  if (n.includes('سم القصيم') || n.includes('صم القصيم')) return findByTargets(['صم القصيم']);
+  if (n.includes('خلطه السكر')) return findByTargets(['خلطه السكر']);
+  if (n.includes('شعير محمص') || n.includes('مولت')) return findByTargets(['شعير محمص']);
+  if (n.includes('دقيق الشعير')) return findByTargets(['دقيق الشعير']);
+  if (n.includes('نخاله')) return findByTargets(['نخاله القمح']);
+  if (n.includes('دقيق فوم فاخر') || n.includes('دقيق كويتي')) return findByTargets(['فوم فاخر']);
+  if (n.includes('t55') || n.includes('نوع 55') || n.includes('55t') || n.includes('55 او 65')) return findByTargets(['t55']);
+  if (n.includes('t45') || n.includes('نوع 45')) return findByTargets(['t45']);
+  if (n.includes('t00') || n.includes('نوع 65')) return findByTargets(['نوع 65']);
+  if (n.includes('دقيق القمح')) return findByTargets(['القمح الكامل الفرنسي']);
+  if (n.includes('دقيق اللوز') || n.includes('الموند بودر') || n.includes('بودره لوز')) return findByTargets(['دقيق اللوز']);
+  if (n.includes('دقيق الشوفان')) return findByTargets(['دقيق الشوفان']);
+  if (n.includes('جلوتين')) return findByTargets(['جلوتين القمح']);
+  if (n === 'بر' || n === 'دقيق بر') return findByTargets(['دقيق بر كامل']);
+  if (n === 'ابيض' || n === 'دقيق ابيض' || n === 'دقيق' || n.includes('دقيق فوم عادي')) return findByTargets(['دقيق فوم عادي']);
+
+  if (n.includes('خميره طبيعيه') || n.includes('ساوردو') || n.includes('سوردو') || n.includes('بوليش') || n.includes('فيرمنت') || n.includes('عجينه مخمره')) {
+    return findByTargets(['خميره طبيعيه']);
+  }
+  if (n.includes('خميره')) return findByTargets(['خميره فوريه جافه']);
+  if (n.includes('مغمق')) return findByTargets(['مغمق خبز']);
+  if (n.includes('محسن')) return findByTargets(['محسن خبز']);
+  if (n.includes('بيكنج')) return findByTargets(['بيكنج بودر']);
+
+  if (n.includes('سكر بني') || n.includes('سكربني')) return findByTargets(['سكر بني']);
+  if (n.includes('اكسيليتول')) return findByTargets(['اكسيليتول']);
+  if (n.includes('سكر')) return findByTargets(['سكر ابيض ناعم']);
+  if (n.includes('ملح')) return findByTargets(['ملح طعام ناعم']);
+
+  if (n.includes('زيت زيتون') || n.includes('زيت الزيتون')) return findByTargets(['زيت زيتون بكر']);
+  if (n.includes('زيتون')) return findByTargets(['زيتون مفروم']);
+  if (n.includes('زيت') || n.includes('نباتي')) return findByTargets(['زيت نباتي']);
+
+  if (n.includes('زبده تبنيط') || n.includes('توريق')) return findByTargets(['زبده تبنيط وتوريق']);
+  if (n.includes('زبده') || n.includes('ذبده')) return findByTargets(['زبده طبيعيه']);
+
+  if (n.includes('حليب بودر') || n.includes('بودره الحليب')) return findByTargets(['حليب بودره']);
+  if (n.includes('ويبد كريم')) return findByTargets(['كريمه خفق']);
+  if (n.includes('حليب') || n.includes('لبن فريش')) return findByTargets(['حليب طازج سائل']);
+
+  if (n.includes('بياض بيض')) return findByTargets(['بياض بيض']);
+  if (n.includes('بيض')) return findByTargets(['بيض طازج']);
+
+  if (n.includes('لبنه') || n.includes('لبنا')) return findByTargets(['لبنه طازجه']);
+  if (n.includes('لب دوار الشمس') || n.includes('بذور دوار الشمس')) return findByTargets(['لب دوار الشمس']);
+  if (n.includes('بذور الكتان') || n.includes('كتان')) return findByTargets(['بذور الكتان']);
+  if (n.includes('شوفان')) return findByTargets(['شوفان']);
+  if (n.includes('حلوم')) return findByTargets(['جبنه حلوم']);
+  if (n.includes('فيتا')) return findByTargets(['جبنه فيتا']);
+  if (n.includes('موتزاريلا') || n.includes('موتزليلا')) return findByTargets(['جبنه موتزاريلا']);
+  if (n.includes('كريمي') || n.includes('جبنه كريم')) return findByTargets(['جبنه كريمي']);
+  if (n.includes('قشقوان')) return findByTargets(['جبنه قشقوان']);
+  if (n.includes('عكاوي')) return findByTargets(['جبنه عكاوي']);
+
+  if (n.includes('شوكولاته بالحليب') || n.includes('شوكلت')) return findByTargets(['شوكولاته بالحليب']);
+  if (n.includes('نوتيلا')) return findByTargets(['نوتيلا']);
+  if (n.includes('كراميل')) return findByTargets(['كراميل صوص']);
+  if (n.includes('بلوبيري') || n.includes('بلو بيري')) return findByTargets(['بلوبيري']);
+  if (n.includes('بيستو')) return findByTargets(['صوص البيستو']);
+  if (n.includes('طحينه')) return findByTargets(['طحينه']);
+  if (n.includes('بيستاشيو') || n.includes('بيستسيو') || n.includes('فستق')) return findByTargets(['بيستاشيو']);
+  if (n.includes('جوز هند')) return findByTargets(['جوز هند']);
+  if (n.includes('زانثان')) return findByTargets(['صمغ الزانثان']);
+  if (n.includes('طماطم')) return findByTargets(['طماطم شيري']);
+  if (n.includes('تمر') || n.includes('تامر')) return findByTargets(['تمر معجون']);
+  if (n.includes('زعتر') || n.includes('زهتر')) return findByTargets(['زعتر بلدي']);
+  if (n.includes('سمسم')) return findByTargets(['سمسم محمص']);
+  if (n.includes('شمر')) return findByTargets(['شمر']);
+  if (n.includes('كمون')) return findByTargets(['كمون']);
+  if (n.includes('هيل')) return findByTargets(['هيل مطحون']);
+  if (n.includes('فانيليا')) return findByTargets(['فانيليا']);
+  if (n.includes('حبه البركه') || n.includes('بركه')) return findByTargets(['حبه البركه']);
+
+  // 3. Starts with / strict word-bounded prefix fallback
+  match = list.find(i => {
+    const iname = cleanArabicItemText(i.name);
+    const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
+    return iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl);
+  });
+  if (match) return match;
+
+  // 4. Whole-phrase containment fallback (minimum length 3 chars to avoid noise)
+  if (nNoAl.length >= 3) {
+    match = list.find(i => {
+      const iname = cleanArabicItemText(i.name);
+      return iname.includes(nNoAl) || nNoAl.includes(iname);
+    });
+    if (match) return match;
   }
 
   return null;
@@ -13917,29 +15008,33 @@ function onModalPwoRecipeChange() {
   const recipe = recipes.find(r => r.id === recipeId);
 
   const defaults = getRecipePackagingDefaults(recipe);
+  const baseKg = getRecipeBaseFlourKg(recipe);
 
   const packInput = document.getElementById('modal-pwo-pieces-per-bag');
   const yieldInput = document.getElementById('modal-pwo-yield-per-batch');
   const packLabel = document.getElementById('pwo-pack-label');
   const yieldLabel = document.getElementById('pwo-yield-label');
   const pieceBadge = document.getElementById('pwo-piece-unit-badge');
+  const baseInfoEl = document.getElementById('pwo-recipe-base-info');
 
   if (packInput) packInput.value = defaults.piecesPerBag;
   if (yieldInput) yieldInput.value = defaults.yieldPerBatch;
   if (packLabel) packLabel.innerText = defaults.piecesPerBag + ' ' + defaults.unitName + '/كيس';
   if (yieldLabel) yieldLabel.innerText = defaults.yieldPerBatch + ' ' + defaults.unitName + '/عجنة';
   if (pieceBadge) pieceBadge.innerText = defaults.unitName;
+  if (baseInfoEl && recipe) {
+    baseInfoEl.classList.remove('hidden');
+    const baseBagsOneBatch = Math.max(1, Math.round(defaults.yieldPerBatch / (defaults.piecesPerBag || 1)));
+    baseInfoEl.innerText = '⚖️ معيار العجنة الواحدة لهذه الوصفة: ' + baseKg + ' كجم دقيق ≈ ' + baseBagsOneBatch + ' كيس (' + defaults.yieldPerBatch + ' ' + defaults.unitName + ')' + (recipe.notes ? ' — ' + recipe.notes : '') + ' • أدخل الوزن المطلوب (مثلاً 20 أو 25 كجم) لتتعادل كل الجرامات تلقائياً!';
+  }
 
   const bagsInput = document.getElementById('modal-pwo-bags');
   if (bagsInput) {
-    if (recipe && (recipe.name.includes('توست') || recipe.name.includes('صامولي'))) {
-      bagsInput.value = 500;
-    } else {
-      bagsInput.value = 1000;
-    }
+    const oneBatchBags = Math.max(1, Math.round(defaults.yieldPerBatch / (defaults.piecesPerBag || 1)));
+    bagsInput.value = oneBatchBags;
   }
 
-  onPwoBagsChange(bagsInput ? bagsInput.value : 1000);
+  onPwoBagsChange(bagsInput ? bagsInput.value : 100);
   if (recipe) {
     updatePwoSalesForecasting(recipe.name);
   }
@@ -13953,17 +15048,11 @@ function calculateMaxFeasibleProduction(recipe, piecesPerBag, yieldPerBatch, dep
   let bottleneckIng = null;
 
   baseIngredients.forEach(ing => {
-    const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
-    if (isWater) return;
+    if (isWaterIngredientName(ing.name)) return;
+    if (ing.unit === 'وحدة' && (!ing.amount || ing.amount === 1) && String(ing.name).split(/\s+/).length > 3) return;
 
-    let reqPerBatch = ing.amount;
-    let unit = ing.unit;
-    if (unit === 'جم' && reqPerBatch >= 1000) {
-      reqPerBatch = reqPerBatch / 1000;
-      unit = 'كجم';
-    } else if (unit === 'جم') {
-      reqPerBatch = reqPerBatch / 1000;
-    }
+    let reqPerBatch = toInventoryUnitQty(ing.amount, ing.unit, 'كجم');
+    let unit = 'كجم';
 
     const inv = deptId ? findDeptInventoryItem(deptId, ing.name) : findMatchingInventoryItem(ing.name);
     const availableStock = inv ? toInventoryUnitQty(inv.qty || 0, inv.unit || unit, unit) : 0;
@@ -14068,7 +15157,8 @@ function updateModalRecipePreview() {
   const rows = [];
 
   baseIngredients.forEach(ing => {
-    const isWater = ing.name.includes('ماء') || ing.name.includes('مياه');
+    if (ing.unit === 'وحدة' && (!ing.amount || ing.amount === 1) && String(ing.name).split(/\s+/).length > 3) return;
+    const isWater = isWaterIngredientName(ing.name);
     const rawScaled = ing.amount * multiplier;
     const rawUnit = ing.unit || 'كجم';
 
@@ -14078,7 +15168,7 @@ function updateModalRecipePreview() {
 
     // Exact quantity in inventory unit (so 200g compared against kg inventory = 0.200 kg, NEVER 200 kg!)
     const invQtyNeeded = toInventoryUnitQty(rawScaled, rawUnit, invUnit);
-    const displayGrams = rawUnit === 'جم' ? Number(rawScaled.toFixed(1)) : (rawUnit === 'كجم' ? Number((rawScaled * 1000).toFixed(1)) : null);
+    const displayGrams = rawUnit === 'جم' ? Number(rawScaled.toFixed(1)) : (rawUnit === 'كجم' ? Number((rawScaled * 1000).toFixed(1)) : (rawUnit === 'حبة' ? Number((rawScaled * 50).toFixed(1)) : null));
 
     let displayAmount = Number(rawScaled.toFixed(2));
     let displayUnit = rawUnit;
@@ -16088,7 +17178,7 @@ function executePwoSivDeduction(order, silent) {
   const deficits = [];
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
-      const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+      const isWater = isWaterIngredientName(ing.name);
       if (isWater) return;
 
       const deptItem = findDeptInventoryItem(deptId, ing.name);
@@ -16121,7 +17211,7 @@ function executePwoSivDeduction(order, silent) {
 
   if (itemsToDeduct && itemsToDeduct.length > 0) {
     itemsToDeduct.forEach(ing => {
-      const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
+      const isWater = isWaterIngredientName(ing.name);
       if (isWater) return;
       const deptItem = findDeptInventoryItem(deptId, ing.name);
       if (deptItem) {
