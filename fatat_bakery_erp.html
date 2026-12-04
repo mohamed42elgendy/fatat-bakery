@@ -56,13 +56,13 @@
     .hidden {
       display: none !important;
     }
-    .erp-sticky-header {
-      position: relative;
+    #app-lock-header {
+      position: static !important;
+      top: auto !important;
     }
-    @media (min-width: 1200px) and (min-height: 780px) {
-      .erp-sticky-header {
-        position: sticky;
-        top: 0;
+    @media (max-width: 639px) {
+      .mobile-collapse-closed {
+        display: none !important;
       }
     }
     body {
@@ -112,49 +112,65 @@
   <!-- ======================================================== -->
   <!-- TOP EXECUTIVE BAR & MONTH / YEAR CONTROLS                -->
   <!-- ======================================================== -->
-  <header id="app-lock-header" style="display:none;" class="hidden bg-white border-b border-slate-200 erp-sticky-header z-40 shadow-xs">
+  <header id="app-lock-header" style="display:none; position:static;" class="hidden bg-white border-b border-slate-200 z-40 shadow-xs">
     
     <!-- Upper Line: Brand, Mobile Camera Snap, Executive Identity -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 border-b border-slate-100 flex-wrap">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-100 flex-wrap">
       
       <!-- Brand & Name -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-amber-500/20">
-          <i class="fa-solid fa-wheat-awn text-xl"></i>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-amber-500/20">
+          <i class="fa-solid fa-wheat-awn text-lg sm:text-xl"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+            <h1 class="text-sm sm:text-lg font-black text-slate-900 tracking-tight">
               مصنع مخبوزات فتات
             </h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-              V4.0 ذكي بالجوال
+            <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              V4.5 (هيدر متحرك)
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 font-medium">
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
             👑 تصميم وإشراف: <strong class="text-amber-800">مستر محمد الجندي</strong> (مدير تشغيل إقليمي)
           </p>
         </div>
       </div>
 
+      <!-- Mobile Quick Toggle for Controls & Approval Strip -->
+      <div class="flex sm:hidden items-center gap-1.5">
+        <button type="button" id="btn-mobile-header-toggle" onclick="toggleMobileHeaderControls()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-black border border-slate-300 flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-sliders text-amber-600"></i>
+          <span id="mobile-header-toggle-label">التحكم والاعتماد ▾</span>
+        </button>
+        <button onclick="forceRefreshAppCache()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق وتفريغ الكاش">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+      </div>
+
       <!-- Quick Mobile Camera Snap & App Install Buttons -->
-        <div class="flex items-center gap-2">
-          <button id="btn-install-pwa" onclick="installPwaApp()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition transform active:scale-95" title="تثبيت التطبيق على الجوال">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="btn-install-pwa" onclick="installPwaApp()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-[11px] sm:text-xs font-black flex items-center gap-1.5 shadow-sm transition transform active:scale-95" title="تثبيت التطبيق على الجوال">
             <i class="fa-solid fa-mobile-screen-button"></i>
             <span class="hidden sm:inline">📱 تثبيت التطبيق</span>
           </button>
-          <button id="btn-gemini-purchase-bridge" onclick="openGeminiPurchaseBridge()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition transform active:scale-95 animate-pulse" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
-            <i class="fa-solid fa-sparkles text-base"></i>
-            <span>🤖 تفريغ فاتورة مشتريات (Gemini)</span>
+          <button id="btn-gemini-purchase-bridge" onclick="openGeminiPurchaseBridge()" class="px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-[11px] sm:text-sm font-black flex items-center gap-1.5 sm:gap-2 shadow-md transition transform active:scale-95" title="تفريغ فاتورة مشتريات وتوريدها للمخزن الرئيسي فوراً">
+            <i class="fa-solid fa-sparkles text-sm sm:text-base"></i>
+            <span>🤖 تفريغ فاتورة (Gemini)</span>
           </button>
-          <button id="btn-cloud-sync-status" onclick="openCloudSyncModal()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="ربط ومزامنة البيانات بين الجوال والكمبيوتر">
+          <button id="btn-cloud-sync-status" onclick="openCloudSyncModal()" class="px-2.5 sm:px-3 py-1.5 sm:py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] sm:text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="ربط ومزامنة البيانات بين الجوال والكمبيوتر">
             <i class="fa-solid fa-cloud-arrow-up text-amber-600"></i>
             <span id="cloud-sync-btn-label">☁️ مزامنة الأجهزة</span>
           </button>
-          <button onclick="forceRefreshAppCache()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق وتفريغ الكاش">
+          <button onclick="forceRefreshAppCache()" class="hidden sm:inline-flex p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تحديث التطبيق وتفريغ الكاش">
             <i class="fa-solid fa-arrows-rotate"></i>
           </button>
-        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible on mobile (<640px) so mobile shows 80%+ screen immediately -->
+    <div id="mobile-header-details" class="mobile-collapse-closed">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
 
         <!-- Month & Year Controls (الشهور والسنين) -->
       <div class="flex items-center gap-1.5 bg-amber-50/70 p-1.5 rounded-2xl border border-amber-200/80 shadow-xs">
@@ -237,12 +253,11 @@
           <i class="fa-solid fa-trash-can ml-1"></i>تصفير
         </button>
       </div>
-
-    </div>
+      </div>
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V3.2 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.5 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -273,6 +288,7 @@
           <span id="top-badge-dept-receipt" class="px-1.5 py-0.5 rounded-full bg-white text-emerald-900 text-[10px] font-mono">0</span>
         </button>
       </div>
+    </div>
     </div>
 
   </header>
@@ -19979,15 +19995,41 @@ function closeInstallGuideModal() {
   if (m) m.classList.add('hidden');
 }
 
-// Register Service Worker
+// Mobile Header Collapsible Toggle + Aggressive Stale Cache Cleanup
+function toggleMobileHeaderControls() {
+  const details = document.getElementById('mobile-header-details');
+  const lbl = document.getElementById('mobile-header-toggle-label');
+  if (!details) return;
+  const isClosed = details.classList.contains('mobile-collapse-closed');
+  if (isClosed) {
+    details.classList.remove('mobile-collapse-closed');
+    if (lbl) lbl.textContent = 'إخفاء التحكم ▴';
+  } else {
+    details.classList.add('mobile-collapse-closed');
+    if (lbl) lbl.textContent = 'التحكم والاعتماد ▾';
+  }
+}
+
+if ('caches' in window) {
+  caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {});
+}
+
+// Register Service Worker & purge legacy stale GitHub Pages / PWA caches automatically
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(reg => {
-        console.log('Fatat Bakery SW registered successfully:', reg.scope);
-        try { reg.update(); } catch(e) {}
-      })
-      .catch(err => console.log('Fatat Bakery SW registration failed:', err));
+  window.addEventListener('load', async () => {
+    try {
+      const hadController = !!navigator.serviceWorker.controller;
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) {
+        try { await r.unregister(); } catch(_) {}
+      }
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V45')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V45', '1');
+        window.location.reload();
+        return;
+      }
+      navigator.serviceWorker.register('./service-worker.js?v=45').catch(() => {});
+    } catch (e) {}
   });
 }
 
