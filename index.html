@@ -13216,7 +13216,7 @@ function addStockToDeptInventory(deptIdOrName, itemName, qty, unit, unitCost, pa
     const oldQty = Number(existing.qty || 0);
     const oldVal = oldQty * Number(existing.unitCost || 0);
     const newVal = addedInUnit * cost;
-    const totalQty = Number((oldQty + addedInUnit).toFixed(3));
+    const totalQty = Number((oldQty + addedInUnit).toFixed(4));
     existing.qty = totalQty;
     if (totalQty > 0 && cost > 0) {
       existing.unitCost = Number(((oldVal + newVal) / totalQty).toFixed(2));
@@ -13231,7 +13231,7 @@ function addStockToDeptInventory(deptIdOrName, itemName, qty, unit, unitCost, pa
   const created = {
     id: 'DI-' + resolveDeptId(deptIdOrName) + '-' + Date.now() + '-' + (list.length + 1),
     name: itemName,
-    qty: Number(addQty.toFixed(3)),
+    qty: Number(addQty.toFixed(4)),
     unit: cleanUnit,
     unitCost: cost,
     parQty: Number(defaultPar.toFixed(2)),
@@ -13913,7 +13913,7 @@ function openDeptPwoDetailModal(pwoId) {
     const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', targetUnit);
     const deptQty = deptItem ? Number(deptItem.qty || 0) : 0;
     const centralQty = centralItem ? toInventoryUnitQty(centralItem.qty || 0, centralItem.unit || targetUnit, targetUnit) : 0;
-    const sufficient = isWater || (deptItem && deptQty >= reqQty);
+    const sufficient = isWater || (deptItem && (deptQty + 1e-6) >= reqQty);
     if (!sufficient) hasDeptShortage = true;
 
     const statusBadge = sufficient
@@ -14021,15 +14021,14 @@ function requestShortageSivForPwo(pwoId) {
   const prefill = [];
 
   required.forEach(ing => {
-    const isWater = ing.name && (ing.name.includes('ماء') || ing.name.includes('مياه'));
-    if (isWater) return;
+    if (isWaterIngredientName(ing.name)) return;
     const centralInv = findMatchingInventoryItem(ing.name);
     const deptItem = findDeptInventoryItem(deptId, ing.name);
     const unit = centralInv ? (centralInv.unit || 'كجم') : (ing.unit || 'كجم');
     const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', unit);
     const haveDept = deptItem ? toInventoryUnitQty(deptItem.qty || 0, deptItem.unit || unit, unit) : 0;
     const deficitRaw = Math.max(0, reqQty - haveDept);
-    const deficit = deficitRaw > 0 ? Number((Math.ceil(deficitRaw * 1000) / 1000).toFixed(3)) : 0;
+    const deficit = deficitRaw > 1e-6 ? Number((Math.ceil((deficitRaw - 1e-9) * 10000) / 10000).toFixed(4)) : 0;
     if (deficit > 0) {
       const unitCost = centralInv ? Number(centralInv.unitCost || 0) : 0;
       prefill.push({
@@ -15123,7 +15122,7 @@ function confirmChefSivReceipt(sivId) {
     const inv = findMatchingInventoryItem(it.name);
     if (inv) {
       const deductAmt = toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم');
-      inv.qty = Number(Math.max(0, Number(inv.qty || 0) - deductAmt).toFixed(3));
+      inv.qty = Number(Math.max(0, Number(inv.qty || 0) - deductAmt).toFixed(4));
       const uCost = Number(inv.unitCost || it.unitCost || 0);
 
       if (isShowroomTarget) {
@@ -15580,15 +15579,15 @@ function toInventoryUnitQty(amount, recipeUnit, invUnit) {
   const rUnit = String(recipeUnit || 'كجم').trim();
   const iUnit = String(invUnit || 'كجم').trim();
   if ((rUnit === 'حبة' || rUnit === 'بيضة' || rUnit === 'بيضه') && (iUnit === 'كجم' || iUnit === 'كيلو')) {
-    return Number((amt * 0.05).toFixed(4)); // standard 50g per egg
+    return Number((amt * 0.05).toFixed(6)); // standard 50g per egg
   }
   if ((rUnit === 'جم' || rUnit === 'جرام' || rUnit === 'ج') && (iUnit === 'كجم' || iUnit === 'كيلو' || iUnit === 'لتر')) {
-    return Number((amt / 1000).toFixed(4));
+    return Number((amt / 1000).toFixed(6));
   }
   if ((rUnit === 'كجم' || rUnit === 'كيلو' || rUnit === 'لتر') && (iUnit === 'جم' || iUnit === 'جرام' || iUnit === 'ج')) {
-    return Number((amt * 1000).toFixed(2));
+    return Number((amt * 1000).toFixed(3));
   }
-  return Number(amt.toFixed(4));
+  return Number(amt.toFixed(6));
 }
 
 function isFlourIngredientName(name) {
@@ -15821,11 +15820,16 @@ function findMatchingItemInList(list, name) {
   if (n.includes('حليب') || n.includes('لبن فريش')) return findByTargets(['حليب طازج سائل']);
 
   if (n.includes('بياض بيض')) return findByTargets(['بياض بيض']);
-  if (n.includes('بيض')) return findByTargets(['بيض طازج']);
+  if (/(?:^|\s)(?:بيض|البيض|بيضه)(?:\s|$)/.test(n)) return findByTargets(['بيض طازج']);
 
   if (n.includes('لبنه') || n.includes('لبنا')) return findByTargets(['لبنه طازجه']);
   if (n.includes('بذور الكتان') || n.includes('كتان')) return findByTargets(['بذور الكتان']);
-  if (n.includes('شوفان')) return findByTargets(['شوفان']);
+  if (n.includes('شوفان') && !n.includes('دقيق الشوفان')) {
+    return list.find(i => {
+      const c = cleanArabicItemText(i.name);
+      return c.includes('رقائق شوفان') || (c.includes('شوفان') && !c.includes('دقيق'));
+    }) || null;
+  }
   if (n.includes('حلوم')) return findByTargets(['جبنه حلوم']);
   if (n.includes('فيتا')) return findByTargets(['جبنه فيتا']);
   if (n.includes('موتزاريلا') || n.includes('موتزليلا')) return findByTargets(['جبنه موتزاريلا']);
@@ -16054,7 +16058,7 @@ function computePwoRowMetrics(row, deptRecipesPool) {
     recipe,
     recipeId: recipe.id,
     recipeName: recipe.name,
-    multiplier: Number(batches.toFixed(3)),
+    multiplier: Number(batches.toFixed(6)),
     bags,
     pieces,
     kgWeight,
@@ -16364,7 +16368,7 @@ function requestShortageSivFromPwoDraft() {
     const reqInUnit = toInventoryUnitQty(r.amount, r.unit || 'كجم', unit);
     const haveInUnit = toInventoryUnitQty(r.deptStock || 0, r.unit || 'كجم', unit);
     const rawDiff = Math.max(0, reqInUnit - haveInUnit);
-    const deficit = rawDiff > 0 ? Number((Math.ceil(rawDiff * 1000) / 1000).toFixed(3)) : 0;
+    const deficit = rawDiff > 1e-6 ? Number((Math.ceil((rawDiff - 1e-9) * 10000) / 10000).toFixed(4)) : 0;
     if (deficit > 0) {
       const unitCost = centralInv ? Number(centralInv.unitCost || 0) : Number(r.unitCost || 0);
       prefill.push({
@@ -16466,9 +16470,9 @@ function updateModalRecipePreview() {
         });
       }
       const entry = aggMap.get(aggKey);
-      entry.amount = Number((entry.amount + invQtyNeeded).toFixed(4));
+      entry.amount = Number((entry.amount + invQtyNeeded).toFixed(6));
       if (entry.displayGrams !== null && displayGrams !== null) {
-        entry.displayGrams = Number((entry.displayGrams + displayGrams).toFixed(1));
+        entry.displayGrams = Number((entry.displayGrams + displayGrams).toFixed(2));
       } else if (displayGrams === null) {
         entry.displayGrams = null;
       }
@@ -16478,14 +16482,14 @@ function updateModalRecipePreview() {
 
   const rows = [];
   aggMap.forEach(entry => {
-    entry.amount = Number(entry.amount.toFixed(3));
+    entry.amount = Number(entry.amount.toFixed(6));
     if (entry.isWater) {
       entry.hasDeptStock = true;
       entry.hasCentralStock = true;
       entry.isSufficient = true;
     } else {
-      entry.hasDeptStock = entry.deptStock >= entry.amount && entry.deptStock > 0;
-      entry.hasCentralStock = entry.stock >= entry.amount && entry.stock > 0;
+      entry.hasDeptStock = (entry.deptStock + 1e-6) >= entry.amount && entry.deptStock > 0;
+      entry.hasCentralStock = (entry.stock + 1e-6) >= entry.amount && entry.stock > 0;
       entry.isSufficient = entry.hasDeptStock || entry.hasCentralStock;
     }
     entry.displayAmount = entry.amount;
@@ -16627,7 +16631,7 @@ function updateModalRecipePreview() {
 
   rows.forEach(r => {
     const qtyLabel = (r.displayGrams !== null && r.displayGrams !== undefined)
-      ? (r.displayGrams.toLocaleString() + ' جم (' + Number((r.displayGrams / 1000).toFixed(3)) + ' كجم)')
+      ? (r.displayGrams.toLocaleString() + ' جم (' + Number((r.displayGrams / 1000).toFixed(4)) + ' كجم)')
       : (r.amount.toLocaleString() + ' ' + r.unit);
     const deptCell = r.isWater ? 'متوفر دائم' : ('<span class="font-black ' + (r.hasDeptStock ? 'text-emerald-700' : 'text-rose-700') + '">' + (r.deptStock || 0) + ' ' + escapeHtmlSafe(r.unit) + '</span>');
     const centralCell = r.isWater ? 'متوفر دائم' : ('<span class="font-bold ' + (r.hasCentralStock ? 'text-teal-700' : 'text-rose-600') + '">' + (r.stock || 0).toLocaleString() + ' ' + escapeHtmlSafe(r.unit) + '</span>');
@@ -18704,7 +18708,7 @@ function executePwoSivDeduction(order, silent) {
       const reqQty = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', unit);
       const deptHave = deptItem ? Number(deptItem.qty || 0) : 0;
 
-      if (!deptItem || deptHave < reqQty) {
+      if (!deptItem || (deptHave + 1e-6) < reqQty) {
         deficits.push('• ' + ing.name + ': المطلوب ' + reqQty + ' ' + unit + ' | المتاح بمخزون (' + deptName + '): ' + deptHave + ' ' + unit);
       }
     });
@@ -18734,7 +18738,7 @@ function executePwoSivDeduction(order, silent) {
       const deptItem = findDeptInventoryItem(deptId, ing.name);
       if (deptItem) {
         const deductAmt = toInventoryUnitQty(ing.amount, ing.unit || 'كجم', deptItem.unit || 'كجم');
-        deptItem.qty = Number(Math.max(0, Number(deptItem.qty || 0) - deductAmt).toFixed(3));
+        deptItem.qty = Number(Math.max(0, Number(deptItem.qty || 0) - deductAmt).toFixed(4));
         const cost = Number((deductAmt * Number(deptItem.unitCost || 0)).toFixed(2));
         totalCost += cost;
         deptDeductionLog.push({
