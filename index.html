@@ -7904,7 +7904,9 @@ function loadStateFromStorage() {
       }
       ensureAppStateArrays(appState);
       ensurePinDefaults();
-      syncMasterCatalogIntoAppState();
+      if (syncMasterCatalogIntoAppState() && !appState._isDefaultSeed) {
+        try { localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState)); } catch (_) {}
+      }
       if (!appState.selectedYear) appState.selectedYear = 2026;
       if (!appState.selectedMonth) appState.selectedMonth = 11;
     } catch (e) {
@@ -9280,8 +9282,11 @@ function smartMergeIncomingState(incoming, isAuthoritativePull) {
   if (incomingIsNewer && incoming.deptPins && typeof incoming.deptPins === 'object') {
     appState.deptPins = { ...(appState.deptPins || {}), ...incoming.deptPins };
   }
-  if (incoming._catalogVersion) {
-    appState._catalogVersion = Math.max(Number(appState._catalogVersion || 0), Number(incoming._catalogVersion || 0));
+  const incCatVer = Number(incoming._catalogVersion || 0);
+  if (incCatVer > 0 && incCatVer < MASTER_CATALOG_VERSION && (incomingIsNewer || mirrorExact)) {
+    appState._catalogVersion = incCatVer;
+  } else if (incoming._catalogVersion) {
+    appState._catalogVersion = Math.max(Number(appState._catalogVersion || 0), incCatVer);
   }
   if (incoming._resetEpoch) {
     appState._resetEpoch = Math.max(Number(appState._resetEpoch || 0), Number(incoming._resetEpoch || 0));
@@ -9676,6 +9681,7 @@ async function syncCloudNow(interactive) {
     const remoteResetNewer = !!(remote && Number(remote._resetEpoch || 0) > Number(appState._resetEpoch || 0));
     const keepRole = (typeof activeSessionState !== 'undefined' && activeSessionState && activeSessionState.role) ? activeSessionState.role : appState.role;
 
+    const remoteOldCatalog = !remote || Number(remote._catalogVersion || 0) < MASTER_CATALOG_VERSION;
     if (remote && (remote.inventory || remote.purchases) && (localIsSeed || remoteResetNewer || (remoteTs > lastMergedRemoteTs && remoteTs > localTs))) {
       if (localIsSeed || remoteResetNewer) {
         appState = remote;
@@ -9697,12 +9703,14 @@ async function syncCloudNow(interactive) {
       if (logEl) logEl.textContent = '⚡ تم استلام تحديث لحظي مباشر من جهاز آخر (' + new Date().toLocaleTimeString('ar-EG') + ')';
       showSuccessNotice('🔄 وصل تحديث تلقائي مباشر!', 'تم تحديث الأذون والمبيعات والأرصدة لحظياً على شاشتك.');
       if (upgradedCatalog && !isReadOnlyOwner()) {
-        appState._lastUpdatedAt = Date.now();
+        appState._lastUpdatedAt = Math.max(Date.now(), remoteTs + 1);
         localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
         hasPendingCloudPush = true;
       }
-    } else if ((!remote || localTs > remoteTs) && !localIsSeed) {
-      if (!appState._lastUpdatedAt) appState._lastUpdatedAt = Date.now();
+    } else if ((!remote || localTs > remoteTs || (remoteOldCatalog && Number(appState._catalogVersion || 0) >= MASTER_CATALOG_VERSION && !isReadOnlyOwner())) && !localIsSeed) {
+      if (!appState._lastUpdatedAt || remoteOldCatalog) {
+        appState._lastUpdatedAt = Math.max(Date.now(), remoteTs + 1);
+      }
       localStorage.setItem('FATAT_ERP_STATE_V3', JSON.stringify(appState));
       await pushStateToCloud(cfg);
       hasDirtyLocalChanges = false;
