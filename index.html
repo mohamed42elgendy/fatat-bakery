@@ -7935,7 +7935,7 @@ function ensureAppStateArrays(s) {
   return s;
 }
 
-const MASTER_CATALOG_VERSION = 20261208;
+const MASTER_CATALOG_VERSION = 20261209;
 
 function isApprovedProductionRecipe(r) {
   if (!r || !r.name) return false;
@@ -7944,9 +7944,25 @@ function isApprovedProductionRecipe(r) {
   return true;
 }
 
+function isCatalogStructurallyIncomplete() {
+  const master = window.ERP_MASTER_DATA || {};
+  if (!Array.isArray(master.recipes) || master.recipes.length === 0) return false;
+  if (!Array.isArray(appState.recipes) || appState.recipes.length < master.recipes.length) return true;
+  if (Array.isArray(master.initialInventory) && (!Array.isArray(appState.inventory) || appState.inventory.length < master.initialInventory.length)) {
+    const invIds = new Set((appState.inventory || []).map(x => x && x.id).filter(Boolean));
+    if (master.initialInventory.some(mi => mi && mi.id && !invIds.has(mi.id))) return true;
+  }
+  const shb5 = appState.recipes.find(r => r && r.id === 'shb-05');
+  const masterShb5 = master.recipes.find(r => r && r.id === 'shb-05');
+  if (masterShb5 && (!shb5 || shb5.name !== masterShb5.name || shb5.rawIngredients !== masterShb5.rawIngredients)) return true;
+  if (Array.isArray(appState.finishedGoods) && !appState.finishedGoods.some(f => f && f.recipeId === 'chs-01')) return true;
+  if (Array.isArray(appState.showroomStock) && !appState.showroomStock.some(s => s && s.recipeId === 'chs-01')) return true;
+  return false;
+}
+
 function syncMasterCatalogIntoAppState() {
   if (!appState || typeof appState !== 'object') return false;
-  if (Number(appState._catalogVersion || 0) >= MASTER_CATALOG_VERSION) return false;
+  if (Number(appState._catalogVersion || 0) >= MASTER_CATALOG_VERSION && !isCatalogStructurallyIncomplete()) return false;
 
   const master = window.ERP_MASTER_DATA || {};
 
@@ -9295,6 +9311,9 @@ function smartMergeIncomingState(incoming, isAuthoritativePull) {
     appState.role = activeSessionState.role;
   }
   appState._lastUpdatedAt = Math.max(Number(appState._lastUpdatedAt || 0), Number(incoming._lastUpdatedAt || Date.now()));
+  if (isCatalogStructurallyIncomplete() || Number(appState._catalogVersion || 0) < MASTER_CATALOG_VERSION) {
+    syncMasterCatalogIntoAppState();
+  }
   return true;
 }
 
@@ -9681,7 +9700,13 @@ async function syncCloudNow(interactive) {
     const remoteResetNewer = !!(remote && Number(remote._resetEpoch || 0) > Number(appState._resetEpoch || 0));
     const keepRole = (typeof activeSessionState !== 'undefined' && activeSessionState && activeSessionState.role) ? activeSessionState.role : appState.role;
 
-    const remoteOldCatalog = !remote || Number(remote._catalogVersion || 0) < MASTER_CATALOG_VERSION;
+    const remoteIncomplete = !!(remote && (
+      Number(remote._catalogVersion || 0) < MASTER_CATALOG_VERSION ||
+      !Array.isArray(remote.inventory) || remote.inventory.length < 97 ||
+      !Array.isArray(remote.finishedGoods) || !remote.finishedGoods.some(f => f && f.recipeId === 'chs-01') ||
+      !Array.isArray(remote.showroomStock) || !remote.showroomStock.some(s => s && s.recipeId === 'chs-01')
+    ));
+    const remoteOldCatalog = !remote || remoteIncomplete;
     if (remote && (remote.inventory || remote.purchases) && (localIsSeed || remoteResetNewer || (remoteTs > lastMergedRemoteTs && remoteTs > localTs))) {
       if (localIsSeed || remoteResetNewer) {
         appState = remote;
