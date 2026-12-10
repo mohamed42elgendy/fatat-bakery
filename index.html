@@ -3109,13 +3109,23 @@
       <div id="reconcile-items-container" class="flex flex-col gap-3"></div>
 
       <!-- Live Accounting Summary Bar -->
-      <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between flex-wrap gap-3 text-xs">
-        <div class="flex items-center gap-4 flex-wrap">
-          <span>عدد الأصناف: <strong id="reconcile-summary-count" class="text-amber-300 font-mono text-sm">0</strong></span>
-          <span>بانتظار قرار التشابه: <strong id="reconcile-summary-pending" class="text-rose-400 font-mono text-sm">0</strong></span>
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex flex-col gap-2.5 text-xs">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-4 flex-wrap">
+            <span>عدد الأصناف: <strong id="reconcile-summary-count" class="text-amber-300 font-mono text-sm">0</strong></span>
+            <span>بانتظار قرار التشابه: <strong id="reconcile-summary-pending" class="text-rose-400 font-mono text-sm">0</strong></span>
+            <span>قبل الضريبة: <strong id="reconcile-summary-subtotal" class="text-slate-200 font-mono text-sm">0.00 ر.س</strong></span>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
+            <label for="reconcile-tax-amount" class="text-[11px] font-bold text-amber-300">🧾 الضريبة المضافة (ر.س):</label>
+            <input type="number" step="0.01" min="0" id="reconcile-tax-amount" oninput="updateReconcileTaxAmount(this.value)" class="w-24 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-amber-300 font-mono font-black text-center focus:outline-none focus:border-amber-400">
+          </div>
         </div>
-        <div class="text-sm font-black">
-          إجمالي الفاتورة النهائي: <span id="reconcile-summary-total" class="text-emerald-400 font-mono text-base">0.00 ر.س</span>
+        <div class="flex items-center justify-between flex-wrap gap-2 border-t border-slate-800 pt-2">
+          <span id="reconcile-tax-note" class="text-[11px] text-slate-400 font-bold">شامل الضريبة والإجمالي النهائي للفاتورة</span>
+          <div class="text-sm font-black">
+            إجمالي الفاتورة النهائي: <span id="reconcile-summary-total" class="text-emerald-400 font-mono text-base">0.00 ر.س</span>
+          </div>
         </div>
       </div>
 
@@ -10498,7 +10508,9 @@ async function launchGeminiWebChatAndCopyPrompt() {
 وفي نهاية الرد:
 - تاريخ الفاتورة
 - طريقة الدفع
-- إجمالي المبيعات`
+- المجموع قبل الضريبة
+- ضريبة القيمة المضافة
+- إجمالي المبيعات شامل الضريبة`
     : (currentGeminiBridgeMode === 'petty_cash')
       ? `أنت محاسب مصاريف تشغيلية ونثرية لمصنع فتات.
 مهمتك: قراءة فاتورة المصروف النثري المرفقة (صيانة، وقود، كهرباء، نظافة، مواصلات، ضيافة) بدقة 100%.
@@ -10507,15 +10519,19 @@ async function launchGeminiWebChatAndCopyPrompt() {
 وفي نهاية الرد:
 - الجهة / المورد أو المستلم
 - تاريخ الفاتورة
-- إجمالي الفاتورة`
+- المجموع قبل الضريبة
+- ضريبة القيمة المضافة
+- إجمالي الفاتورة شامل الضريبة`
       : `أنت مدقق حسابات ومراجع فواتير خبير لمصنع مخبوزات وحلويات فتات.
-مهمتك: قراءة الفاتورة المرفقة بدقة 100%.
+مهمتك: قراءة الفاتورة المرفقة بدقة 100% دون حذف الضريبة.
 استخرج بيانات الفاتورة في جدول بهذا الشكل:
-| الصنف | الكمية | الوحدة | السعر | الإجمالي |
+| الصنف | الكمية | الوحدة | السعر قبل الضريبة | الضريبة | الإجمالي شامل الضريبة |
 وفي نهاية الرد:
 - اسم المورد
 - تاريخ الفاتورة
-- إجمالي الفاتورة`;
+- المجموع قبل الضريبة
+- ضريبة القيمة المضافة (15%)
+- إجمالي الفاتورة شامل الضريبة`;
 
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -10955,8 +10971,12 @@ function processGeminiPettyCashDirect(rawText) {
     }, 0);
     itemsSummary = validItems.map(it => it.name + (it.qty && it.qty !== 1 ? (' (' + it.qty + ')') : '')).join('، ');
   }
-  if (totalAmount <= 0 && parsed && Number(parsed.invoiceTotal) > 0) {
-    totalAmount = Number(parsed.invoiceTotal);
+  const parsedInvTotal = parsed ? (Number(parsed.invoiceTotal) || 0) : 0;
+  const parsedTaxAmt = parsed ? (Number(parsed.taxAmount) || 0) : 0;
+  if (parsedInvTotal > totalAmount + 0.01 || totalAmount <= 0) {
+    if (parsedInvTotal > 0) totalAmount = parsedInvTotal;
+  } else if (parsedTaxAmt > 0 && Math.abs((totalAmount + parsedTaxAmt) - parsedInvTotal) <= 1) {
+    totalAmount = Number((totalAmount + parsedTaxAmt).toFixed(2));
   }
   if (totalAmount <= 0) {
     alert('⚠️ لم يتم العثور على مبلغ واضح في نص فاتورة المصروف.\nتأكد من نسخ السطور أو الإجمالي من شات Gemini.');
@@ -11076,6 +11096,7 @@ function processGeminiBridgeDirectToWarehouse() {
       qty,
       unit: item.unit || 'كجم',
       unitCost,
+      taxIncludedInRow: !!item.taxIncludedInRow,
       status: analysis.status,       // 'exact' | 'similar' | 'new'
       resolution: analysis.resolution, // 'merge' | 'new' | 'pending'
       targetId: analysis.targetId,
@@ -11083,13 +11104,25 @@ function processGeminiBridgeDirectToWarehouse() {
     };
   });
 
+  const parsedSubSum = Number(reconcileItems.reduce((s, r) => s + ((Number(r.qty) || 0) * (Number(r.unitCost) || 0)), 0).toFixed(2));
+  const parsedTotal = Number(parsed.invoiceTotal || 0);
+  let taxToAdd = Number(parsed.taxAmount || 0);
+  if (parsedTotal > parsedSubSum + 0.01) {
+    taxToAdd = Number((parsedTotal - parsedSubSum).toFixed(2));
+  } else if (parsedTotal > 0 && Math.abs(parsedSubSum - parsedTotal) <= 1) {
+    // Line item unit prices already include VAT -> do not add tax on top again!
+    taxToAdd = 0;
+  }
+
   pendingReconcileState = {
     rawText,
     imageAttachment: currentGeminiBridgeImageData || '',
     date,
     supplier,
     paymentType: 'credit',
-    parsedGrandTotal: Number(parsed.invoiceTotal || 0),
+    taxAmount: Math.max(0, Number(taxToAdd.toFixed(2))),
+    embeddedTaxNote: (taxToAdd === 0 && Number(parsed.taxAmount || 0) > 0) ? Number(parsed.taxAmount || 0) : 0,
+    parsedGrandTotal: parsedTotal > 0 ? parsedTotal : Number((parsedSubSum + taxToAdd).toFixed(2)),
     items: reconcileItems
   };
 
@@ -11108,6 +11141,8 @@ function openGeminiReconcileModal() {
   if (dateInput) dateInput.value = pendingReconcileState.date;
   if (paySelect) paySelect.value = pendingReconcileState.paymentType || 'credit';
   if (partialInput) partialInput.value = '';
+  const taxInput = document.getElementById('reconcile-tax-amount');
+  if (taxInput) taxInput.value = Number(pendingReconcileState.taxAmount || 0).toFixed(2);
   onReconcilePaymentTypeChange();
 
   renderGeminiReconcileItems();
@@ -11166,6 +11201,14 @@ function updateReconcileItemField(idx, field, val) {
     if (val) row.resolution = 'merge';
     else row.resolution = 'new';
   }
+  renderGeminiReconcileItems();
+}
+
+function updateReconcileTaxAmount(val) {
+  if (!pendingReconcileState) return;
+  const parsed = parseFloat(val);
+  pendingReconcileState.taxAmount = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  pendingReconcileState.embeddedTaxNote = 0;
   renderGeminiReconcileItems();
 }
 
@@ -11296,18 +11339,35 @@ function renderGeminiReconcileItems() {
     }
   }
 
+  const taxAmount = Math.max(0, Number(pendingReconcileState.taxAmount || 0));
+  const finalGrandTotal = Number((totalAmount + taxAmount).toFixed(2));
+
   const cEl = document.getElementById('reconcile-summary-count');
   const pEl = document.getElementById('reconcile-summary-pending');
+  const subEl = document.getElementById('reconcile-summary-subtotal');
   const tEl = document.getElementById('reconcile-summary-total');
+  const taxInput = document.getElementById('reconcile-tax-amount');
+  const taxNoteEl = document.getElementById('reconcile-tax-note');
   if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
   if (pEl) pEl.textContent = String(pendingCount);
-  if (tEl) tEl.textContent = totalAmount.toFixed(2) + ' ر.س';
+  if (subEl) subEl.textContent = totalAmount.toFixed(2) + ' ر.س';
+  if (taxInput && document.activeElement !== taxInput) taxInput.value = taxAmount.toFixed(2);
+  if (tEl) tEl.textContent = finalGrandTotal.toFixed(2) + ' ر.س';
+  if (taxNoteEl) {
+    if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
+      taxNoteEl.textContent = 'أسعار البنود شاملة الضريبة مسبقاً (الضريبة المضمنة: ' + Number(pendingReconcileState.embeddedTaxNote).toFixed(2) + ' ر.س)';
+    } else if (taxAmount > 0) {
+      taxNoteEl.textContent = 'شامل الضريبة المضافة (' + taxAmount.toFixed(2) + ' ر.س)';
+    } else {
+      taxNoteEl.textContent = 'الإجمالي النهائي للفاتورة';
+    }
+  }
 
   const partialInput = document.getElementById('reconcile-partial-cash');
   const partialRemEl = document.getElementById('reconcile-partial-remaining');
   if (partialRemEl) {
     const cashNow = Math.max(0, Number(partialInput ? partialInput.value : 0) || 0);
-    const rem = Math.max(0, Number((totalAmount - cashNow).toFixed(2)));
+    const rem = Math.max(0, Number((finalGrandTotal - cashNow).toFixed(2)));
     partialRemEl.textContent = rem.toFixed(2) + ' ر.س';
   }
 }
@@ -11477,7 +11537,11 @@ function commitGeminiReconciledInvoice() {
     appState.inventory = [...updatedItems, ...otherItems];
   }
 
-  grandTotal = Number(grandTotal.toFixed(2));
+  const subtotal = Number(grandTotal.toFixed(2));
+  const taxInputEl = document.getElementById('reconcile-tax-amount');
+  const taxAmount = Math.max(0, Number((taxInputEl && taxInputEl.value !== '' ? parseFloat(taxInputEl.value) : pendingReconcileState.taxAmount) || 0));
+  const cleanTax = Number(taxAmount.toFixed(2));
+  grandTotal = Number((subtotal + cleanTax).toFixed(2));
   if (grandTotal === 0 && pendingReconcileState.parsedGrandTotal > 0) {
     grandTotal = pendingReconcileState.parsedGrandTotal;
   }
@@ -11514,6 +11578,8 @@ function commitGeminiReconciledInvoice() {
     stockChanges: stockChanges,
     rawGeminiText: rawText,
     imageAttachment: imgData,
+    subtotal: subtotal,
+    taxAmount: cleanTax,
     amount: grandTotal,
     type: finalPayType,
     paidCashAtPurchase: paidCashAtPurchase,
@@ -11526,6 +11592,8 @@ function commitGeminiReconciledInvoice() {
     date: date,
     savedAt: savedAt,
     supplier: supplier,
+    subtotal: subtotal,
+    taxAmount: cleanTax,
     amount: grandTotal,
     itemsCount: itemsDetailForPo.length,
     rawGeminiText: rawText,
@@ -11559,7 +11627,7 @@ function commitGeminiReconciledInvoice() {
   showSuccessNotice('تم الاعتماد وإضافة الأرصدة للمخزون بنجاح! 📦', `إذن ${grnId}: تم تحديث ${itemsDetailForPo.length} صنف وحفظ صورة البيانات في الأرشيف.`);
 
   const summaryLines = stockChanges.map(s => `• ${s.name} (${s.action}): قبل ${s.stockBefore} ⬅️ بعد ${s.stockAfter} ${s.unit}`).join('\n');
-  alert(`✅ تم الاعتماد المحاسبي وإضافة الأصناف للمخزن بنجاح!\n\n🧾 رقم الإذن: ${grnId}\n🏢 المورد: ${supplier}\n📅 التاريخ: ${date}\n💰 الإجمالي: ${grandTotal.toLocaleString('en-US')} ر.س\n\n📦 تفاصيل الجرد بالمخزن:\n${summaryLines}`);
+  alert(`✅ تم الاعتماد المحاسبي وإضافة الأصناف للمخزن بنجاح!\n\n🧾 رقم الإذن: ${grnId}\n🏢 المورد: ${supplier}\n📅 التاريخ: ${date}\n${cleanTax > 0 ? ('💵 قبل الضريبة: ' + subtotal.toFixed(2) + ' ر.س\n🧾 الضريبة المضافة: ' + cleanTax.toFixed(2) + ' ر.س\n') : ''}💰 الإجمالي النهائي: ${grandTotal.toLocaleString('en-US')} ر.س\n\n📦 تفاصيل الجرد بالمخزن:\n${summaryLines}`);
 }
 
 function renderWarehouseGeminiArchiveBox() {
@@ -11674,11 +11742,15 @@ function openGeminiArchiveViewer(recordId) {
       '</div>'
     : '<div class="p-3 bg-slate-50 rounded-xl text-slate-500 font-medium">' + escapeHtmlSafe(rec.desc || '') + '</div>';
 
+  const vatBadge = Number(rec.taxAmount || 0) > 0
+    ? '<div class="text-[10px] text-amber-800 font-bold mt-0.5">قبل الضريبة: ' + Number(rec.subtotal || (totalAmt - Number(rec.taxAmount || 0))).toFixed(2) + ' + الضريبة: ' + Number(rec.taxAmount || 0).toFixed(2) + '</div>'
+    : '';
+
   bodyEl.innerHTML =
     '<div class="grid grid-cols-3 gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">رقم السند</div><div class="font-mono font-black text-emerald-950">' + escapeHtmlSafe(rec.id) + '</div></div>' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">عدد الأصناف</div><div class="font-mono font-black text-emerald-950">' + changes.length + '</div></div>' +
-      '<div><div class="text-[10px] text-emerald-700 font-bold">الإجمالي</div><div class="font-mono font-black text-emerald-950">' + totalAmt.toFixed(2) + ' ر.س</div></div>' +
+      '<div><div class="text-[10px] text-emerald-700 font-bold">الإجمالي</div><div class="font-mono font-black text-emerald-950">' + totalAmt.toFixed(2) + ' ر.س</div>' + vatBadge + '</div>' +
     '</div>' +
     '<div class="border border-slate-200 rounded-2xl overflow-x-auto">' +
       '<table class="w-full text-right text-xs">' +
@@ -11752,9 +11824,18 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   let items = [];
   let detectedDept = preferredDept || 'pastry';
   let invoiceTotal = 0;
+  let taxAmount = 0;
+  let jsonTax = 0;
+  let jsonInvoiceTotal = 0;
   let supplier = '';
   let date = new Date().toISOString().split('T')[0];
   let notes = 'تفريغ وتدقيق شات Google Gemini المباشر';
+
+  let parsedRowTaxSum = 0;
+  let rowSummaryTax = 0;
+  let rowSummarySubtotal = 0;
+  let rowSummaryInclTotal = 0;
+  let rowSummaryGenericTotal = 0;
 
   // 1. Detect JSON block if Gemini returned JSON
   const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -11772,12 +11853,22 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         })).filter(i => i.name.length >= 2);
         if (jsonObj.deptId) detectedDept = jsonObj.deptId;
         if (jsonObj.supplier) supplier = jsonObj.supplier;
-        if (jsonObj.invoiceTotal) invoiceTotal = parseFloat(jsonObj.invoiceTotal) || 0;
+        jsonTax = parseFloat(jsonObj.taxAmount || jsonObj.vat || jsonObj.tax || 0) || 0;
+        jsonInvoiceTotal = parseFloat(jsonObj.invoiceTotal || jsonObj.grandTotal || 0) || 0;
       }
     } catch(e) {}
   }
 
-  // 2. Parse Markdown Table if no JSON items (handles optional leading serial #/م column and header column mapping)
+  const numParseLast = (str) => {
+    const eng = String(str || '')
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/\d+(?:\.\d+)?\s*%/g, '')
+      .replace(/,/g, '');
+    const m = eng.match(/\d+(?:\.\d+)?/g);
+    return m && m.length > 0 ? parseFloat(m[m.length - 1]) : null;
+  };
+
+  // 2. Parse Markdown Table if no JSON items (handles optional leading serial #/م column, VAT column, and summary rows)
   if (items.length === 0) {
     const lines = text.split(/\r?\n/);
     let headerCols = null;
@@ -11795,7 +11886,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       if (rawCells.length < 2) continue;
 
       // Capture header row if present
-      if (/الصنف|الاسم|البيان|المادة|item|material|product/i.test(trimmed) && /السعر|الكمية|الوحدة|الإجمالي|price|qty|total/i.test(trimmed)) {
+      if (/الصنف|الاسم|البيان|المادة|item|material|product/i.test(trimmed) && /السعر|سعر|الكمية|الوحدة|الإجمالي|اجمالي|الضريبة|price|qty|total|vat|tax/i.test(trimmed)) {
         headerCols = rawCells.map(c => c.toLowerCase());
         continue;
       }
@@ -11816,10 +11907,34 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
       nameCell = nameCell.replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
 
+      const numParse = (str) => {
+        const eng = String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
+        const m = eng.match(/\d+(?:\.\d+)?/);
+        return m ? parseFloat(m[0]) : null;
+      };
+
+      // Handle VAT / Summary rows placed inside the table itself (never drop the tax or total!)
+      if (nameCell && /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*مضاف[ةه]|مبلغ\s*(?:ال)?كلي)|subtotal|sub\s*total|grand\s*total|total|vat|tax|net)/i.test(nameCell)) {
+        const rowVal = numParseLast(cells.slice(1).join(' '));
+        if (rowVal !== null && rowVal > 0 && rowVal < 100000000) {
+          if (/شامل|بعد\s*الضريبة|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المستحق|grand|total\s*incl|net\s*payable/i.test(nameCell)) {
+            rowSummaryInclTotal = rowVal;
+          } else if (/ضريبة|قيمة\s*مضافة|vat|tax/i.test(nameCell) && !/قبل\s*الضريبة/i.test(nameCell)) {
+            rowSummaryTax += rowVal;
+          } else if (/قبل\s*الضريبة|فرعي|subtotal|before\s*tax/i.test(nameCell)) {
+            rowSummarySubtotal = rowVal;
+          } else {
+            rowSummaryGenericTotal = rowVal;
+          }
+        }
+        continue;
+      }
+
       const restCells = cells.slice(1);
       let qty = 1;
       let unit = 'كجم';
       let unitCost = 0;
+      let rowTax = 0;
       let lineTotal = 0;
 
       for (const cell of restCells) {
@@ -11843,24 +11958,24 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         }
       }
 
-      const numParse = (str) => {
-        const eng = String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
-        const m = eng.match(/\d+(?:\.\d+)?/);
-        return m ? parseFloat(m[0]) : null;
-      };
-
       // Use header positions if available
       let usedHeaderNums = false;
       if (headerCols && rawCells.length === headerCols.length) {
         const qIdx = headerCols.findIndex(h => /الكمية|qty|quantity/i.test(h));
-        const pIdx = headerCols.findIndex(h => /سعر|price|unit/i.test(h) && !/إجمالي|total/i.test(h));
-        const tIdx = headerCols.findIndex(h => /إجمالي|اجمالي|مبلغ|total|amount/i.test(h));
+        const vatIdx = headerCols.findIndex(h => /ضريبة|مضافة|\bvat\b|\btax\b/i.test(h) && !/شامل|إجمالي|اجمالي|total|سعر|قبل/i.test(h));
+        const inclIdx = headerCols.findIndex(h => /شامل|بعد\s*الضريبة|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|total|amount/i.test(h));
+        const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مبلغ|total|amount/i.test(h));
+        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /سعر|price|unit/i.test(h) && !/إجمالي|اجمالي|total/i.test(h));
         if (qIdx !== -1 && numParse(rawCells[qIdx]) !== null) {
           qty = numParse(rawCells[qIdx]);
           usedHeaderNums = true;
         }
         if (pIdx !== -1 && numParse(rawCells[pIdx]) !== null) {
           unitCost = numParse(rawCells[pIdx]);
+          usedHeaderNums = true;
+        }
+        if (vatIdx !== -1 && numParse(rawCells[vatIdx]) !== null) {
+          rowTax = numParse(rawCells[vatIdx]);
           usedHeaderNums = true;
         }
         if (tIdx !== -1 && numParse(rawCells[tIdx]) !== null) {
@@ -11871,7 +11986,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
           unitCost = Number((lineTotal / qty).toFixed(2));
         }
         if (lineTotal === 0 && qty > 0 && unitCost > 0) {
-          lineTotal = Number((qty * unitCost).toFixed(2));
+          lineTotal = Number((qty * unitCost + rowTax).toFixed(2));
         }
       }
 
@@ -11879,8 +11994,17 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         const allNumsInRow = restCells.map(numParse).filter(n => n !== null);
         if (allNumsInRow.length >= 1) qty = allNumsInRow[0] || 1;
         if (allNumsInRow.length >= 2) unitCost = allNumsInRow[1] || 0;
-        if (allNumsInRow.length >= 3) lineTotal = allNumsInRow[2] || (qty * unitCost);
-        else lineTotal = qty * unitCost;
+        if (allNumsInRow.length >= 4) {
+          // Format like: qty | price | tax | totalIncl (or qty | price | sub | tax | totalIncl)
+          lineTotal = allNumsInRow[allNumsInRow.length - 1] || (qty * unitCost);
+          if (allNumsInRow.length === 4 && Math.abs(((qty * unitCost) + allNumsInRow[2]) - lineTotal) <= 1) {
+            rowTax = allNumsInRow[2];
+          }
+        } else if (allNumsInRow.length === 3) {
+          lineTotal = allNumsInRow[2] || (qty * unitCost);
+        } else {
+          lineTotal = qty * unitCost;
+        }
 
         if (allNumsInRow.length === 2 && allNumsInRow[1] > allNumsInRow[0] * 5) {
           lineTotal = allNumsInRow[1];
@@ -11888,13 +12012,16 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         }
       }
 
-      if (nameCell && nameCell.length >= 2 && !/^(?:إجمالي|اجمالي|المجموع|الصافي|الضريبة|total|grand)/i.test(nameCell)) {
+      parsedRowTaxSum += rowTax;
+
+      if (nameCell && nameCell.length >= 2) {
         items.push({
           id: '',
           name: nameCell,
           qty: qty,
           unit: unit,
           unitCost: unitCost,
+          taxAmount: rowTax,
           lineTotal: lineTotal
         });
       }
@@ -11906,14 +12033,59 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     items = extractItemsFromRawText(text);
   }
 
-  // 4. Extract Grand Total
+  // 4. Extract VAT & Tax-Inclusive Grand Total across summary lines (never lose VAT or match 15% as 15 SAR or match 15-digit Tax ID!)
   const engText = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const totalMatch = engText.match(/(?:الإجمالي|المجموع|المبلغ الكلي|الصافي|Grand Total|Total|Net)[\s\:\=]*([\d\,\.]+)/i);
-  if (totalMatch && totalMatch[1]) {
-    invoiceTotal = parseFloat(totalMatch[1].replace(/,/g, '')) || 0;
+  const engLines = engText.split(/\r?\n/);
+  let textTax = 0;
+  let textSubtotal = 0;
+  let textInclTotal = 0;
+  let textGenericTotal = 0;
+
+  for (const rawLine of engLines) {
+    const l = rawLine.trim();
+    if (!l) continue;
+    // Ignore table header row
+    if (/الصنف|الاسم|البيان|item|product/i.test(l) && /الكمية|السعر|qty|price/i.test(l)) continue;
+    const cleanL = l.replace(/\d+(?:\.\d+)?\s*%/g, '');
+    if (/الرقم\s*الضريبي|رقم\s*ضريبي|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
+    const val = numParseLast(cleanL);
+    if (val === null || val <= 0 || val >= 100000000) continue;
+
+    if (/شامل\s*الضريبة|بعد\s*الضريبة|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*شامل|إجمالي\s*الفاتورة\s*بالضريبة|الصافي\s*المستحق|المبلغ\s*المستحق|المبلغ\s*المطلوب|grand\s*total|total\s*incl|net\s*payable/i.test(cleanL)) {
+      textInclTotal = val;
+    } else if (/(?:ضريبة|القيمة\s*المضافة|قيمة\s*مضافة|\bvat\b|\btax\b)/i.test(cleanL) && !/قبل\s*الضريبة|بدون\s*ضريبة/i.test(cleanL)) {
+      textTax = val;
+    } else if (/(?:المجموع|الإجمالي|الاجمالي)\s*(?:قبل\s*الضريبة|الفرعي|بدون\s*ضريبة)|قبل\s*الضريبة|subtotal|sub\s*total|before\s*tax/i.test(cleanL)) {
+      textSubtotal = val;
+    } else if (/(?:الإجمالي|الاجمالي|المجموع|الصافي|المبلغ\s*الكلي|\btotal\b|\bnet\b)/i.test(cleanL) && !l.includes('|')) {
+      textGenericTotal = val;
+    }
   }
-  if (!invoiceTotal || invoiceTotal === 0) {
-    invoiceTotal = items.reduce((acc, i) => acc + (parseFloat(i.lineTotal) || (parseFloat(i.qty) * parseFloat(i.unitCost)) || 0), 0);
+
+  const itemsQtyCostSum = Number(items.reduce((acc, i) => acc + ((parseFloat(i.qty) || 0) * (parseFloat(i.unitCost) || 0)), 0).toFixed(2));
+  const itemsLineSum = Number(items.reduce((acc, i) => acc + (parseFloat(i.lineTotal) || ((parseFloat(i.qty) || 0) * (parseFloat(i.unitCost) || 0))), 0).toFixed(2));
+
+  taxAmount = Number((textTax || rowSummaryTax || parsedRowTaxSum || jsonTax || 0).toFixed(2));
+  const explicitIncl = textInclTotal || rowSummaryInclTotal || jsonInvoiceTotal || 0;
+  const explicitGeneric = textGenericTotal || rowSummaryGenericTotal || 0;
+  const explicitSub = textSubtotal || rowSummarySubtotal || 0;
+
+  if (explicitIncl > 0) {
+    invoiceTotal = explicitIncl;
+  } else if (explicitGeneric > 0) {
+    invoiceTotal = explicitGeneric;
+  } else if (taxAmount > 0 && explicitSub > 0 && Math.abs(itemsQtyCostSum - explicitSub) <= 1) {
+    invoiceTotal = Number((explicitSub + taxAmount).toFixed(2));
+  } else if (taxAmount > 0 && Math.abs(itemsLineSum - (itemsQtyCostSum + taxAmount)) <= 1) {
+    invoiceTotal = itemsLineSum;
+  } else if (taxAmount > 0 && itemsQtyCostSum > 0) {
+    invoiceTotal = Number((itemsQtyCostSum + taxAmount).toFixed(2));
+  } else {
+    invoiceTotal = itemsLineSum > 0 ? itemsLineSum : itemsQtyCostSum;
+  }
+
+  if (taxAmount === 0 && invoiceTotal > itemsQtyCostSum + 0.05 && itemsQtyCostSum > 0) {
+    taxAmount = Number((invoiceTotal - itemsQtyCostSum).toFixed(2));
   }
 
   // 5. Extract Supplier Name
@@ -11957,6 +12129,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     docType: defaultType,
     deptId: detectedDept,
     person: supplier,
+    taxAmount: taxAmount,
+    subtotalAmount: itemsQtyCostSum,
     invoiceTotal: invoiceTotal,
     items: items,
     date: date,
