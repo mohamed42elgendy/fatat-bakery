@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.6 (الشعار الزمردي)
+              V4.7 (شامل ضريبة الفواتير)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.6 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.7 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -3917,9 +3917,9 @@
               </button>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="text" id="po-gemini-quick-paste-input" placeholder="الصق نص أو جدول الفاتورة من شات Gemini هنا واضغط تفريغ..." class="flex-1 bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
-            <button type="button" onclick="applyTextToPurchaseInvoice(document.getElementById('po-gemini-quick-paste-input').value)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black transition flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer">
+          <div class="flex items-start gap-2">
+            <textarea id="po-gemini-quick-paste-input" rows="2" placeholder="الصق نص أو جدول الفاتورة من شات Gemini هنا واضغط تفريغ..." class="flex-1 bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono resize-y leading-relaxed"></textarea>
+            <button type="button" onclick="applyTextToPurchaseInvoice(document.getElementById('po-gemini-quick-paste-input').value)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black transition flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
               <span>تفريغ في الفاتورة ⚡</span>
             </button>
@@ -10095,10 +10095,11 @@ function extractItemsFromRawText(text) {
     const hasDigits = /[\d٠-٩]/.test(trimmed);
 
     if (matchedKw || hasDigits) {
-      const engLine = trimmed.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
+      const strippedLine = trimmed.replace(/^\s*(?:\d+[\.\)\-\:]|[\*\-\•])+\s*/, '');
+      const engLine = strippedLine.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
       const nums = (engLine.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0 && n < 1000000);
       
-      let itemName = trimmed
+      let itemName = strippedLine
         .replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '')
         .replace(/\d+(?:\.\d+)?/g, '')
         .replace(/[٠-٩]+/g, '')
@@ -10172,6 +10173,7 @@ function normalizeAiResponse(obj, rawText, defaultType) {
     normalizedItems = extractItemsFromRawText(rawText);
   }
 
+  const taxAmount = parseFloat(obj?.taxAmount || obj?.vat || obj?.tax || obj?.الضريبة || 0) || 0;
   const invoiceTotal = parseFloat(obj?.invoiceTotal || obj?.total || obj?.grandTotal || obj?.المجموع || obj?.الإجمالي || 0) ||
     normalizedItems.reduce((acc, i) => acc + (i.lineTotal || (i.qty * i.unitCost)), 0);
 
@@ -10181,6 +10183,7 @@ function normalizeAiResponse(obj, rawText, defaultType) {
     deptName: obj?.deptName || 'قسم البيستري والحلويات',
     supplier: obj?.supplier || obj?.vendor || obj?.المورد || '',
     date: obj?.date || obj?.التاريخ || new Date().toISOString().split('T')[0],
+    taxAmount: taxAmount,
     invoiceTotal: invoiceTotal,
     items: normalizedItems,
     notes: obj?.notes || obj?.ملاحظات || ''
@@ -11895,9 +11898,11 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       });
       if (rawCells.length < 2) continue;
 
-      // Capture header row if present
-      if (/الصنف|الاسم|البيان|المادة|item|material|product/i.test(trimmed) && /السعر|سعر|الكمية|الوحدة|الإجمالي|اجمالي|الضريبة|price|qty|total|vat|tax/i.test(trimmed)) {
-        headerCols = rawCells.map(c => c.toLowerCase());
+      // Capture item-table or summary-table header row if present
+      if (/الصنف|الاسم|البيان|المادة|الوصف|البند|item|material|product|description/i.test(trimmed) && /السعر|سعر|الكمية|الوحدة|الإجمالي|اجمالي|الضريبة|المبلغ|القيمة|price|qty|total|vat|tax|amount/i.test(trimmed)) {
+        if (/السعر|سعر|الكمية|الوحدة|price|qty/i.test(trimmed)) {
+          headerCols = rawCells.map(c => c.toLowerCase());
+        }
         continue;
       }
 
@@ -11909,11 +11914,14 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
 
       let nameCell = cells[0];
-      if (headerCols) {
+      if (headerCols && rawCells.length === headerCols.length) {
         const nameIdxRaw = headerCols.findIndex(h => /الصنف|الاسم|البيان|المادة|item|material|product/i.test(h));
         if (nameIdxRaw !== -1 && rawCells[nameIdxRaw]) {
           nameCell = rawCells[nameIdxRaw];
         }
+      } else if ((!nameCell || /^[\d٠-٩\.,\s\-]+$/.test(nameCell)) && cells.length >= 2) {
+        const txtCell = cells.find(c => /[a-zA-Z\u0600-\u06FF]{2,}/.test(c) && !/^(?:ر\.?س|ريال|sar)$/i.test(c.trim()));
+        if (txtCell) nameCell = txtCell;
       }
       nameCell = nameCell.replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
 
@@ -11924,16 +11932,17 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       };
 
       // Handle VAT / Summary rows placed inside the table itself (never drop the tax or total!)
-      if (nameCell && /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*مضاف[ةه]|مبلغ\s*(?:ال)?كلي)|ض\.?\s*ق\.?\s*م|subtotal|sub\s*total|grand\s*total|total|vat|tax|net)/i.test(nameCell)) {
+      if (nameCell && /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رسوم\s*(?:ال)?ضريب[ةه]|مستحق)|ض\.?\s*ق\.?\s*م|subtotal|sub\s*total|grand\s*total|total|vat|tax|net)/i.test(nameCell)) {
         const rowVal = numParseLast(cells.slice(1).join(' '));
         if (rowVal !== null && rowVal > 0 && rowVal < 100000000) {
-          if (/شامل|مع\s*الضريبة|بعد\s*الضريبة|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المستحق|grand|total\s*incl|net\s*payable/i.test(nameCell)) {
+          const isRowExcludedTax = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|فرعي|subtotal|before\s*tax|excl/i.test(nameCell);
+          if (!isRowExcludedTax && /شامل|مع\s*(?:ال)?ضريب|بعد\s*(?:ال)?ضريب|بالضريب|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*النهائي|المستحق|grand|total\s*incl|net\s*payable/i.test(nameCell)) {
             rowSummaryInclTotal = rowVal;
-          } else if (/ضريب[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|vat|tax/i.test(nameCell) && !/قبل\s*الضريبة/i.test(nameCell)) {
+          } else if (/(?:ضريب[ةه]|القيم[ةه]\s*المضاف[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|vat|tax)/i.test(nameCell) && !isRowExcludedTax) {
             rowSummaryTax += rowVal;
-          } else if (/قبل\s*الضريبة|فرعي|subtotal|before\s*tax/i.test(nameCell)) {
+          } else if (isRowExcludedTax) {
             rowSummarySubtotal = rowVal;
-          } else {
+          } else if (!/(?:أصناف|اصناف|وزن|كمية|عدد|أكياس|items|qty|weight)/i.test(nameCell)) {
             rowSummaryGenericTotal = rowVal;
           }
         }
@@ -11972,10 +11981,10 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       let usedHeaderNums = false;
       if (headerCols && rawCells.length === headerCols.length) {
         const qIdx = headerCols.findIndex(h => /الكمية|qty|quantity/i.test(h));
-        const vatIdx = headerCols.findIndex(h => /ضريبة|مضافة|\bvat\b|\btax\b/i.test(h) && !/شامل|إجمالي|اجمالي|total|سعر|قبل/i.test(h));
-        const inclIdx = headerCols.findIndex(h => /شامل|بعد\s*الضريبة|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|total|amount/i.test(h));
-        const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مبلغ|total|amount/i.test(h));
-        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /سعر|price|unit/i.test(h) && !/إجمالي|اجمالي|total/i.test(h));
+        const vatIdx = headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل/i.test(h));
+        const inclIdx = headerCols.findIndex(h => !/غير\s*شامل|بدون\s*ضريب|قبل/i.test(h) && /شامل|بعد\s*(?:ال)?ضريب|بالضريب|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
+        const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
+        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /(?:سعر|تكلفة|price|rate|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
         if (qIdx !== -1 && numParse(rawCells[qIdx]) !== null) {
           qty = numParse(rawCells[qIdx]);
           usedHeaderNums = true;
@@ -12052,23 +12061,29 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   let textGenericTotal = 0;
 
   for (const rawLine of engLines) {
-    const l = rawLine.trim();
-    if (!l) continue;
+    const lFull = rawLine.trim();
+    if (!lFull) continue;
     // Ignore table header row
-    if (/الصنف|الاسم|البيان|item|product/i.test(l) && /الكمية|السعر|qty|price/i.test(l)) continue;
-    const cleanL = l.replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*[%٪])/g, '');
-    if (/الرقم\s*الضريبي|رقم\s*ضريبي|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
-    const val = numParseLast(cleanL);
-    if (val === null || val <= 0 || val >= 100000000) continue;
+    if (/الصنف|الاسم|البيان|item|product/i.test(lFull) && /الكمية|السعر|qty|price/i.test(lFull)) continue;
+    const segs = (lFull.includes('|') || lFull.includes('•')) ? lFull.split(/[|•]+/) : [lFull];
+    for (const segRaw of segs) {
+      const l = segRaw.trim();
+      if (!l) continue;
+      const cleanL = l.replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:[%٪]|بالمائة|في\s*المائة))/g, '');
+      if (/الرقم\s*الضريبي|رقم\s*ضريبي|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
+      const val = numParseLast(cleanL);
+      if (val === null || val <= 0 || val >= 100000000) continue;
 
-    if (/شامل\s*(?:ال)?ضريب|مع\s*(?:ال)?ضريب|بعد\s*(?:ال)?ضريب|بالضريب|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*شامل|إجمالي\s*الفاتورة\s*بالضريبة|صافي\s*الفاتورة|الصافي\s*المستحق|المبلغ\s*المستحق|المبلغ\s*المطلوب|grand\s*total|total\s*(?:incl|with)|net\s*payable/i.test(cleanL)) {
-      textInclTotal = val;
-    } else if (/(?:ضريب[ةه]|القيم[ةه]\s*المضاف[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(cleanL) && !/قبل\s*الضريبة|بدون\s*ضريبة/i.test(cleanL)) {
-      textTax = val;
-    } else if (/(?:المجموع|الإجمالي|الاجمالي)\s*(?:قبل\s*الضريبة|الفرعي|بدون\s*ضريبة)|قبل\s*الضريبة|subtotal|sub\s*total|before\s*tax/i.test(cleanL)) {
-      textSubtotal = val;
-    } else if (/(?:الإجمالي|الاجمالي|المجموع|الصافي|المبلغ\s*الكلي|\btotal\b|\bnet\b)/i.test(cleanL) && !l.includes('|')) {
-      textGenericTotal = val;
+      const isPreTaxPhrase = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|فرعي|subtotal|sub\s*total|before\s*tax|excl/i.test(cleanL);
+      if (!isPreTaxPhrase && /شامل\s*(?:ال)?ضريب|مع\s*(?:ال)?ضريب|بعد\s*(?:ال)?ضريب|بالضريب|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*النهائي|المجموع\s*شامل|إجمالي\s*الفاتورة\s*بالضريبة|صافي\s*الفاتورة|الصافي\s*المستحق|المبلغ\s*المستحق|المبلغ\s*المطلوب|grand\s*total|total\s*(?:incl|with)|net\s*payable/i.test(cleanL)) {
+        textInclTotal = val;
+      } else if (/(?:ضريب[ةه]|القيم[ةه]\s*المضاف[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(cleanL) && !isPreTaxPhrase) {
+        textTax = val;
+      } else if (/(?:المجموع|الإجمالي|الاجمالي)\s*(?:قبل\s*الضريبة|الفرعي|بدون\s*ضريبة|غير\s*شامل)|قبل\s*الضريبة|بدون\s*ضريبة|غير\s*شامل\s*(?:ال)?ضريب|subtotal|sub\s*total|before\s*tax/i.test(cleanL)) {
+        textSubtotal = val;
+      } else if (/(?:الإجمالي|الاجمالي|المجموع|الصافي|المبلغ\s*(?:ال)?كلي|\btotal\b|\bnet\b)/i.test(cleanL) && !lFull.includes('|') && !/(?:أصناف|اصناف|عدد\s*ال|الكمي|وزن|أكياس|items|qty|weight)/i.test(cleanL)) {
+        textGenericTotal = val;
+      }
     }
   }
 
@@ -12359,7 +12374,7 @@ async function callGeminiVisionApi(imageDataUrl, hintCategory) {
    - في هذه الحالة: إجمالي الصنف (lineTotal) = 450، وسعر الكيلو (unitCost) = 450 ÷ 15 = 30 جنيه/ريال.
    - إياك أن تضع 450 في خانة سعر الوحدة (unitCost) فتصبح الفاتورة 15 × 450 = 6750!
    - تحقق دائماً: qty * unitCost يجب أن يساوي lineTotal.
-4. مجموع مبالغ الأصناف (مجموع كل lineTotal) يجب أن يتطابق مع invoiceTotal المكتوب أسفل الفاتورة بدقة تامة.
+4. إذا كانت الفاتورة تحتوي على ضريبة قيمة مضافة (15% أو أي مبلغ ضريبة)، استخرج قيمة الضريبة الدقيقة في حقل "taxAmount"، واجعل "invoiceTotal" هو الإجمالي النهائي شامل الضريبة المكتوب أسفل الفاتورة دون حذفه أو إنقاصه.
 5. تصنيف الأقسام:
    - فواكه أو حلويات وشوكولاتة وكريمة -> قسم "pastry" (البيستري والحلويات).
    - دقيق فوم أو دقيق بر -> قسم "lebanese" (الآلي واللبناني).
@@ -12376,7 +12391,8 @@ async function callGeminiVisionApi(imageDataUrl, hintCategory) {
   "deptName": "قسم البيستري والحلويات",
   "supplier": "اسم المورد أو المحل المكتوب بالفاتورة",
   "date": "${new Date().toISOString().split('T')[0]}",
-  "invoiceTotal": 450.0,
+  "taxAmount": 67.5,
+  "invoiceTotal": 517.5,
   "items": [
     {
       "name": "اسم الصنف",
@@ -21388,7 +21404,10 @@ function renderPurchasesTable() {
         '<td class="py-3 px-3 text-slate-500 font-mono text-xs">' + escapeHtmlSafe(p.date) + '</td>' +
         '<td class="py-3 px-3 font-bold text-slate-900 text-xs">' + escapeHtmlSafe(p.supplier) + '</td>' +
         '<td class="py-3 px-3 text-xs">' + itemsHtml + '</td>' +
-        '<td class="py-3 px-3 text-center font-mono font-bold text-cyan-800 text-xs">' + Number(p.amount || 0).toFixed(2) + ' ر.س</td>' +
+        '<td class="py-3 px-3 text-center font-mono font-bold text-cyan-800 text-xs">' +
+          Number(p.amount || 0).toFixed(2) + ' ر.س' +
+          (Number(p.taxAmount || 0) > 0 ? '<div class="text-[9px] text-amber-700 font-bold">شامل ضريبة ' + Number(p.taxAmount || 0).toFixed(2) + '</div>' : '') +
+        '</td>' +
         '<td class="py-3 px-3 text-center">' + payStatusHtml + '</td>' +
         '<td class="py-3 px-3 text-center">' + proofBtn + '</td>' +
       '</tr>'
@@ -21585,12 +21604,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V45')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V45', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V47')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V47', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=45').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=47').catch(() => {});
     } catch (e) {}
   });
 }
