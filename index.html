@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.7 (شامل ضريبة الفواتير)
+              V4.8 (شامل ضريبة الفواتير)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.7 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.8 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -10088,15 +10088,19 @@ function extractItemsFromRawText(text) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.length < 3) continue;
 
-    // Skip summary lines
-    if (/إجمالي|المجموع|الصافي|الضريبة|tax|total|grand/i.test(trimmed) && !/دقيق|سكر|خميرة|زيت|زبدة/.test(trimmed)) continue;
+    // Skip pure summary lines (never skip actual item lines that happen to end with "الإجمالي: 500")
+    if (/^[\*\-\•\:\s]*(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رقم\s*ضريبي)|الرقم\s*الضريبي|ض\.?\s*ق\.?\s*م|tax|vat|total|grand|subtotal)/i.test(trimmed)) continue;
 
     const matchedKw = knownKeywords.find(k => trimmed.includes(k));
     const hasDigits = /[\d٠-٩]/.test(trimmed);
 
     if (matchedKw || hasDigits) {
       const strippedLine = trimmed.replace(/^\s*(?:\d+[\.\)\-\:]|[\*\-\•])+\s*/, '');
-      const engLine = strippedLine.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
+      const engLine = strippedLine
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/٬/g, ',')
+        .replace(/٫/g, '.')
+        .replace(/,/g, '');
       const nums = (engLine.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0 && n < 1000000);
       
       let itemName = strippedLine
@@ -11872,6 +11876,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   const numParseLast = (str) => {
     const eng = String(str || '')
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/٬/g, ',')
+      .replace(/٫/g, '.')
       .replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*[%٪])/g, '')
       .replace(/,/g, '');
     const m = eng.match(/\d+(?:\.\d+)?/g);
@@ -11899,8 +11905,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       if (rawCells.length < 2) continue;
 
       // Capture item-table or summary-table header row if present
-      if (/الصنف|الاسم|البيان|المادة|الوصف|البند|item|material|product|description/i.test(trimmed) && /السعر|سعر|الكمية|الوحدة|الإجمالي|اجمالي|الضريبة|المبلغ|القيمة|price|qty|total|vat|tax|amount/i.test(trimmed)) {
-        if (/السعر|سعر|الكمية|الوحدة|price|qty/i.test(trimmed)) {
+      if (/الصنف|الاسم|البيان|المادة|الوصف|البند|المنتج|السلعة|التفاصيل|item|material|product|description/i.test(trimmed) && /السعر|سعر|الكمية|العدد|الوحدة|الإجمالي|اجمالي|الضريبة|المبلغ|القيمة|price|qty|total|vat|tax|amount/i.test(trimmed)) {
+        if (/السعر|سعر|الكمية|العدد|الوحدة|price|qty/i.test(trimmed)) {
           headerCols = rawCells.map(c => c.toLowerCase());
         }
         continue;
@@ -11926,7 +11932,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       nameCell = nameCell.replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
 
       const numParse = (str) => {
-        const eng = String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '');
+        const eng = String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g, ',').replace(/٫/g, '.').replace(/,/g, '');
         const m = eng.match(/\d+(?:\.\d+)?/);
         return m ? parseFloat(m[0]) : null;
       };
@@ -12047,31 +12053,66 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     }
   }
 
-  // 3. Fallback to Universal Arabic Text Extractor
+  // 3. Fallback to vertical HTML-table paste (cell per line) or Universal Arabic Text Extractor
   if (items.length === 0) {
-    items = extractItemsFromRawText(text);
+    const rawLinesV = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hdrIdx = rawLinesV.findIndex(l => l.length <= 28 && /^(?:م|#|الصنف|الاسم|المنتج|البيان|المادة|البند|item|product)(?:\s*\/\s*\S+)?$/i.test(l));
+    if (hdrIdx !== -1) {
+      let colCount = 0;
+      const vHdrs = [];
+      for (let k = hdrIdx; k < Math.min(rawLinesV.length, hdrIdx + 8); k++) {
+        if (/^(?:م|#|الصنف|الاسم|المنتج|البيان|المادة|البند|الكمية|العدد|الوحدة|السعر.*|سعر.*|الضريب.*|ض\.ق\.م|الإجمالي.*|اجمالي.*|المجموع.*|item|qty|unit|price|vat|tax|total)$/i.test(rawLinesV[k])) {
+          vHdrs.push(rawLinesV[k]);
+          colCount++;
+        } else break;
+      }
+      if (colCount >= 3) {
+        let ptr = hdrIdx + colCount;
+        while (ptr + colCount - 1 < rawLinesV.length) {
+          const probe = rawLinesV[ptr];
+          if (/^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?مضاف)|ض\.?\s*ق\.?\s*م|subtotal|grand|total|vat|tax)/i.test(probe)) break;
+          const rowArr = rawLinesV.slice(ptr, ptr + colCount);
+          const synthLine = '| ' + rowArr.join(' | ') + ' |';
+          const subParsed = parseGeminiChatInvoiceText('| ' + vHdrs.join(' | ') + ' |\n' + synthLine, defaultType, preferredDept);
+          if (subParsed && subParsed.items && subParsed.items.length > 0) {
+            items.push(...subParsed.items);
+          }
+          ptr += colCount;
+        }
+      }
+    }
+    if (items.length === 0) {
+      items = extractItemsFromRawText(text);
+    }
   }
 
   // 4. Extract VAT & Tax-Inclusive Grand Total across summary lines (never lose VAT or match 15% as 15 SAR or match 15-digit Tax ID!)
-  const engText = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const engText = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g, ',').replace(/٫/g, '.');
   const engLines = engText.split(/\r?\n/);
   let textTax = 0;
   let textSubtotal = 0;
   let textInclTotal = 0;
   let textGenericTotal = 0;
 
-  for (const rawLine of engLines) {
-    const lFull = rawLine.trim();
+  for (let lineIdx = 0; lineIdx < engLines.length; lineIdx++) {
+    const lFull = engLines[lineIdx].trim();
     if (!lFull) continue;
     // Ignore table header row
-    if (/الصنف|الاسم|البيان|item|product/i.test(lFull) && /الكمية|السعر|qty|price/i.test(lFull)) continue;
+    if (/الصنف|الاسم|البيان|المنتج|item|product/i.test(lFull) && /الكمية|السعر|العدد|qty|price/i.test(lFull)) continue;
     const segs = (lFull.includes('|') || lFull.includes('•')) ? lFull.split(/[|•]+/) : [lFull];
-    for (const segRaw of segs) {
-      const l = segRaw.trim();
+    for (let sIdx = 0; sIdx < segs.length; sIdx++) {
+      const l = segs[sIdx].trim();
       if (!l) continue;
       const cleanL = l.replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:[%٪]|بالمائة|في\s*المائة))/g, '');
       if (/الرقم\s*الضريبي|رقم\s*ضريبي|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
-      const val = numParseLast(cleanL);
+      let val = numParseLast(cleanL);
+      // If summary label has no value on same line, check immediately following line (mobile vertical paste!)
+      if ((val === null || val <= 0) && segs.length === 1 && lineIdx + 1 < engLines.length) {
+        const nextLine = engLines[lineIdx + 1].trim();
+        if (nextLine && /^[\d,\.\s\-\+ر\.سريالsarSAR]+$/.test(nextLine)) {
+          val = numParseLast(nextLine);
+        }
+      }
       if (val === null || val <= 0 || val >= 100000000) continue;
 
       const isPreTaxPhrase = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|فرعي|subtotal|sub\s*total|before\s*tax|excl/i.test(cleanL);
@@ -13929,6 +13970,12 @@ function acceptAndCommitDocument() {
 
       const itemsDesc = validRows.map(r => r.name + ' (' + r.qty + ' ' + (r.unit || 'كجم') + ')').join('، ');
       const newInvId = 'INV-' + (200 + appState.purchases.length + 1);
+      const writtenEl = document.getElementById('review-written-total');
+      const writtenVal = writtenEl ? (parseFloat(writtenEl.value) || 0) : 0;
+      const poSub = Number(grandTotal.toFixed(2));
+      const poTax = (writtenVal > poSub + 0.01) ? Number((writtenVal - poSub).toFixed(2)) : 0;
+      grandTotal = Number((poSub + poTax).toFixed(2));
+      const rawReviewEl = document.getElementById('review-raw-ai-textarea');
 
       appState.purchases.unshift({
         id: newInvId,
@@ -13936,7 +13983,10 @@ function acceptAndCommitDocument() {
         supplier: person,
         desc: (notes ? notes + ' - ' : '') + itemsDesc,
         itemsDetail: validRows,
+        subtotal: poSub,
+        taxAmount: poTax,
         amount: grandTotal,
+        rawGeminiText: rawReviewEl ? rawReviewEl.value.trim() : '',
         type: 'cash',
         imageAttachment: currentSnapImageData
       });
@@ -21604,12 +21654,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V47')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V47', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V48')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V48', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=47').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=48').catch(() => {});
     } catch (e) {}
   });
 }
