@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.8 (شامل ضريبة الفواتير)
+              V4.10 (الباكينج لكل الأقسام)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.8 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.10 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -2281,6 +2281,12 @@
             </label>
           </div>
           <div id="siv-dept-quick-pills" class="flex flex-wrap gap-1"></div>
+          <div id="siv-pkg-picker-bar" class="flex items-center gap-1.5 flex-wrap pt-1.5 mt-1 border-t border-teal-200/80">
+            <span class="text-[10px] font-black text-indigo-900">📦 إضافة باكينج مع الطلبية:</span>
+            <select id="siv-pkg-quick-select" class="flex-1 min-w-[170px] bg-white border border-indigo-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 focus:border-indigo-500"></select>
+            <input type="number" id="siv-pkg-quick-qty" min="1" step="1" value="50" class="w-20 bg-white border border-indigo-300 rounded-lg px-2 py-1 text-[11px] font-mono font-bold text-center text-slate-900">
+            <button type="button" onclick="addSivPackagingFromQuickPicker()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black transition cursor-pointer">+ أضف للطلبية</button>
+          </div>
         </div>
 
         <!-- Multi-Item Table Container -->
@@ -3622,6 +3628,25 @@
             </div>
           </div>
           <div id="pwo-rows-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Optional Shared Packaging Picker for PWO Order (طلب باكينج مع الطلبية) -->
+        <div id="pwo-pkg-section" class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-black text-indigo-950 flex items-center gap-1.5">
+              <span>📦 باكينج وتغليف مطلوب مع الطلبية (أكياس / كراتين من المستودع — اختياري):</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <select id="modal-pwo-pkg-select" class="flex-1 min-w-[180px] bg-white border border-indigo-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-indigo-500"></select>
+            <input type="number" id="modal-pwo-pkg-qty" min="1" step="1" value="50" class="w-20 bg-white border border-indigo-300 rounded-xl px-2 py-1.5 text-xs font-mono font-black text-center text-slate-900">
+            <button type="button" onclick="addPwoPackagingDraftRow()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition cursor-pointer">+ إضافة باكينج</button>
+          </div>
+          <div id="pwo-pkg-selected-list" class="flex flex-wrap gap-1.5"></div>
+          <div id="pwo-pkg-siv-cta" class="hidden flex items-center justify-between gap-2 pt-1.5 border-t border-indigo-200/80 flex-wrap">
+            <span class="text-[11px] font-bold text-indigo-900">سيُدرج هذا الباكينج مباشرة في إذن الصرف (SIV) لهذا القسم عند الطلب من المستودع.</span>
+            <button type="button" onclick="requestShortageSivFromPwoDraft()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black transition cursor-pointer">📋 طلب صرف الباكينج والخامات للقسم الآن (SIV)</button>
+          </div>
         </div>
 
         <details class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
@@ -10605,6 +10630,10 @@ function normalizeArabicTokensForMatch(name) {
 }
 
 function computeInventoryNameSimilarity(nameA, nameB) {
+  const pkgA = isSharedPackagingInventoryItem({ name: nameA });
+  const pkgB = isSharedPackagingInventoryItem({ name: nameB });
+  if (pkgA !== pkgB) return 0;
+
   const a = normalizeArabicTokensForMatch(nameA);
   const b = normalizeArabicTokensForMatch(nameB);
   if (!a.cleaned || !b.cleaned) return 0;
@@ -10615,8 +10644,20 @@ function computeInventoryNameSimilarity(nameA, nameB) {
     if (a.cleaned.includes(b.cleaned) || b.cleaned.includes(a.cleaned)) return 0.85;
   }
 
-  // Meaningful Arabic word overlap (at least 1 shared meaningful word >= 3 chars)
-  const sharedWords = a.words.filter(wa => wa.length >= 3 && b.words.some(wb => wb === wa || (wb.length >= 4 && wa.length >= 4 && (wb.includes(wa) || wa.includes(wb)))));
+  // Meaningful Arabic word overlap (exclude standalone adjectives like عادي/أبيض/فاخر so unrelated SKUs don't collide)
+  const genericAdjectives = /^(?:عادي|أبيض|ابيض|أسود|اسود|أحمر|احمر|أخضر|اخضر|كامل|طازج|طبيعي|ممتاز|فاخر|خاص|نقي|مفرود)$/;
+  const sharedWords = a.words.filter(wa =>
+    wa.length >= 3 &&
+    !genericAdjectives.test(wa) &&
+    b.words.some(wb => !genericAdjectives.test(wb) && (wb === wa || (wb.length >= 4 && wa.length >= 4 && (wb.includes(wa) || wa.includes(wb)))))
+  );
+  if (pkgA && pkgB) {
+    if (sharedWords.length >= 2) {
+      const unionLen = Math.max(1, new Set([...a.words, ...b.words]).size);
+      return Math.max(0.65, sharedWords.length / unionLen);
+    }
+    return 0;
+  }
   if (sharedWords.length > 0) {
     const unionLen = Math.max(1, new Set([...a.words, ...b.words]).size);
     return Math.max(0.65, sharedWords.length / unionLen);
@@ -10703,11 +10744,13 @@ function upsertCentralWarehouseItem({ id, name, qty, unit, unitCost, supplier, c
   }
 
   const newCode = generateNextRawMaterialCode();
+  const isPkgItem = isSharedPackagingInventoryItem({ name: cleanName, category });
   const newInv = {
     id: 'ing-' + Date.now() + '-' + (appState.inventory.length + 1),
     code: newCode,
     name: cleanName,
-    category: category || 'توريدات وخامات جديدة',
+    category: isPkgItem && (!category || category === 'توريدات وخامات جديدة') ? 'باكينج وتغليف (مشترك لكل الأقسام)' : (category || 'توريدات وخامات جديدة'),
+    sharedAllDepts: isPkgItem,
     unit: cleanUnit,
     qty: Number(addQty.toFixed(3)),
     minQty: Number(minQty) > 0 ? Number(minQty) : 30,
@@ -11504,11 +11547,13 @@ function commitGeminiReconciledInvoice() {
     }
 
     const newCode = generateNextRawMaterialCode();
+    const isPkgGemini = isSharedPackagingInventoryItem({ name: finalName, category: '' });
     const newInv = {
       id: 'ing-' + Date.now() + '-' + (appState.inventory.length + 1),
       code: newCode,
       name: finalName,
-      category: 'توريدات فواتير Gemini',
+      category: isPkgGemini ? 'باكينج وتغليف (مشترك لكل الأقسام)' : 'توريدات فواتير Gemini',
+      sharedAllDepts: isPkgGemini,
       unit: row.unit || 'كجم',
       qty: qty,
       minQty: 10,
@@ -15419,16 +15464,16 @@ function openAddSivModal(prefillDeptId, prefillItems) {
   const notesInput = document.getElementById('siv-notes');
   if (notesInput) notesInput.value = prefillItems && prefillItems.length > 0 ? 'طلب صرف خامات لتغطية أمر تصنيع بالقسم' : '';
 
-  if (prefillDeptId) {
-    const deptSelect = document.getElementById('siv-target-dept');
-    const dObj = getDeptObj(prefillDeptId);
-    if (deptSelect && dObj) {
-      deptSelect.value = dObj.name;
-      onSivDeptChange();
+  const targetDeptAuto = prefillDeptId || getActiveSessionDeptId();
+  const deptSelect = document.getElementById('siv-target-dept');
+  if (deptSelect) {
+    if (targetDeptAuto) {
+      const dObj = getDeptObj(targetDeptAuto);
+      if (dObj) deptSelect.value = dObj.name;
     }
-  } else {
-    onSivDeptChange();
+    deptSelect.disabled = (getActiveSessionRole() === 'dept_head' && !!getActiveSessionDeptId());
   }
+  onSivDeptChange();
 
   const recipientInput = document.getElementById('siv-recipient-name');
   if (recipientInput && !recipientInput.value) {
@@ -15481,10 +15526,20 @@ function onSivScopeToggle() {
   populateSivDatalist(dObj.id);
 }
 
+function isSharedPackagingInventoryItem(inv) {
+  if (!inv) return false;
+  if (inv.sharedAllDepts === true) return true;
+  const name = String(inv.name || '').trim();
+  const cat = String(inv.category || '').trim();
+  if (/باكينج\s*بودر|بيكنج\s*بودر/i.test(name)) return false;
+  if (/باكينج|باكنج|تغليف|تعبئة|مشترك|packaging|shared/i.test(cat)) return true;
+  return /(?:^|\s)(?:كيس|أكياس|اكياس|شوال|شنط|شنطة|كرتون|كراتين|علب|علبة|بوكس|باكينج|باكنج|تغليف|تعبئة|ستيكر|استيكر|ملصق|ليبل|رول|رولات|سلوفان|نايلون|ألومنيوم|قصدير|ورق\s*(?:زبدة|ساندوتش|تغليف)|أطباق|اطباق|كاسات|أكواب|اكواب|غطاء|أغطية|ملاعق|شوك|مناديل|قفازات|شرنك|فويل|تيب|شريط\s*لاصق)(?:\s|$)/i.test(name);
+}
+
 function getDepartmentAllowedInventoryItems(deptId) {
   const targetDeptId = resolveDeptId(deptId);
   const allInv = appState.inventory || [];
-  if (!targetDeptId) return { items: allInv, isFallbackAll: true, deptName: 'كل الأقسام' };
+  if (!targetDeptId) return { items: allInv, sharedPackagingItems: allInv.filter(isSharedPackagingInventoryItem), isFallbackAll: true, deptName: 'كل الأقسام' };
 
   const deptObj = getDeptObj(targetDeptId);
   const deptRecipes = (appState.recipes || []).filter(r => {
@@ -15512,35 +15567,64 @@ function getDepartmentAllowedInventoryItems(deptId) {
     if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
   });
 
+  // Always share packaging / wrapping materials across ALL departments so chefs can request bags, boxes, stickers, etc. from Central Warehouse
+  const sharedPackagingItems = allInv.filter(i => i && isSharedPackagingInventoryItem(i));
+  sharedPackagingItems.forEach(i => {
+    allowedKeys.add(i.id || cleanArabicItemText(i.name));
+  });
+
   if (allowedKeys.size === 0) {
-    return { items: allInv, isFallbackAll: true, deptName: deptObj.name || targetDeptId };
+    return { items: allInv, sharedPackagingItems, isFallbackAll: true, deptName: deptObj.name || targetDeptId };
   }
 
-  const filtered = allInv.filter(i => i && allowedKeys.has(i.id || cleanArabicItemText(i.name)));
+  const recipeItems = allInv.filter(i => i && allowedKeys.has(i.id || cleanArabicItemText(i.name)) && !isSharedPackagingInventoryItem(i));
+  const merged = [...recipeItems, ...sharedPackagingItems];
   return {
-    items: filtered.length > 0 ? filtered : allInv,
-    isFallbackAll: filtered.length === 0,
+    items: merged.length > 0 ? merged : allInv,
+    recipeItems,
+    sharedPackagingItems,
+    isFallbackAll: merged.length === 0,
     deptName: deptObj.name || targetDeptId
   };
 }
 
-function addSivQuickPillItem(itemName) {
+function addSivQuickPillItem(itemName, customQty) {
   const inv = findMatchingInventoryItem(itemName);
   if (!inv) return;
+  const qtyToUse = (customQty !== undefined && Number(customQty) > 0) ? Number(customQty) : 10;
+  const existingIdx = sivModalItems.findIndex(it => it.name && cleanArabicItemText(it.name) === cleanArabicItemText(inv.name));
+  if (existingIdx !== -1 && customQty !== undefined) {
+    sivModalItems[existingIdx].qty = Number(((Number(sivModalItems[existingIdx].qty) || 0) + qtyToUse).toFixed(3));
+    sivModalItems[existingIdx].totalCost = Number((sivModalItems[existingIdx].qty * (Number(inv.unitCost) || 0)).toFixed(2));
+    renderSivItemRows();
+    return;
+  }
   const emptyIdx = sivModalItems.findIndex(it => !it.name || it.name.trim() === '');
   if (emptyIdx !== -1) {
+    sivModalItems[emptyIdx].qty = qtyToUse;
     onSivItemNameChange(emptyIdx, inv.name);
   } else {
     sivModalItems.push({
       name: inv.name,
       availableQty: Number(inv.qty) || 0,
-      qty: 10,
+      qty: qtyToUse,
       unit: inv.unit || 'كجم',
       unitCost: Number(inv.unitCost) || 0,
-      totalCost: 10 * (Number(inv.unitCost) || 0)
+      totalCost: Number((qtyToUse * (Number(inv.unitCost) || 0)).toFixed(2))
     });
     renderSivItemRows();
   }
+}
+
+function addSivPackagingFromQuickPicker() {
+  const sel = document.getElementById('siv-pkg-quick-select');
+  const qtyEl = document.getElementById('siv-pkg-quick-qty');
+  if (!sel || !sel.value) {
+    alert('يرجى اختيار صنف باكينج من القائمة أولاً.');
+    return;
+  }
+  const qty = Math.max(1, parseFloat(qtyEl ? qtyEl.value : 50) || 50);
+  addSivQuickPillItem(sel.value, qty);
 }
 
 function populateSivDatalist(deptIdOverride) {
@@ -15574,21 +15658,48 @@ function populateSivDatalist(deptIdOverride) {
 
   const labelEl = document.getElementById('siv-dept-scope-label');
   const pillsEl = document.getElementById('siv-dept-quick-pills');
+  const pkgItems = Array.isArray(scope.sharedPackagingItems) ? scope.sharedPackagingItems : items.filter(isSharedPackagingInventoryItem);
+  const recipeOnlyItems = Array.isArray(scope.recipeItems) ? scope.recipeItems : items.filter(i => !isSharedPackagingInventoryItem(i));
+
   if (labelEl) {
     if (forceShowAll) {
       labelEl.innerText = '📦 وضع استثنائي: عرض كافة خامات المستودع الرئيسي (' + items.length + ' صنف)';
     } else if (scope.isFallbackAll) {
       labelEl.innerText = '🧪 (' + scope.deptName + '): لا توجد وصفات مضافة بعد — متاح جميع خامات المستودع مؤقتاً';
     } else {
-      labelEl.innerText = '🧪 خامات (' + scope.deptName + ') المعتمدة بالوصفات فقط (' + items.length + ' خامة — محجوب باقي الأقسام):';
+      labelEl.innerText = '🧪 خامات (' + scope.deptName + ') بالوصفات (' + recipeOnlyItems.length + ' خامة)' + (pkgItems.length > 0 ? (' + 📦 باكينج وتغليف لكل الأقسام (' + pkgItems.length + '):') : ' — محجوب باقي الأقسام:');
     }
   }
   if (pillsEl) {
-    pillsEl.innerHTML = items.slice(0, 24).map(i =>
+    const recipePills = (forceShowAll ? items : recipeOnlyItems).slice(0, 36).map(i =>
       '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-teal-600 hover:text-white text-teal-900 border border-teal-300 text-[10px] font-bold transition cursor-pointer">' +
         '+ ' + escapeHtmlSafe(i.name) +
       '</button>'
     ).join('');
+    const pkgPills = (!forceShowAll && pkgItems.length > 0)
+      ? '<div class="w-full flex flex-wrap items-center gap-1.5 mt-1.5 pt-1.5 border-t border-teal-200/70">' +
+          '<span class="text-[10px] font-black text-indigo-800 ml-1">📦 الباكينج والتغليف (لكل الأقسام):</span>' +
+          pkgItems.map(i =>
+            '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-900 border border-indigo-300 text-[10px] font-bold transition cursor-pointer">' +
+              '📦 + ' + escapeHtmlSafe(i.name) + (Number(i.qty) > 0 ? (' (' + i.qty + ')') : '') +
+            '</button>'
+          ).join('') +
+        '</div>'
+      : '';
+    pillsEl.innerHTML = recipePills + pkgPills;
+  }
+  const pkgSelect = document.getElementById('siv-pkg-quick-select');
+  const pkgBar = document.getElementById('siv-pkg-picker-bar');
+  if (pkgSelect) {
+    if (pkgItems.length > 0) {
+      pkgSelect.innerHTML = pkgItems.map(i =>
+        '<option value="' + safeAttr(i.name) + '">📦 ' + escapeHtmlSafe(i.name) + ' (متاح بالمستودع: ' + (Number(i.qty) || 0) + ' ' + escapeHtmlSafe(i.unit || 'كيس') + ')</option>'
+      ).join('');
+      if (pkgBar) pkgBar.classList.remove('hidden');
+    } else {
+      pkgSelect.innerHTML = '<option value="">لا توجد أصناف باكينج بالمستودع بعد</option>';
+      if (pkgBar) pkgBar.classList.add('hidden');
+    }
   }
 }
 
@@ -17291,11 +17402,76 @@ function getEffectivePwoOrderItems() {
   }];
 }
 
+let pwoDraftPackagingItems = [];
+
+function populatePwoPackagingPicker() {
+  const sel = document.getElementById('modal-pwo-pkg-select');
+  const sec = document.getElementById('pwo-pkg-section');
+  if (!sel) return;
+  const pkgItems = (appState.inventory || []).filter(i => i && isSharedPackagingInventoryItem(i));
+  if (pkgItems.length === 0) {
+    sel.innerHTML = '<option value="">لا توجد خامات باكينج مسجلة بالمستودع الرئيسي بعد</option>';
+    if (sec) sec.classList.add('hidden');
+    return;
+  }
+  if (sec) sec.classList.remove('hidden');
+  sel.innerHTML = pkgItems.map(i =>
+    '<option value="' + safeAttr(i.name) + '">📦 ' + escapeHtmlSafe(i.name) + ' (متاح: ' + (Number(i.qty) || 0) + ' ' + escapeHtmlSafe(i.unit || 'كيس') + ')</option>'
+  ).join('');
+  renderPwoPackagingDraftList();
+}
+
+function addPwoPackagingDraftRow() {
+  const sel = document.getElementById('modal-pwo-pkg-select');
+  const qtyEl = document.getElementById('modal-pwo-pkg-qty');
+  const name = sel ? sel.value : '';
+  if (!name) return;
+  const inv = findMatchingInventoryItem(name);
+  if (!inv) return;
+  const qty = Math.max(1, parseFloat(qtyEl ? qtyEl.value : 50) || 50);
+  const existing = pwoDraftPackagingItems.find(p => cleanArabicItemText(p.name) === cleanArabicItemText(inv.name));
+  if (existing) {
+    existing.qty = Number(((existing.qty || 0) + qty).toFixed(3));
+  } else {
+    pwoDraftPackagingItems.push({
+      name: inv.name,
+      qty: qty,
+      unit: inv.unit || 'كيس',
+      unitCost: Number(inv.unitCost || 0),
+      availableQty: Number(inv.qty || 0)
+    });
+  }
+  renderPwoPackagingDraftList();
+}
+
+function removePwoPackagingDraftRow(idx) {
+  pwoDraftPackagingItems.splice(idx, 1);
+  renderPwoPackagingDraftList();
+}
+
+function renderPwoPackagingDraftList() {
+  const listEl = document.getElementById('pwo-pkg-selected-list');
+  const ctaEl = document.getElementById('pwo-pkg-siv-cta');
+  if (listEl) {
+    listEl.innerHTML = pwoDraftPackagingItems.map((p, idx) =>
+      '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-indigo-300 text-indigo-950 text-[11px] font-bold shadow-2xs">' +
+        '<span>📦 ' + escapeHtmlSafe(p.name) + ' (' + p.qty + ' ' + escapeHtmlSafe(p.unit) + ')</span>' +
+        '<button type="button" onclick="removePwoPackagingDraftRow(' + idx + ')" class="text-rose-600 hover:text-rose-800 font-black cursor-pointer">×</button>' +
+      '</span>'
+    ).join('');
+  }
+  if (ctaEl) {
+    ctaEl.classList.toggle('hidden', pwoDraftPackagingItems.length === 0);
+  }
+}
+
 function openAddPwoModal() {
   if (!requireDirectorAccess('إصدار أمر تصنيع جديد')) return false;
   populateDropdowns();
   pwoLegacySyncMode = false;
   pwoOrderDraftRows = [{ recipeId: '', unitType: 'batch', qty: 1 }];
+  pwoDraftPackagingItems = [];
+  populatePwoPackagingPicker();
 
   const modal = document.getElementById('modal-add-pwo');
   if (modal) modal.classList.remove('hidden');
@@ -17451,6 +17627,20 @@ function requestShortageSivFromPwoDraft() {
         totalCost: Number((deficit * unitCost).toFixed(2))
       });
     }
+  });
+
+  (pwoDraftPackagingItems || []).forEach(pkg => {
+    const centralInv = findMatchingInventoryItem(pkg.name);
+    const qty = Math.max(1, Number(pkg.qty || 0));
+    const unitCost = centralInv ? Number(centralInv.unitCost || 0) : Number(pkg.unitCost || 0);
+    prefill.push({
+      name: centralInv ? centralInv.name : pkg.name,
+      availableQty: centralInv ? Number(centralInv.qty || 0) : 0,
+      qty: qty,
+      unit: centralInv ? (centralInv.unit || pkg.unit || 'كيس') : (pkg.unit || 'كيس'),
+      unitCost: unitCost,
+      totalCost: Number((qty * unitCost).toFixed(2))
+    });
   });
 
   closeAddPwoModal();
@@ -21654,12 +21844,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V48')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V48', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V410')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V410', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=48').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=410').catch(() => {});
     } catch (e) {}
   });
 }
