@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.11 (ChatGPT + Gemini)
+              V4.12 (ChatGPT + Gemini)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.11 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.12 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -10098,15 +10098,50 @@ let reviewRows = [];
 // 🧠 INTELLIGENT BAKERY DOCUMENT & INVOICE VISION PARSING SYSTEM
 // =================================================================
 
-function isInvoiceMetadataLabel(text) {
-  const clean = String(text || '').replace(/[\*\_\[\]\(\)\:\#\-\•]/g, ' ').replace(/\s+/g, ' ').trim();
+function stripArabicDiacriticsAndEmojis(str) {
+  return String(str || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isInvoiceCodeToken(text) {
+  const clean = stripArabicDiacriticsAndEmojis(text).replace(/[\*\_\[\]\(\)\:\#\•]/g, '').trim();
   if (!clean) return true;
-  return /^(?:(?:ال)?رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|طلب|مرجع|ضريبي|سجل|تجاري|هاتف|جوال|فاكس|حساب|آيبان|ايبان|بند)|فاتور[ةه]\s*رقم|الرقم\s*(?:ال)?ضريبي|السجل\s*التجاري|(?:ال)?تاريخ(?:\s*(?:ال)?فاتور[ةه]|\s*الإصدار|\s*الاستحقاق)?|وقت\s*الإصدار|(?:اسم\s*)?(?:ال)?(?:مورد|عميل|شرك[ةه]|مؤسس[ةه]|محل|فرع|مستلم)|عنوان|هاتف|جوال|بريد|طريق[ةه]\s*(?:ال)?(?:دفع|سداد)|حالة\s*(?:ال)?(?:دفع|سداد|فاتور[ةه])|نوع\s*(?:ال)?فاتور[ةه]|العمل[ةه]|ملاحظات?|بيانات\s*(?:ال)?فاتور[ةه]|تفاصيل\s*(?:ال)?فاتور[ةه]|invoice\s*(?:no|num|number|id|date|#)|bill\s*to|vendor|supplier|customer|tax\s*(?:id|no|number)|\btrn\b|\bcr\b|iban|date|phone|address|payment|notes?|currency)$/i.test(clean);
+  if (/^(?:INV|IN|PO|GRN|SIV|REC|TAX|VAT|TRN|CR|REF|NO|ID)[-\/\.\s#]*[A-Z0-9\-\/]{2,}$/i.test(clean)) return true;
+  if (/^[A-Z]{1,4}[-\/]\d{2,}[-\/\dA-Z]*$/i.test(clean)) return true;
+  if (/^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}$/.test(clean) || /^\d{1,2}[-\/]\d{1,2}[-\/]\d{4}$/.test(clean)) return true;
+  if (/^\d{8,}$/.test(clean)) return true;
+  return false;
+}
+
+function isInvoiceMetadataLabel(text) {
+  const clean = stripArabicDiacriticsAndEmojis(text)
+    .replace(/[\*\_\[\]\(\)\:\#\-\—\–\•\|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return true;
+  if (isInvoiceCodeToken(clean)) return true;
+  const metaRe = /^(?:(?:ال)?رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|طلب|مرجع|ضريبي|سجل|تجاري|هاتف|جوال|فاكس|حساب|آيبان|ايبان|بند|عقد)|فاتور[ةه]\s*(?:ضريبي[ةه]\s*(?:مبسط[ةه]\s*)?)?(?:رقم|مبيعات|مشتريات)?|الرقم\s*(?:ال)?(?:ضريبي|تسلسلي|مرجعي)|السجل\s*التجاري|(?:ال)?تاريخ(?:\s*(?:ال)?فاتور[ةه]|\s*الإصدار|\s*الاصدار|\s*الاستحقاق|\s*التوريد)?|وقت\s*الإصدار|(?:اسم\s*)?(?:ال)?(?:مورد|عميل|شرك[ةه]|مؤسس[ةه]|محل|فرع|مستلم|بائع|مندوب)|عنوان|هاتف|جوال|بريد|طريق[ةه]\s*(?:ال)?(?:دفع|سداد)|حالة\s*(?:ال)?(?:دفع|سداد|فاتور[ةه])|نوع\s*(?:ال)?فاتور[ةه]|العمل[ةه]|ملاحظات?|بيانات\s*(?:ال)?فاتور[ةه]|تفاصيل\s*(?:ال)?فاتور[ةه]|ملخص\s*(?:ال)?فاتور[ةه]|الحقل|البيان|التفاصيل|القيمة|الصنف|اسم\s*الصنف|المنتج|الكمية|الوحدة|السعر|سعر\s*الوحدة|invoice\s*(?:no|num|number|id|date|#)|bill\s*to|vendor|supplier|customer|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b|\bcr\b|iban|date|phone|address|payment|notes?|currency)(?:$|\s|[:\-—–=\/])/i;
+  if (metaRe.test(clean)) {
+    // Allow genuine item names only when prefixed by unrelated product words; metadata labels above start the string
+    // Except protect genuine items like "الصنف" ONLY when followed by a product name? No, callers strip labels first; bare labels are metadata.
+    const bareColOnly = /^(?:الصنف|اسم\s*الصنف|المنتج|البند|البيان|التفاصيل|الحقل|القيمة|الكمية|الوحدة|السعر|سعر\s*الوحدة)$/i;
+    if (/^(?:الصنف|اسم\s*الصنف|المنتج|البند|البيان|التفاصيل|الحقل|القيمة|الكمية|الوحدة|السعر|سعر\s*الوحدة)\b/i.test(clean)) {
+      return bareColOnly.test(clean);
+    }
+    return true;
+  }
+  return false;
 }
 
 function isInvoiceSummaryLabel(text) {
-  const clean = String(text || '').replace(/[\*\_\[\]\(\)\:\#\-\•]/g, ' ').replace(/\s+/g, ' ').trim();
-  return /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رسوم\s*(?:ال)?ضريب[ةه]|مستحق|خصم)|ض\.?\s*ق\.?\s*م|tax|vat|total|grand|subtotal|discount|net)/i.test(clean);
+  const clean = stripArabicDiacriticsAndEmojis(text)
+    .replace(/[\*\_\[\]\(\)\:\#\-\—\–\•\|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رسوم\s*(?:ال)?(?:ضريب[ةه]|توصيل|شحن)|مستحق|خصم)|ض\.?\s*ق\.?\s*م|tax|vat|total|grand|subtotal|discount|net)(?:$|\s|[:\-—–=\/])/i.test(clean);
 }
 
 // Multi-line block item extractor (for ChatGPT/Gemini numbered bullets with sub-lines like الكمية / السعر / الإجمالي)
@@ -10118,7 +10153,7 @@ function extractMultiLineBlockItems(text) {
 
   const flushCurrent = () => {
     if (!current || !current.name) return;
-    if (isInvoiceMetadataLabel(current.name) || isInvoiceSummaryLabel(current.name)) { current = null; return; }
+    if (isInvoiceMetadataLabel(current.name) || isInvoiceSummaryLabel(current.name) || isInvoiceCodeToken(current.name)) { current = null; return; }
     if (current.qty > 0 && (current.unitCost > 0 || current.lineTotal > 0)) {
       if (current.unitCost === 0 && current.lineTotal > 0) {
         current.unitCost = Number((current.lineTotal / current.qty).toFixed(2));
@@ -10132,30 +10167,38 @@ function extractMultiLineBlockItems(text) {
   };
 
   for (const rawLine of lines) {
-    const cleanLine = rawLine
+    const cleanLine = stripArabicDiacriticsAndEmojis(rawLine)
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
       .replace(/٬/g, ',').replace(/٫/g, '.')
-      .replace(/[\*_]/g, '')
+      .replace(/^#+\s*/, '')
+      .replace(/[\*_`]/g, '')
       .trim();
-    if (!cleanLine) { flushCurrent(); continue; }
+    if (!cleanLine || /^[-—_=]{3,}$/.test(cleanLine)) { flushCurrent(); continue; }
 
-    const isAttrLine = /^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|الوحدة|وحدة|سعر\s*(?:ال)?وحدة|السعر(?:\s*قبل\s*الضريبة)?|سعر|الضريبة(?:\s*\([^\)]*\))?|ضريبة(?:\s*القيمة\s*المضافة)?|الإجمالي(?:\s*شامل\s*الضريبة)?|الاجمالي|المجموع|qty|quantity|unit|price|vat|tax|total)\s*[:\-]/i.test(cleanLine);
-    const labelHead = cleanLine.split(/[:\-]/)[0].trim();
+    const isItemLabelLine = /^(?:[\-\•\*\d\.\)]+\s*)?(?:الصنف|اسم\s*الصنف|البند|المنتج|المادة|الوصف|item|product|name)(?:\s*[\(\[]?\d+[\)\]]?)?\s*[:\-—–\/]\s*(.+)$/i.test(cleanLine);
+    const isAttrLine = /^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|عدد|الوزن|وزن|الوحدة|وحدة|سعر\s*(?:ال)?(?:وحدة|كيس|كيلو|كجم|حبة|علبة|كرتون|لتر|قطعة|صنف|طن)?|السعر(?:\s*(?:قبل|بعد|شامل)\s*الضريبة)?|سعر|التكلفة|تكلفة(?:\s*الوحدة)?|القيمة(?:\s*(?:قبل|بعد|شامل)\s*الضريبة)?|الضريبة(?:\s*\([^\)]*\))?|ضريبة(?:\s*القيمة\s*المضافة)?|الإجمالي(?:\s*(?:قبل|بعد|شامل)\s*الضريبة)?|الاجمالي(?:\s*(?:قبل|بعد|شامل)\s*الضريبة)?|المجموع(?:\s*(?:قبل|بعد|شامل)\s*الضريبة)?|المبلغ|صافي\s*(?:ال)?قيمة|qty|quantity|weight|unit(?:\s*price|\s*cost)?|price|rate|cost|vat|tax|total(?:\s*(?:before|excl|incl)\s*tax)?|amount)\s*[:\-—–\/]/i.test(cleanLine);
+    const bodyNoBullet = cleanLine.replace(/^[\-\•\*]\s*/, '').trim();
+    const labelHead = bodyNoBullet.split(/[:\-—–]/)[0].trim();
 
-    if (!isAttrLine && (isInvoiceMetadataLabel(labelHead) || isInvoiceSummaryLabel(labelHead))) {
+    if (!isAttrLine && !isItemLabelLine && (isInvoiceMetadataLabel(bodyNoBullet) || (labelHead && isInvoiceMetadataLabel(labelHead)) || (labelHead && isInvoiceSummaryLabel(labelHead)))) {
       flushCurrent();
       continue;
     }
 
     if (isAttrLine) {
       if (!current) continue;
-      const segs = cleanLine.split(/\s*(?:\||،|\s+\-\s+)\s*/);
+      // Avoid overwriting a completed item's lineTotal with invoice-level summary lines
+      if (isInvoiceSummaryLabel(labelHead) && current.lineTotal > 0 && /قبل\s*الضريب|بعد\s*الضريب|شامل\s*الضريب/i.test(labelHead)) {
+        flushCurrent();
+        continue;
+      }
+      const segs = cleanLine.split(/\s*(?:\||،|\s+\-\s+|\s+—\s+)\s*/);
       for (const seg of segs) {
         const s = seg.trim();
         if (!s) continue;
         const numM = s.replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*[%٪])/g, '').replace(/,/g, '').match(/\d+(?:\.\d+)?/g);
         const numVal = numM && numM.length > 0 ? parseFloat(numM[numM.length - 1]) : null;
-        if (/^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|qty|quantity)/i.test(s) && numVal !== null) {
+        if (/^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|عدد|الوزن|وزن|qty|quantity|weight)/i.test(s) && numVal !== null) {
           current.qty = numVal || 1;
           if (/كيس|شوال/i.test(s)) current.unit = 'كيس';
           else if (/كرتون/i.test(s)) current.unit = 'كرتونة';
@@ -10163,30 +10206,30 @@ function extractMultiLineBlockItems(text) {
           else if (/لتر/i.test(s)) current.unit = 'لتر';
           else if (/حبة|قطعة/i.test(s)) current.unit = 'حبة';
           else if (/باكت|بكت/i.test(s)) current.unit = 'باكت';
-        } else if (/^(?:[\-\•\*]\s*)?(?:الوحدة|وحدة|unit)/i.test(s)) {
+        } else if (/^(?:[\-\•\*]\s*)?(?:الوحدة|وحدة|unit(?!\s*price|\s*cost))/i.test(s)) {
           if (/كيس|شوال/i.test(s)) current.unit = 'كيس';
           else if (/كرتون/i.test(s)) current.unit = 'كرتونة';
           else if (/علب/i.test(s)) current.unit = 'علبة';
           else if (/لتر/i.test(s)) current.unit = 'لتر';
           else if (/حبة|قطعة/i.test(s)) current.unit = 'حبة';
           else if (/باكت|بكت/i.test(s)) current.unit = 'باكت';
-        } else if (/^(?:[\-\•\*]\s*)?(?:سعر|السعر|price)/i.test(s) && numVal !== null) {
+        } else if (/^(?:[\-\•\*]\s*)?(?:سعر|السعر|التكلفة|تكلفة|price|rate|unit\s*price|unit\s*cost|cost)/i.test(s) && numVal !== null) {
           current.unitCost = numVal;
         } else if (/^(?:[\-\•\*]\s*)?(?:ضريب|الضريب|vat|tax)/i.test(s) && numVal !== null) {
           current.taxAmount = numVal;
-        } else if (/^(?:[\-\•\*]\s*)?(?:الإجمالي|الاجمالي|المجموع|total)/i.test(s) && numVal !== null) {
+        } else if (/^(?:[\-\•\*]\s*)?(?:الإجمالي|الاجمالي|المجموع|القيمة|المبلغ|صافي|total|amount)/i.test(s) && numVal !== null) {
           current.lineTotal = numVal;
         }
       }
       continue;
     }
 
-    // Check explicit item heading: "1. دقيق فوم فاخر" or "- الصنف: دقيق فوم" or "* دقيق فوم"
-    const itemLabelMatch = cleanLine.match(/^(?:[\-\•\*\d\.\)]+\s*)?(?:الصنف|اسم\s*الصنف|البند|المنتج|المادة|item|product|name)\s*[:\-]\s*(.+)$/i);
+    // Check explicit item heading: "1. دقيق فوم فاخر" or "- الصنف: دقيق فوم" or "### 1. دقيق فوم" or "الصنف / دقيق فوم"
+    const itemLabelMatch = cleanLine.match(/^(?:[\-\•\*\d\.\)]+\s*)?(?:الصنف|اسم\s*الصنف|البند|المنتج|المادة|الوصف|item|product|name)(?:\s*[\(\[]?\d+[\)\]]?)?\s*[:\-—–\/]\s*(.+)$/i);
     const bulletHeadingMatch = cleanLine.match(/^(?:\d+[\.\)\-]|[\-\•\*])\s*(.{2,})$/);
     if (itemLabelMatch || bulletHeadingMatch) {
-      const candidateName = (itemLabelMatch ? itemLabelMatch[1] : bulletHeadingMatch[1]).replace(/[:\-]+$/, '').trim();
-      if (candidateName.length >= 2 && /[a-zA-Z\u0600-\u06FF]{2,}/.test(candidateName) && !isInvoiceMetadataLabel(candidateName) && !isInvoiceSummaryLabel(candidateName)) {
+      const candidateName = (itemLabelMatch ? itemLabelMatch[1] : bulletHeadingMatch[1]).replace(/[:\-—–]+$/, '').trim();
+      if (candidateName.length >= 2 && /[a-zA-Z\u0600-\u06FF]{2,}/.test(candidateName) && !isInvoiceMetadataLabel(candidateName) && !isInvoiceSummaryLabel(candidateName) && !isInvoiceCodeToken(candidateName)) {
         flushCurrent();
         current = { id: '', name: candidateName, qty: 1, unit: 'كجم', unitCost: 0, taxAmount: 0, lineTotal: 0 };
       }
@@ -10205,17 +10248,24 @@ function extractItemsFromRawText(text) {
     'دقيق', 'سكر', 'ملح', 'خميرة', 'زيت', 'زبدة', 'جبن', 'موزاريلا', 'بيض', 'حليب',
     'شوكولاتة', 'كاكاو', 'سمسم', 'حبة بركة', 'مانجو', 'فراولة', 'تفاح', 'محسن',
     'كريمة', 'فانيليا', 'باكينج', 'زعتر', 'تونة', 'عسل', 'فستق', 'لوز', 'صامولي', 'خبز',
-    'كيس', 'كرتون', 'علبة', 'باكينج', 'تغليف'
+    'كيس', 'كرتون', 'علبة', 'باكينج', 'تغليف', 'رول', 'كوب', 'ملعقة', 'منديل', 'ورق'
   ];
 
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.length < 3) continue;
+  for (const rawLine of lines) {
+    const trimmed = stripArabicDiacriticsAndEmojis(rawLine).replace(/^#+\s*/, '').replace(/[\*_`]/g, '').trim();
+    if (!trimmed || trimmed.length < 3 || /^[-—_=|\s]{3,}$/.test(trimmed)) continue;
+    // Skip table lines containing invoice/date metadata cells
+    if (trimmed.includes('|')) {
+      const pCells = trimmed.split('|').map(c => c.trim()).filter(Boolean);
+      if (pCells.some(c => isInvoiceMetadataLabel(c) || isInvoiceCodeToken(c))) continue;
+    }
 
     // Never turn invoice metadata lines (رقم الفاتورة / التاريخ / الرقم الضريبي / المورد...) or summary totals into line items!
-    const lineHead = trimmed.split(/[:\=]/)[0].trim();
-    if (isInvoiceMetadataLabel(lineHead) || isInvoiceSummaryLabel(lineHead)) continue;
-    if (/^[\*\-\•\:\s]*(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رقم\s*(?:ال)?(?:فاتور[ةه]|ضريبي))|فاتور[ةه]\s*رقم|الرقم\s*الضريبي|ض\.?\s*ق\.?\s*م|tax|vat|total|grand|subtotal|invoice\s*(?:no|num|id|#))/i.test(trimmed)) continue;
+    const bodyNoBullet = trimmed.replace(/^[\-\•\*\d\.\)]+\s*/, '').trim();
+    const lineHead = bodyNoBullet.split(/[:\=—–]/)[0].trim();
+    if (isInvoiceMetadataLabel(bodyNoBullet) || (lineHead && isInvoiceMetadataLabel(lineHead)) || isInvoiceSummaryLabel(bodyNoBullet) || (lineHead && isInvoiceSummaryLabel(lineHead)) || isInvoiceCodeToken(bodyNoBullet)) continue;
+    if (/^(?:الكمية|كمية|العدد|الوحدة|وحدة|سعر\s*(?:ال)?(?:وحدة|كيس|كيلو|كجم|حبة|علبة|كرتون)|السعر|التكلفة|qty|unit|price|cost)\s*[:\-—–]/i.test(bodyNoBullet)) continue;
+    if (/^[\*\-\•\:\s]*(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رقم\s*(?:ال)?(?:فاتور[ةه]|ضريبي|مرجع|مستند|طلب))|فاتور[ةه]\s*رقم|الرقم\s*الضريبي|ض\.?\s*ق\.?\s*م|tax|vat|total|grand|subtotal|invoice\s*(?:no|num|id|#))/i.test(trimmed)) continue;
 
     const matchedKw = knownKeywords.find(k => trimmed.includes(k));
     const hasDigits = /[\d٠-٩]/.test(trimmed);
@@ -10228,17 +10278,18 @@ function extractItemsFromRawText(text) {
         .replace(/٫/g, '.')
         .replace(/,/g, '');
       const nums = (engLine.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0 && n < 1000000);
-      
+
       let itemName = strippedLine
         .replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '')
         .replace(/\d+(?:\.\d+)?/g, '')
         .replace(/[٠-٩]+/g, '')
-        .replace(/كجم|كيلو|كيس|كرتونة|كرتون|حبة|علبة|لتر|باكت|جنيه|ريال|ر\.س|\:|\=|\-/g, ' ')
+        .replace(/(?:الكمية|كمية|السعر|سعر\s*الوحدة|الإجمالي|الاجمالي|المجموع|qty|price|total)/gi, ' ')
+        .replace(/كجم|كيلو|كيس|كرتونة|كرتون|حبة|علبة|لتر|باكت|جنيه|ريال|ر\.س|sar|×|\*|\:|\=|\-|—|–|\(|\)/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 
       if (!itemName && matchedKw) itemName = matchedKw;
-      if (isInvoiceMetadataLabel(itemName) || isInvoiceSummaryLabel(itemName)) continue;
+      if (isInvoiceMetadataLabel(itemName) || isInvoiceSummaryLabel(itemName) || isInvoiceCodeToken(itemName)) continue;
 
       if (itemName && itemName.length >= 2 && nums.length > 0) {
         let qty = nums[0] || 1;
@@ -11214,7 +11265,10 @@ function processGeminiBridgeDirectToWarehouse() {
 
   const parsed = parseGeminiChatInvoiceText(rawText, 'purchase', 'warehouse');
   if (!parsed || !parsed.items || parsed.items.length === 0) {
-    alert('⚠️ لم يتم العثور على أصناف واضحة في النص الملصوق.\nتأكد من نسخ رد Gemini الذي يحتوي على جدول الأصناف والكميات والأسعار.');
+    const onlyInvoiceNoHint = /رقم\s*(?:ال)?فاتور|IN\/|INV-/i.test(rawText);
+    alert(onlyInvoiceNoHint
+      ? '⚠️ تم رصد رقم/رأس الفاتورة فقط ولم يتم العثور على جدول الأصناف!\nتأكد من نسخ رسالة ChatGPT أو Gemini كاملة شاملةً جدول الأصناف والكميات والأسعار (وليس السطر الأول فقط).'
+      : '⚠️ لم يتم العثور على أصناف واضحة في النص الملصوق.\nتأكد من نسخ رد ChatGPT أو Gemini الذي يحتوي على جدول الأصناف والكميات والأسعار.');
     return;
   }
 
@@ -12015,7 +12069,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         if (jsonObj.deptId) detectedDept = jsonObj.deptId;
         if (jsonObj.supplier) supplier = jsonObj.supplier;
         jsonTax = parseFloat(jsonObj.taxAmount || jsonObj.vat || jsonObj.tax || 0) || 0;
-        jsonInvoiceTotal = parseFloat(jsonObj.invoiceTotal || jsonObj.grandTotal || 0) || 0;
+        jsonInvoiceTotal = parseFloat(jsonObj.invoiceTotal || jsonObj.grandTotal || jsonObj.total || 0) || 0;
       }
     } catch(e) {}
   }
@@ -12031,19 +12085,34 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     return m && m.length > 0 ? parseFloat(m[m.length - 1]) : null;
   };
 
-  // 2. Parse Markdown Table (or Tab-separated table copied directly from Gemini Web UI)
+  // 2. Parse Markdown Table (or Tab-separated / Space-aligned table copied from ChatGPT or Gemini Web UI)
+  const kvTableLines = [];
   if (items.length === 0) {
-    const lines = text.split(/\r?\n/);
+    const rawLinesStep2 = text.split(/\r?\n/);
     let headerCols = null;
+    let inMetadataTable = false;
 
-    for (const rawLineIn of lines) {
+    for (const rawLineIn of rawLinesStep2) {
       let trimmed = rawLineIn.trim();
+      if (!trimmed || /^```/.test(trimmed)) {
+        if (!trimmed) { headerCols = null; inMetadataTable = false; }
+        continue;
+      }
       if (!trimmed.includes('|') && (trimmed.match(/\t/g) || []).length >= 1) {
         trimmed = '| ' + trimmed.split(/\t+/).map(c => c.trim()).join(' | ') + ' |';
+      } else if (!trimmed.includes('|') && (trimmed.match(/\s{2,}/g) || []).length >= 2 && !/^[\d\-\•\*]+\s/.test(trimmed)) {
+        const spaceCols = trimmed.split(/\s{2,}/).map(c => c.trim()).filter(Boolean);
+        if (spaceCols.length >= 3) {
+          trimmed = '| ' + spaceCols.join(' | ') + ' |';
+        }
       }
-      if (!trimmed.includes('|')) continue;
-      if (!trimmed.startsWith('|') && /^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|الوحدة|وحدة|السعر|سعر|الضريبة|ضريبة|qty|unit|price|vat|tax)\s*[:\-]/i.test(trimmed)) continue;
-      if (/^\|?[\s\-:]+(\|[\s\-:]+)+\|?$/.test(trimmed)) continue;
+      if (!trimmed.includes('|')) {
+        inMetadataTable = false;
+        continue;
+      }
+      const normTrimmed = stripArabicDiacriticsAndEmojis(trimmed);
+      if (!trimmed.startsWith('|') && /^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|الوحدة|وحدة|السعر|سعر|التكلفة|الضريبة|ضريبة|qty|unit|price|vat|tax)\s*[:\-]/i.test(normTrimmed)) continue;
+      if (/^\|?[\s\-—:=]+(\|[\s\-—:=]+)+\|?$/.test(trimmed)) continue;
 
       const rawCells = trimmed.split('|').map(c => c.trim()).filter((c, idx, arr) => {
         if (idx === 0 && c === '') return false;
@@ -12052,11 +12121,49 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       });
       if (rawCells.length < 2) continue;
 
-      // Capture item-table or summary-table header row if present
-      if (/الصنف|الاسم|البيان|المادة|الوصف|البند|المنتج|السلعة|التفاصيل|item|material|product|description|title/i.test(trimmed) && /السعر|سعر|الكمية|العدد|الوحدة|الإجمالي|اجمالي|الضريبة|المبلغ|القيمة|التفاصيل|price|qty|total|vat|tax|amount/i.test(trimmed)) {
-        if (/السعر|سعر|الكمية|العدد|الوحدة|price|qty/i.test(trimmed)) {
-          headerCols = rawCells.map(c => c.toLowerCase());
+      // Capture 2-column Key-Value table rows before table-item extraction
+      if (rawCells.length === 2) {
+        const kClean = stripArabicDiacriticsAndEmojis(rawCells[0]).replace(/[\*\_\:]/g, '').trim();
+        const vClean = rawCells[1].replace(/[\*\_]/g, '').trim();
+        if (/^(?:الحقل|البند|البيان|المعلومة|field|key)$/i.test(kClean) && /^(?:القيمة|التفاصيل|value|details?)$/i.test(stripArabicDiacriticsAndEmojis(vClean))) {
+          continue;
         }
+        if (isInvoiceMetadataLabel(kClean)) {
+          if (/^(?:اسم\s*)?(?:ال)?(?:مورد|شرك[ةه]|مؤسس[ةه]|vendor|supplier)/i.test(kClean) && vClean && !supplier) {
+            supplier = vClean;
+          }
+          if (/^(?:الصنف|اسم\s*الصنف|المنتج|البند|الكمية|الوحدة|السعر|سعر\s*الوحدة)$/i.test(kClean) && vClean) {
+            kvTableLines.push(kClean + ': ' + vClean);
+          }
+          continue;
+        }
+        if (/^(?:سعر\s*(?:ال)?(?:وحدة|كيس|كيلو|حبة|علبة|كرتون)|السعر|التكلفة|الإجمالي|الاجمالي|المجموع|الضريبة|ض\.ق\.م|qty|unit|price|vat|tax|total)/i.test(kClean)) {
+          kvTableLines.push(kClean + ': ' + vClean);
+          continue;
+        }
+      }
+
+      // Detect metadata-only table header (e.g. | رقم الفاتورة | التاريخ | المورد | without item/price columns)
+      const hasItemNameCol = /الصنف|الاسم|اسم\s*الصنف|المنتج|البيان|المادة|الوصف|البند|السلعة|التفاصيل|item|material|product|description|title|name/i.test(normTrimmed);
+      const hasNumericOrValCol = /السعر|سعر|الكمية|كمية|العدد|عدد|الوحدة|وحدة|الوزن|وزن|التكلفة|تكلفة|ثمن|الإجمالي|اجمالي|المجموع|الضريبة|ضريبة|المبلغ|مبلغ|القيمة|قيمة|التفاصيل|price|qty|quantity|weight|cost|rate|total|vat|tax|amount/i.test(normTrimmed);
+      const hasMetaHdrCol = /رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|مرجع|طلب|ضريبي)|السجل\s*التجاري|تاريخ|المورد|العميل|طريق[ةه]\s*الدفع|invoice\s*(?:no|num|id|#)|supplier|vendor|date/i.test(normTrimmed);
+
+      if (hasMetaHdrCol && !hasItemNameCol) {
+        inMetadataTable = true;
+        headerCols = null;
+        continue;
+      }
+
+      // Capture item-table or summary-table header row
+      if (hasItemNameCol && hasNumericOrValCol) {
+        inMetadataTable = false;
+        if (/السعر|سعر|الكمية|كمية|العدد|عدد|الوحدة|وحدة|الوزن|وزن|التكلفة|تكلفة|ثمن|القيمة|قيمة|الإجمالي|اجمالي|price|qty|quantity|weight|cost|rate|total|amount/i.test(normTrimmed)) {
+          headerCols = rawCells.map(c => stripArabicDiacriticsAndEmojis(c).toLowerCase());
+        }
+        continue;
+      }
+
+      if (inMetadataTable) {
         continue;
       }
 
@@ -12068,20 +12175,36 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
 
       let nameCell = cells[0];
-      if (headerCols && rawCells.length === headerCols.length) {
-        const nameIdxRaw = headerCols.findIndex(h => !/رقم\s*(?:ال)?فاتور|invoice\s*(?:no|num|id|#)/i.test(h) && /الصنف|الاسم|البيان|المادة|الوصف|البند|المنتج|السلعة|التفاصيل|item|material|product|description|title|name/i.test(h));
-        if (nameIdxRaw !== -1 && rawCells[nameIdxRaw]) {
-          nameCell = rawCells[nameIdxRaw];
+      let usedHeaderMapping = false;
+      if (headerCols) {
+        const invoiceNoColIdx = headerCols.findIndex(h => /^(?:رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|مرجع)|invoice\s*(?:no|num|id|#)|ref)$/i.test(h.trim()));
+        const nameIdxRaw = headerCols.findIndex(h => !/رقم\s*(?:ال)?فاتور|invoice\s*(?:no|num|id|#)/i.test(h) && /الصنف|الاسم|اسم\s*الصنف|البيان|المادة|الوصف|البند|المنتج|السلعة|التفاصيل|item|material|product|description|title|name/i.test(h));
+        if (nameIdxRaw !== -1) {
+          if (rawCells.length === headerCols.length && rawCells[nameIdxRaw]) {
+            nameCell = rawCells[nameIdxRaw];
+            usedHeaderMapping = true;
+          } else if (rawCells.length === headerCols.length - 1 && nameIdxRaw > 0 && rawCells[nameIdxRaw - 1] && /^(?:#|م|no|num|رقم)/i.test(headerCols[0])) {
+            nameCell = rawCells[nameIdxRaw - 1];
+            usedHeaderMapping = true;
+          } else if (invoiceNoColIdx === 0 && cells[0] && isInvoiceCodeToken(cells[0]) && cells[1]) {
+            nameCell = cells[1];
+          }
         }
-      } else if ((!nameCell || /^[\d٠-٩\.,\s\-]+$/.test(nameCell)) && cells.length >= 2) {
-        const txtCell = cells.find(c => /[a-zA-Z\u0600-\u06FF]{2,}/.test(c) && !/^(?:ر\.?س|ريال|sar)$/i.test(c.trim()));
+      }
+      if (!usedHeaderMapping && ((!nameCell || /^[\d٠-٩\.,\s\-]+$/.test(nameCell) || isInvoiceCodeToken(nameCell)) && cells.length >= 2)) {
+        const txtCell = cells.find(c =>
+          /[a-zA-Z\u0600-\u06FF]{2,}/.test(c) &&
+          !/^(?:ر\.?س|ريال|sar|كجم|كيلو|كيس|كرتون|كرتونة|حبة|علبة|لتر|باكت)$/i.test(c.trim()) &&
+          !isInvoiceCodeToken(c) &&
+          !isInvoiceMetadataLabel(c)
+        );
         if (txtCell) nameCell = txtCell;
       }
-      nameCell = nameCell.replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
+      nameCell = stripArabicDiacriticsAndEmojis(nameCell).replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
 
-      // Skip invoice metadata rows inside 2-column info tables (e.g. | رقم الفاتورة | INV-101 |, | المورد | ... |)
-      if (isInvoiceMetadataLabel(nameCell) || (rawCells.length === 2 && isInvoiceMetadataLabel(rawCells[0]))) {
-        if (/^(?:اسم\s*)?(?:ال)?(?:مورد|شرك[ةه]|مؤسس[ةه]|vendor|supplier)/i.test(rawCells[0]) && rawCells[1] && !supplier) {
+      // Skip invoice metadata rows (including shifted/invoice-code-only rows!)
+      if (isInvoiceMetadataLabel(nameCell) || isInvoiceCodeToken(nameCell) || /^[\d٠-٩\s\-\/\.,#]+$/.test(nameCell) || (rawCells.length === 2 && isInvoiceMetadataLabel(rawCells[0]))) {
+        if (/^(?:اسم\s*)?(?:ال)?(?:مورد|شرك[ةه]|مؤسس[ةه]|vendor|supplier)/i.test(stripArabicDiacriticsAndEmojis(rawCells[0])) && rawCells[1] && !supplier) {
           supplier = rawCells[1].replace(/[\*\_]/g, '').trim();
         }
         continue;
@@ -12111,7 +12234,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         continue;
       }
 
-      const restCells = cells.slice(1);
+      const restCells = cells.filter(c => stripArabicDiacriticsAndEmojis(c).replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim() !== nameCell);
       let qty = 1;
       let unit = 'كجم';
       let unitCost = 0;
@@ -12142,11 +12265,11 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       // Use header positions if available
       let usedHeaderNums = false;
       if (headerCols && rawCells.length === headerCols.length) {
-        const qIdx = headerCols.findIndex(h => /الكمية|qty|quantity/i.test(h));
+        const qIdx = headerCols.findIndex(h => /الكمية|كمية|العدد|عدد|الوزن|وزن|qty|quantity|weight/i.test(h));
         const vatIdx = headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل/i.test(h));
         const inclIdx = headerCols.findIndex(h => !/غير\s*شامل|بدون\s*ضريب|قبل/i.test(h) && /شامل|بعد\s*(?:ال)?ضريب|بالضريب|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
         const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
-        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /(?:سعر|تكلفة|price|rate|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
+        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
         if (qIdx !== -1 && numParse(rawCells[qIdx]) !== null) {
           qty = numParse(rawCells[qIdx]);
           usedHeaderNums = true;
@@ -12176,7 +12299,6 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         if (allNumsInRow.length >= 1) qty = allNumsInRow[0] || 1;
         if (allNumsInRow.length >= 2) unitCost = allNumsInRow[1] || 0;
         if (allNumsInRow.length >= 4) {
-          // Format like: qty | price | tax | totalIncl (or qty | price | sub | tax | totalIncl)
           lineTotal = allNumsInRow[allNumsInRow.length - 1] || (qty * unitCost);
           if (allNumsInRow.length === 4 && Math.abs(((qty * unitCost) + allNumsInRow[2]) - lineTotal) <= 1) {
             rowTax = allNumsInRow[2];
@@ -12195,7 +12317,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
 
       parsedRowTaxSum += rowTax;
 
-      if (nameCell && nameCell.length >= 2) {
+      if (nameCell && nameCell.length >= 2 && !isInvoiceMetadataLabel(nameCell) && !isInvoiceSummaryLabel(nameCell) && !isInvoiceCodeToken(nameCell)) {
         items.push({
           id: '',
           name: nameCell,
@@ -12209,15 +12331,21 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     }
   }
 
-  // 3. Fallback to vertical HTML-table paste (cell per line), multi-line ChatGPT bullet blocks, or Universal Arabic Text Extractor
+  // Filter out any residual metadata-only rows before deciding whether Step 3 fallback must run
+  items = items.filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name));
+
+  // 3. Fallback to 2-col Key-Value table, vertical HTML-table paste (cell per line), multi-line ChatGPT bullet blocks, or Universal Arabic Text Extractor
+  if (items.length === 0 && kvTableLines.length >= 2) {
+    items = extractMultiLineBlockItems(kvTableLines.join('\n'));
+  }
   if (items.length === 0) {
-    const rawLinesV = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const hdrIdx = rawLinesV.findIndex(l => l.length <= 32 && /^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|item|product|description)(?:\s*\/\s*\S+)?$/i.test(l));
+    const rawLinesV = text.split(/\r?\n/).map(l => stripArabicDiacriticsAndEmojis(l)).filter(Boolean);
+    const hdrIdx = rawLinesV.findIndex(l => l.length <= 36 && /^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|item|product|description)(?:\s*\/\s*\S+)?$/i.test(l));
     if (hdrIdx !== -1) {
       let colCount = 0;
       const vHdrs = [];
-      for (let k = hdrIdx; k < Math.min(rawLinesV.length, hdrIdx + 8); k++) {
-        if (/^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|الكمية|العدد|الوحدة|السعر.*|سعر.*|الضريب.*|ض\.ق\.م|الإجمالي.*|اجمالي.*|المجموع.*|item|qty|unit|price|vat|tax|total|description)$/i.test(rawLinesV[k])) {
+      for (let k = hdrIdx; k < Math.min(rawLinesV.length, hdrIdx + 12); k++) {
+        if (/^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|الكمية|كمية|العدد|الوزن|الوحدة|السعر.*|سعر.*|التكلفة.*|القيمة.*|الضريب.*|ض\.ق\.م|الإجمالي.*|اجمالي.*|المجموع.*|item|qty|quantity|weight|unit|price|cost|vat|tax|total|description)$/i.test(rawLinesV[k])) {
           vHdrs.push(rawLinesV[k]);
           colCount++;
         } else break;
@@ -12244,6 +12372,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       items = extractItemsFromRawText(text);
     }
   }
+  items = items.filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name));
 
   // 4. Extract VAT & Tax-Inclusive Grand Total across summary lines (never lose VAT or match 15% as 15 SAR or match 15-digit Tax ID!)
   const engText = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g, ',').replace(/٫/g, '.');
@@ -18245,7 +18374,10 @@ function applyTextToPurchaseInvoice(rawText) {
   
   const parsed = parseGeminiChatInvoiceText(rawText, 'purchase', 'warehouse');
   if (!parsed || !parsed.items || parsed.items.length === 0) {
-    alert('لم يتم العثور على أصناف وأرقام واضحة في النص الملصوق. تأكد من نسخ بيانات الفاتورة كاملة من شات Gemini.');
+    const onlyInvoiceNoHint = /رقم\s*(?:ال)?فاتور|IN\/|INV-/i.test(rawText);
+    alert(onlyInvoiceNoHint
+      ? '⚠️ تم رصد رقم/رأس الفاتورة فقط ولم يتم العثور على جدول الأصناف!\nتأكد من نسخ رسالة ChatGPT أو Gemini كاملة شاملةً جدول الأصناف والكميات والأسعار.'
+      : 'لم يتم العثور على أصناف وأرقام واضحة في النص الملصوق. تأكد من نسخ بيانات الفاتورة كاملة من شات GPT أو Gemini.');
     return;
   }
 
@@ -21960,12 +22092,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V411')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V411', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V412')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V412', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=411').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=412').catch(() => {});
     } catch (e) {}
   });
 }
