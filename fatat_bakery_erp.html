@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.13 (ChatGPT + Gemini)
+              V4.14 (ChatGPT + Gemini)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.13 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.14 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -3080,10 +3080,14 @@
       <div id="reconcile-alert-banner" class="hidden rounded-2xl p-3 text-xs font-black flex items-center gap-2.5"></div>
 
       <!-- Editable Invoice Metadata -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">اسم المورد *</label>
           <input type="text" id="reconcile-supplier" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">رقم فاتورة المورد (المرجعي)</label>
+          <input type="text" id="reconcile-invoice-no" placeholder="مثال: INV-2026 أو CINV..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">تاريخ الفاتورة *</label>
@@ -3122,9 +3126,19 @@
             <span>بانتظار قرار التشابه: <strong id="reconcile-summary-pending" class="text-rose-400 font-mono text-sm">0</strong></span>
             <span>قبل الضريبة: <strong id="reconcile-summary-subtotal" class="text-slate-200 font-mono text-sm">0.00 ر.س</strong></span>
           </div>
-          <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
-            <label for="reconcile-tax-amount" class="text-[11px] font-bold text-amber-300">🧾 الضريبة المضافة (ر.س):</label>
-            <input type="number" step="0.01" min="0" id="reconcile-tax-amount" oninput="updateReconcileTaxAmount(this.value)" class="w-24 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-amber-300 font-mono font-black text-center focus:outline-none focus:border-amber-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2 py-1">
+              <label for="reconcile-discount-amount" class="text-[10px] font-bold text-rose-300">🏷️ خصم (-):</label>
+              <input type="number" step="0.01" min="0" id="reconcile-discount-amount" value="0" oninput="updateReconcileExtras()" class="w-20 bg-slate-950 border border-rose-500/50 rounded-lg px-1.5 py-0.5 text-rose-300 font-mono font-black text-center focus:outline-none">
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2 py-1">
+              <label for="reconcile-extra-fees" class="text-[10px] font-bold text-cyan-300">➕ رسوم إضافية:</label>
+              <input type="number" step="0.01" min="0" id="reconcile-extra-fees" value="0" oninput="updateReconcileExtras()" class="w-20 bg-slate-950 border border-cyan-500/50 rounded-lg px-1.5 py-0.5 text-cyan-300 font-mono font-black text-center focus:outline-none">
+            </div>
+            <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
+              <label for="reconcile-tax-amount" class="text-[11px] font-bold text-amber-300">🧾 الضريبة المضافة (ر.س):</label>
+              <input type="number" step="0.01" min="0" id="reconcile-tax-amount" oninput="updateReconcileTaxAmount(this.value)" class="w-24 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-amber-300 font-mono font-black text-center focus:outline-none focus:border-amber-400">
+            </div>
           </div>
         </div>
         <div class="flex items-center justify-between flex-wrap gap-2 border-t border-slate-800 pt-2">
@@ -4028,11 +4042,14 @@
             <table class="w-full text-right text-xs">
               <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
-                  <th class="py-2 px-3 min-w-[180px]">اسم الخامة / الصنف</th>
-                  <th class="py-2 px-2 text-center min-w-[90px]">الكمية الواردة</th>
+                  <th class="py-2 px-2 text-center min-w-[115px]">كود النظام / كود الفاتورة</th>
+                  <th class="py-2 px-3 min-w-[200px]">اسم الخامة / الصنف * (+ الوصف)</th>
+                  <th class="py-2 px-2 text-center min-w-[85px]">الكمية الواردة</th>
                   <th class="py-2 px-2 text-center min-w-[80px]">الوحدة</th>
-                  <th class="py-2 px-2 text-center min-w-[100px]">سعر الاستلام (ر.س)</th>
-                  <th class="py-2 px-3 text-center min-w-[100px]">الإجمالي</th>
+                  <th class="py-2 px-2 text-center min-w-[95px]">سعر الوحدة (ر.س)</th>
+                  <th class="py-2 px-2 text-center min-w-[80px]">خصم (-)</th>
+                  <th class="py-2 px-2 text-center min-w-[85px]">رسوم إضافية (+)</th>
+                  <th class="py-2 px-3 text-center min-w-[95px]">الإجمالي</th>
                   <th class="py-2 px-2 text-center w-10">حذف</th>
                 </tr>
               </thead>
@@ -4049,9 +4066,19 @@
                 عدد البنود: <span id="po-items-count" class="font-bold text-slate-800">1</span> صنف |
                 قبل الضريبة: <span id="po-subtotal-display" class="font-bold text-slate-800 font-mono">0.00 ر.س</span>
               </div>
-              <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
-                <label for="new-po-tax-amount" class="text-[11px] font-bold text-amber-900">🧾 الضريبة المضافة (ر.س):</label>
-                <input type="number" step="0.01" min="0" id="new-po-tax-amount" value="0" oninput="recalcPoTotals()" class="w-24 bg-white border border-amber-400 rounded-lg px-2 py-0.5 text-amber-950 font-mono font-black text-center focus:outline-none focus:border-amber-600">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-xl px-2 py-1">
+                  <label for="new-po-discount-amount" class="text-[11px] font-bold text-rose-800">🏷️ خصم (-):</label>
+                  <input type="number" step="0.01" min="0" id="new-po-discount-amount" value="0" oninput="recalcPoTotals()" class="w-20 bg-white border border-rose-300 rounded-lg px-1.5 py-0.5 text-rose-900 font-mono font-bold text-center focus:outline-none">
+                </div>
+                <div class="flex items-center gap-1.5 bg-cyan-50 border border-cyan-200 rounded-xl px-2 py-1">
+                  <label for="new-po-extra-fees" class="text-[11px] font-bold text-cyan-900">➕ رسوم إضافية / شحن:</label>
+                  <input type="number" step="0.01" min="0" id="new-po-extra-fees" value="0" oninput="recalcPoTotals()" class="w-20 bg-white border border-cyan-300 rounded-lg px-1.5 py-0.5 text-cyan-900 font-mono font-bold text-center focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
+                  <label for="new-po-tax-amount" class="text-[11px] font-bold text-amber-900">🧾 الضريبة المضافة (ر.س):</label>
+                  <input type="number" step="0.01" min="0" id="new-po-tax-amount" value="0" oninput="recalcPoTotals()" class="w-24 bg-white border border-amber-400 rounded-lg px-2 py-0.5 text-amber-950 font-mono font-black text-center focus:outline-none focus:border-amber-600">
+                </div>
               </div>
             </div>
             <div class="flex items-center justify-between border-t border-slate-200 pt-2">
@@ -4062,10 +4089,16 @@
           </div>
         </div>
 
-        <!-- Notes / Ref -->
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">📝 رقم الفاتورة الورقية / ملاحظات:</label>
-          <input type="text" id="new-po-notes" placeholder="مثال: فاتورة رقم 84920 - استلام أمين المستودع" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-cyan-500">
+        <!-- Invoice Ref & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">🧾 رقم فاتورة المورد (المرجعي):</label>
+            <input type="text" id="new-po-invoice-no" placeholder="مثال: CINV-000121657" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-mono font-bold focus:border-cyan-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">📝 ملاحظات الاستلام والبيان:</label>
+            <input type="text" id="new-po-notes" placeholder="مثال: فاتورة رقم 84920 - استلام أمين المستودع" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-cyan-500">
+          </div>
         </div>
 
         <!-- Actions -->
@@ -11304,6 +11337,9 @@ function processGeminiBridgeDirectToWarehouse() {
   const reconcileItems = validItems.map((item, idx) => {
     const qty = Number((parseFloat(item.qty) || 0).toFixed(3));
     let unitCost = Number((parseFloat(item.unitCost) || 0).toFixed(2));
+    const discount = Math.max(0, Number((parseFloat(item.discount) || 0).toFixed(2)));
+    const extraFee = Math.max(0, Number((parseFloat(item.extraFee) || 0).toFixed(2)));
+    const rowTax = Math.max(0, Number((parseFloat(item.taxAmount) || 0).toFixed(2)));
     const lineTot = Number((parseFloat(item.lineTotal) || 0).toFixed(2));
     if (unitCost === 0 && lineTot > 0 && qty > 0) {
       unitCost = Number((lineTot / qty).toFixed(2));
@@ -11311,11 +11347,16 @@ function processGeminiBridgeDirectToWarehouse() {
     const analysis = analyzeInventoryItemMatch(item.name);
     return {
       idx,
+      supplierCode: String(item.supplierCode || '').trim(),
       invoiceName: item.name,
       finalNewName: item.name,
+      englishName: String(item.englishName || '').trim(),
       qty,
       unit: item.unit || 'كجم',
       unitCost,
+      discount,
+      extraFee,
+      rowTax,
       taxIncludedInRow: !!item.taxIncludedInRow,
       status: analysis.status,       // 'exact' | 'similar' | 'new'
       resolution: analysis.resolution, // 'merge' | 'new' | 'pending'
@@ -11324,7 +11365,7 @@ function processGeminiBridgeDirectToWarehouse() {
     };
   });
 
-  const parsedSubSum = Number(reconcileItems.reduce((s, r) => s + ((Number(r.qty) || 0) * (Number(r.unitCost) || 0)), 0).toFixed(2));
+  const parsedSubSum = Number(reconcileItems.reduce((s, r) => s + (((Number(r.qty) || 0) * (Number(r.unitCost) || 0)) - (Number(r.discount) || 0) + (Number(r.extraFee) || 0)), 0).toFixed(2));
   const parsedTotal = Number(parsed.invoiceTotal || 0);
   let taxToAdd = Number(parsed.taxAmount || 0);
   if (parsedTotal > parsedSubSum + 0.01) {
@@ -11339,7 +11380,12 @@ function processGeminiBridgeDirectToWarehouse() {
     imageAttachment: currentGeminiBridgeImageData || '',
     date,
     supplier,
+    invoiceNumber: String(parsed.invoiceNumber || '').trim(),
+    originalHeaders: Array.isArray(parsed.originalHeaders) ? parsed.originalHeaders : [],
+    originalRows: Array.isArray(parsed.originalRows) ? parsed.originalRows : [],
     paymentType: 'credit',
+    discountAmount: Math.max(0, Number(parsed.discountTotal || 0)),
+    extraFees: Math.max(0, Number(parsed.extraFeesTotal || 0)),
     taxAmount: Math.max(0, Number(taxToAdd.toFixed(2))),
     embeddedTaxNote: (taxToAdd === 0 && Number(parsed.taxAmount || 0) > 0) ? Number(parsed.taxAmount || 0) : 0,
     parsedGrandTotal: parsedTotal > 0 ? parsedTotal : Number((parsedSubSum + taxToAdd).toFixed(2)),
@@ -11353,14 +11399,20 @@ function processGeminiBridgeDirectToWarehouse() {
 function openGeminiReconcileModal() {
   if (!pendingReconcileState) return;
   const supInput = document.getElementById('reconcile-supplier');
+  const invNoInput = document.getElementById('reconcile-invoice-no');
   const dateInput = document.getElementById('reconcile-date');
   const paySelect = document.getElementById('reconcile-payment-type');
   const partialInput = document.getElementById('reconcile-partial-cash');
+  const discInput = document.getElementById('reconcile-discount-amount');
+  const feeInput = document.getElementById('reconcile-extra-fees');
 
   if (supInput) supInput.value = pendingReconcileState.supplier;
+  if (invNoInput) invNoInput.value = pendingReconcileState.invoiceNumber || '';
   if (dateInput) dateInput.value = pendingReconcileState.date;
   if (paySelect) paySelect.value = pendingReconcileState.paymentType || 'credit';
   if (partialInput) partialInput.value = '';
+  if (discInput) discInput.value = Number(pendingReconcileState.discountAmount || 0).toFixed(2);
+  if (feeInput) feeInput.value = Number(pendingReconcileState.extraFees || 0).toFixed(2);
   const taxInput = document.getElementById('reconcile-tax-amount');
   if (taxInput) taxInput.value = Number(pendingReconcileState.taxAmount || 0).toFixed(2);
   onReconcilePaymentTypeChange();
@@ -11414,8 +11466,12 @@ function updateReconcileItemField(idx, field, val) {
   const row = pendingReconcileState.items[idx];
   if (field === 'qty') row.qty = Math.max(0, Number((parseFloat(val) || 0).toFixed(3)));
   else if (field === 'unitCost') row.unitCost = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
+  else if (field === 'discount') row.discount = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
+  else if (field === 'extraFee') row.extraFee = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
   else if (field === 'unit') row.unit = String(val || 'كجم').trim();
   else if (field === 'finalNewName') row.finalNewName = String(val || '').trim();
+  else if (field === 'supplierCode') row.supplierCode = String(val || '').trim();
+  else if (field === 'englishName') row.englishName = String(val || '').trim();
   else if (field === 'targetId') {
     row.targetId = val;
     if (val) row.resolution = 'merge';
@@ -11432,6 +11488,15 @@ function updateReconcileTaxAmount(val) {
   renderGeminiReconcileItems();
 }
 
+function updateReconcileExtras() {
+  if (!pendingReconcileState) return;
+  const discEl = document.getElementById('reconcile-discount-amount');
+  const feeEl = document.getElementById('reconcile-extra-fees');
+  pendingReconcileState.discountAmount = Math.max(0, Number((parseFloat(discEl ? discEl.value : 0) || 0).toFixed(2)));
+  pendingReconcileState.extraFees = Math.max(0, Number((parseFloat(feeEl ? feeEl.value : 0) || 0).toFixed(2)));
+  renderGeminiReconcileItems();
+}
+
 function renderGeminiReconcileItems() {
   if (!pendingReconcileState) return;
   const container = document.getElementById('reconcile-items-container');
@@ -11441,14 +11506,20 @@ function renderGeminiReconcileItems() {
 
   let pendingCount = 0;
   let totalAmount = 0;
+  let newSeqOffset = 0;
+  const baseNextCodeMatch = String(generateNextRawMaterialCode()).match(/(\d+)/);
+  const baseNextCodeNum = baseNextCodeMatch ? Number(baseNextCodeMatch[1]) : (inv.length + 1);
 
   container.innerHTML = pendingReconcileState.items.map((row, idx) => {
     const isPending = row.resolution === 'pending';
     if (isPending) pendingCount++;
-    const lineTotal = Number((row.qty * row.unitCost).toFixed(2));
+    const rowDisc = Math.max(0, Number(row.discount || 0));
+    const rowFee = Math.max(0, Number(row.extraFee || 0));
+    const lineTotal = Number((((row.qty * row.unitCost) - rowDisc) + rowFee).toFixed(2));
     totalAmount += lineTotal;
 
     const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
+    const previewErpCode = targetItem ? (targetItem.code || 'RM') : ('RM-' + String(baseNextCodeNum + (newSeqOffset++)).padStart(2, '0'));
     const unitMismatch = !!(targetItem && targetItem.unit && row.unit && targetItem.unit.trim() !== row.unit.trim());
 
     let cardClasses = 'rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col gap-3 transition ';
@@ -11510,33 +11581,47 @@ function renderGeminiReconcileItems() {
     return (
       '<div id="reconcile-row-' + idx + '" class="' + cardClasses + '">' +
         '<div class="flex items-center justify-between flex-wrap gap-2">' +
-          '<div class="flex items-center gap-2">' +
+          '<div class="flex items-center flex-wrap gap-2">' +
             '<span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-[11px] font-mono font-black flex items-center justify-center">' + (idx + 1) + '</span>' +
-            '<span class="text-xs sm:text-sm font-black text-slate-900">صنف الفاتورة: ' + escapeHtmlSafe(row.invoiceName) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-black">كود النظام: ' + escapeHtmlSafe(previewErpCode) + '</span>' +
+            (row.supplierCode ? '<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[10px] font-bold">كود المورد: ' + escapeHtmlSafe(row.supplierCode) + '</span>' : '') +
+            '<span class="text-xs sm:text-sm font-black text-slate-900">' + escapeHtmlSafe(row.invoiceName) + '</span>' +
           '</div>' +
           badgeHtml +
         '</div>' +
         similarityPanel +
         unitWarningHtml +
-        '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">' +
-          '<div class="col-span-2 sm:col-span-2">' +
-            '<label class="block text-[10px] font-bold text-slate-500 mb-1">ربط بمخزون موجود أو إنشاء جديد:</label>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">' +
+          '<div class="col-span-2 sm:col-span-2 lg:col-span-3">' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">اسم الصنف المعتمد * / ربط بالمخزن:</label>' +
             '<select onchange="updateReconcileItemField(' + idx + ', \'targetId\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800">' +
               invOptions +
             '</select>' +
             (row.resolution === 'new' ? '<input type="text" value="' + safeAttr(row.finalNewName) + '" onchange="updateReconcileItemField(' + idx + ', \'finalNewName\', this.value)" placeholder="اسم الخامة الجديدة بالمخزن" class="mt-1.5 w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-[11px] font-bold text-indigo-950" />' : '') +
+            '<div class="grid grid-cols-2 gap-1.5 mt-1.5">' +
+              '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" onchange="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value)" placeholder="كود المورد بالفاتورة (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-700" />' +
+              '<input type="text" value="' + safeAttr(row.englishName || '') + '" onchange="updateReconcileItemField(' + idx + ', \'englishName\', this.value)" placeholder="اسم إنجليزي / وصف إضافي" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-700" />' +
+            '</div>' +
           '</div>' +
           '<div>' +
-            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية المضافة:</label>' +
-            '<input type="number" step="any" min="0.001" value="' + row.qty + '" onchange="updateReconcileItemField(' + idx + ', \'qty\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-mono font-bold text-center" />' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية:</label>' +
+            '<input type="number" step="any" min="0.001" value="' + row.qty + '" onchange="updateReconcileItemField(' + idx + ', \'qty\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">الوحدة:</label>' +
-            '<input type="text" value="' + safeAttr(row.unit) + '" onchange="updateReconcileItemField(' + idx + ', \'unit\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-center" />' +
+            '<input type="text" value="' + safeAttr(row.unit) + '" onchange="updateReconcileItemField(' + idx + ', \'unit\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">سعر الوحدة:</label>' +
-            '<input type="number" step="any" min="0" value="' + row.unitCost + '" onchange="updateReconcileItemField(' + idx + ', \'unitCost\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-mono font-bold text-center" />' +
+            '<input type="number" step="any" min="0" value="' + row.unitCost + '" onchange="updateReconcileItemField(' + idx + ', \'unitCost\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-rose-600 mb-1">خصم (-):</label>' +
+            '<input type="number" step="any" min="0" value="' + rowDisc + '" onchange="updateReconcileItemField(' + idx + ', \'discount\', this.value)" class="w-full bg-rose-50/50 border border-rose-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-rose-800" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-cyan-700 mb-1">رسوم (+):</label>' +
+            '<input type="number" step="any" min="0" value="' + rowFee + '" onchange="updateReconcileItemField(' + idx + ', \'extraFee\', this.value)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
           '</div>' +
         '</div>' +
         '<div class="flex items-center justify-between flex-wrap gap-2 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">' +
@@ -11559,8 +11644,13 @@ function renderGeminiReconcileItems() {
     }
   }
 
+  const invDiscEl = document.getElementById('reconcile-discount-amount');
+  const invFeeEl = document.getElementById('reconcile-extra-fees');
+  const invDiscAmt = Math.max(0, Number((invDiscEl && invDiscEl.value !== '' ? parseFloat(invDiscEl.value) : pendingReconcileState.discountAmount) || 0));
+  const invFeeAmt = Math.max(0, Number((invFeeEl && invFeeEl.value !== '' ? parseFloat(invFeeEl.value) : pendingReconcileState.extraFees) || 0));
   const taxAmount = Math.max(0, Number(pendingReconcileState.taxAmount || 0));
-  const finalGrandTotal = Number((totalAmount + taxAmount).toFixed(2));
+  const netBeforeTax = Math.max(0, Number((totalAmount - invDiscAmt + invFeeAmt).toFixed(2)));
+  const finalGrandTotal = Number((netBeforeTax + taxAmount).toFixed(2));
 
   const cEl = document.getElementById('reconcile-summary-count');
   const pEl = document.getElementById('reconcile-summary-pending');
@@ -11570,7 +11660,7 @@ function renderGeminiReconcileItems() {
   const taxNoteEl = document.getElementById('reconcile-tax-note');
   if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
   if (pEl) pEl.textContent = String(pendingCount);
-  if (subEl) subEl.textContent = totalAmount.toFixed(2) + ' ر.س';
+  if (subEl) subEl.textContent = netBeforeTax.toFixed(2) + ' ر.س';
   if (taxInput && document.activeElement !== taxInput) taxInput.value = taxAmount.toFixed(2);
   if (tEl) tEl.textContent = finalGrandTotal.toFixed(2) + ' ر.س';
   if (taxNoteEl) {
@@ -11596,10 +11686,12 @@ function commitGeminiReconciledInvoice() {
   if (!pendingReconcileState) return;
 
   const supInput = document.getElementById('reconcile-supplier');
+  const invNoInput = document.getElementById('reconcile-invoice-no');
   const dateInput = document.getElementById('reconcile-date');
   const paySelect = document.getElementById('reconcile-payment-type');
 
   const supplier = (supInput ? supInput.value.trim() : '') || pendingReconcileState.supplier || 'مورد فواتير Gemini';
+  const supplierInvoiceNo = (invNoInput ? invNoInput.value.trim() : '') || pendingReconcileState.invoiceNumber || '';
   const date = (dateInput ? dateInput.value : '') || pendingReconcileState.date || new Date().toISOString().split('T')[0];
   const paymentType = paySelect ? paySelect.value : 'credit';
 
@@ -11645,7 +11737,9 @@ function commitGeminiReconciledInvoice() {
   validRows.forEach(row => {
     const qty = Number((Number(row.qty) || 0).toFixed(3));
     const cost = Number((Number(row.unitCost) || 0).toFixed(2));
-    const rowTotal = Number((qty * cost).toFixed(2));
+    const rowDisc = Math.max(0, Number((Number(row.discount) || 0).toFixed(2)));
+    const rowFee = Math.max(0, Number((Number(row.extraFee) || 0).toFixed(2)));
+    const rowTotal = Number((((qty * cost) - rowDisc) + rowFee).toFixed(2));
     grandTotal += rowTotal;
 
     if (row.resolution === 'merge' && row.targetId) {
@@ -11665,13 +11759,15 @@ function commitGeminiReconciledInvoice() {
           }
         }
 
-        // Remember approved alias for future invoices
+        // Remember approved alias & optional supplier code/english name
         if (cleanArabicItemText(invItem.name) !== cleanArabicItemText(row.invoiceName)) {
           if (!Array.isArray(invItem.aliases)) invItem.aliases = [];
           if (!invItem.aliases.includes(row.invoiceName)) {
             invItem.aliases.push(row.invoiceName);
           }
         }
+        if (row.supplierCode && !invItem.supplierCode) invItem.supplierCode = row.supplierCode;
+        if (row.englishName && !invItem.englishName) invItem.englishName = row.englishName;
 
         invItem.lastGeminiAddedAt = savedAt;
         invItem.lastAddedQty = qty;
@@ -11679,10 +11775,15 @@ function commitGeminiReconciledInvoice() {
         processedInvIds.push(invItem.id);
 
         stockChanges.push({
+          erpCode: invItem.code || 'RM',
+          supplierCode: row.supplierCode || invItem.supplierCode || '',
           name: invItem.name,
+          englishName: row.englishName || invItem.englishName || '',
           unit: invItem.unit || row.unit || 'كجم',
           qtyAdded: qty,
           unitCost: cost || invItem.unitCost || 0,
+          discount: rowDisc,
+          extraFee: rowFee,
           rowTotal: rowTotal,
           stockBefore: oldQty,
           stockAfter: newQty,
@@ -11690,10 +11791,15 @@ function commitGeminiReconciledInvoice() {
         });
 
         itemsDetailForPo.push({
+          erpCode: invItem.code || 'RM',
+          supplierCode: row.supplierCode || invItem.supplierCode || '',
           name: invItem.name,
+          englishName: row.englishName || invItem.englishName || '',
           qty: qty,
           unit: invItem.unit || row.unit || 'كجم',
           unitCost: cost,
+          discount: rowDisc,
+          extraFee: rowFee,
           lineTotal: rowTotal
         });
         return;
@@ -11714,7 +11820,9 @@ function commitGeminiReconciledInvoice() {
     const newInv = {
       id: 'ing-' + Date.now() + '-' + (appState.inventory.length + 1),
       code: newCode,
+      supplierCode: row.supplierCode || '',
       name: finalName,
+      englishName: row.englishName || '',
       category: isPkgGemini ? 'باكينج وتغليف (مشترك لكل الأقسام)' : 'توريدات فواتير Gemini',
       sharedAllDepts: isPkgGemini,
       unit: row.unit || 'كجم',
@@ -11732,10 +11840,15 @@ function commitGeminiReconciledInvoice() {
     processedInvIds.push(newInv.id);
 
     stockChanges.push({
+      erpCode: newCode,
+      supplierCode: newInv.supplierCode || '',
       name: newInv.name,
+      englishName: newInv.englishName || '',
       unit: newInv.unit,
       qtyAdded: qty,
       unitCost: newInv.unitCost,
+      discount: rowDisc,
+      extraFee: rowFee,
       rowTotal: rowTotal,
       stockBefore: 0,
       stockAfter: qty,
@@ -11743,10 +11856,15 @@ function commitGeminiReconciledInvoice() {
     });
 
     itemsDetailForPo.push({
+      erpCode: newCode,
+      supplierCode: newInv.supplierCode || '',
       name: newInv.name,
+      englishName: newInv.englishName || '',
       qty: qty,
       unit: newInv.unit,
       unitCost: cost,
+      discount: rowDisc,
+      extraFee: rowFee,
       lineTotal: rowTotal
     });
   });
@@ -11759,7 +11877,12 @@ function commitGeminiReconciledInvoice() {
     appState.inventory = [...updatedItems, ...otherItems];
   }
 
-  const subtotal = Number(grandTotal.toFixed(2));
+  const rawSub = Number(grandTotal.toFixed(2));
+  const discInputEl = document.getElementById('reconcile-discount-amount');
+  const feeInputEl = document.getElementById('reconcile-extra-fees');
+  const cleanDisc = Math.max(0, Number((discInputEl && discInputEl.value !== '' ? parseFloat(discInputEl.value) : pendingReconcileState.discountAmount) || 0).toFixed(2));
+  const cleanFee = Math.max(0, Number((feeInputEl && feeInputEl.value !== '' ? parseFloat(feeInputEl.value) : pendingReconcileState.extraFees) || 0).toFixed(2));
+  const subtotal = Math.max(0, Number((rawSub - cleanDisc + cleanFee).toFixed(2)));
   const taxInputEl = document.getElementById('reconcile-tax-amount');
   const taxAmount = Math.max(0, Number((taxInputEl && taxInputEl.value !== '' ? parseFloat(taxInputEl.value) : pendingReconcileState.taxAmount) || 0));
   const cleanTax = Number(taxAmount.toFixed(2));
@@ -11791,16 +11914,21 @@ function commitGeminiReconciledInvoice() {
 
   appState.purchases.unshift({
     id: grnId,
+    supplierInvoiceNo: supplierInvoiceNo,
     date: date,
     savedAt: savedAt,
     supplier: supplier,
     dept: 'المستودع المركزي (Gemini)',
-    desc: 'فاتورة Gemini: ' + itemsDesc,
+    desc: 'فاتورة ' + (supplierInvoiceNo ? supplierInvoiceNo : 'مشتريات') + ': ' + itemsDesc,
     itemsDetail: itemsDetailForPo,
     stockChanges: stockChanges,
+    originalHeaders: pendingReconcileState.originalHeaders || [],
+    originalRows: pendingReconcileState.originalRows || [],
     rawGeminiText: rawText,
     imageAttachment: imgData,
     subtotal: subtotal,
+    discountAmount: cleanDisc,
+    extraFees: cleanFee,
     taxAmount: cleanTax,
     amount: grandTotal,
     type: finalPayType,
@@ -11811,13 +11939,19 @@ function commitGeminiReconciledInvoice() {
 
   appState.geminiArchive.unshift({
     id: grnId,
+    supplierInvoiceNo: supplierInvoiceNo,
     date: date,
     savedAt: savedAt,
     supplier: supplier,
     subtotal: subtotal,
+    discountAmount: cleanDisc,
+    extraFees: cleanFee,
     taxAmount: cleanTax,
     amount: grandTotal,
     itemsCount: itemsDetailForPo.length,
+    items: itemsDetailForPo,
+    originalHeaders: pendingReconcileState.originalHeaders || [],
+    originalRows: pendingReconcileState.originalRows || [],
     rawGeminiText: rawText,
     imageAttachment: imgData,
     stockChanges: stockChanges
@@ -11919,14 +12053,19 @@ function openGeminiArchiveViewer(recordId) {
   const partyLabel = isSalesRec ? (rec.client || rec.supplier || 'كاشير المعرض') : (rec.supplier || '-');
   const totalAmt = Number(rec.amount !== undefined ? rec.amount : (rec.grandTotal || 0));
 
-  if (titleEl) titleEl.textContent = 'صورة البيانات المرسلة والأثر المخزني — ' + (rec.id || '');
-  if (metaEl) metaEl.textContent = (isSalesRec ? 'القناة: ' : 'المورد: ') + partyLabel + ' | التاريخ: ' + (rec.date || '-') + (rec.savedAt ? (' | وقت الحفظ: ' + rec.savedAt) : '');
+  if (titleEl) titleEl.textContent = 'صورة البيانات المرسلة والأثر المخزني — ' + (rec.id || '') + (rec.supplierInvoiceNo ? (' (فاتورة: ' + rec.supplierInvoiceNo + ')') : '');
+  if (metaEl) metaEl.textContent = (isSalesRec ? 'القناة: ' : 'المورد: ') + partyLabel + (rec.supplierInvoiceNo ? (' | رقم الفاتورة المرجعي: ' + rec.supplierInvoiceNo) : '') + ' | التاريخ: ' + (rec.date || '-') + (rec.savedAt ? (' | وقت الحفظ: ' + rec.savedAt) : '');
 
   const changes = rec.stockChanges && rec.stockChanges.length > 0 ? rec.stockChanges : (rec.itemsDetail || rec.items || []).map(i => ({
+    erpCode: i.erpCode || '',
+    supplierCode: i.supplierCode || '',
     name: i.name,
+    englishName: i.englishName || '',
     unit: i.unit || 'كجم',
     qtyAdded: isSalesRec ? -(Number(i.qty || 0)) : (i.qty || 0),
     unitCost: i.unitCost || i.price || 0,
+    discount: i.discount || 0,
+    extraFee: i.extraFee || 0,
     rowTotal: i.lineTotal || i.total || ((i.qty || 0) * (i.unitCost || i.price || 0)),
     stockBefore: '-',
     stockAfter: '-',
@@ -11938,7 +12077,11 @@ function openGeminiArchiveViewer(recordId) {
     const qtyLabel = numQty < 0 ? String(numQty) : ('+' + numQty);
     const qtyColor = numQty < 0 ? 'text-rose-700' : 'text-emerald-700';
     return '<tr class="border-b border-slate-100">' +
-      '<td class="py-2 px-2.5 font-bold text-slate-900">' + escapeHtmlSafe(c.name) + '</td>' +
+      '<td class="py-2 px-2.5 text-center font-mono text-[10px]">' +
+        (c.erpCode ? '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-black">' + escapeHtmlSafe(c.erpCode) + '</span>' : '-') +
+        (c.supplierCode ? '<div class="text-slate-500 mt-0.5">' + escapeHtmlSafe(c.supplierCode) + '</div>' : '') +
+      '</td>' +
+      '<td class="py-2 px-2.5 font-bold text-slate-900">' + escapeHtmlSafe(c.name) + (c.englishName ? '<div class="text-[10px] font-normal text-slate-500">' + escapeHtmlSafe(c.englishName) + '</div>' : '') + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono ' + qtyColor + ' font-black">' + qtyLabel + ' ' + escapeHtmlSafe(c.unit) + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono text-slate-500">' + c.stockBefore + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono font-bold text-indigo-700">' + c.stockAfter + '</td>' +
@@ -11946,6 +12089,19 @@ function openGeminiArchiveViewer(recordId) {
       '<td class="py-2 px-2.5 text-center font-mono font-bold text-slate-900">' + Number(c.rowTotal || 0).toFixed(2) + ' ر.س</td>' +
     '</tr>';
   }).join('');
+
+  const origShapeHtml = (Array.isArray(rec.originalHeaders) && rec.originalHeaders.length > 0 && Array.isArray(rec.originalRows) && rec.originalRows.length > 0)
+    ? '<div class="border-2 border-indigo-200 rounded-2xl overflow-x-auto bg-indigo-50/30">' +
+        '<div class="px-3 py-2 bg-indigo-50 border-b border-indigo-200 text-[11px] font-black text-indigo-950 flex items-center justify-between">' +
+          '<span>📄 جدول الفاتورة الأصلي كما رُفع (' + rec.originalRows.length + ' صنف بجميع أعمدته)</span>' +
+          (rec.supplierInvoiceNo ? '<span class="font-mono text-indigo-700">فاتورة: ' + escapeHtmlSafe(rec.supplierInvoiceNo) + '</span>' : '') +
+        '</div>' +
+        '<table class="w-full text-right text-[11px]">' +
+          '<thead><tr class="bg-white text-slate-600 border-b border-indigo-200">' + rec.originalHeaders.map(h => '<th class="py-2 px-2 whitespace-nowrap">' + escapeHtmlSafe(h) + '</th>').join('') + '</tr></thead>' +
+          '<tbody class="divide-y divide-indigo-100 bg-white">' + rec.originalRows.map(r => '<tr>' + r.map(c => '<td class="py-1.5 px-2 whitespace-nowrap">' + escapeHtmlSafe(c) + '</td>').join('') + '</tr>').join('') + '</tbody>' +
+        '</table>' +
+      '</div>'
+    : '';
 
   const imgHtml = rec.imageAttachment
     ? '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2">' +
@@ -11974,9 +12130,10 @@ function openGeminiArchiveViewer(recordId) {
       '<div><div class="text-[10px] text-emerald-700 font-bold">عدد الأصناف</div><div class="font-mono font-black text-emerald-950">' + changes.length + '</div></div>' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">الإجمالي</div><div class="font-mono font-black text-emerald-950">' + totalAmt.toFixed(2) + ' ر.س</div>' + vatBadge + '</div>' +
     '</div>' +
+    origShapeHtml +
     '<div class="border border-slate-200 rounded-2xl overflow-x-auto">' +
       '<table class="w-full text-right text-xs">' +
-        '<thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-200"><th class="py-2 px-2.5">الصنف</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'الكمية المباعة' : 'الكمية المضافة') + '</th><th class="py-2 px-2.5 text-center">قبل</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'بعد بالمعرض' : 'بعد بالمخزن') + '</th><th class="py-2 px-2.5 text-center">السعر</th><th class="py-2 px-2.5 text-center">الإجمالي</th></tr></thead>' +
+        '<thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-200"><th class="py-2 px-2.5 text-center">الأكواد (ERP/مورد)</th><th class="py-2 px-2.5">الصنف</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'الكمية المباعة' : 'الكمية المضافة') + '</th><th class="py-2 px-2.5 text-center">قبل</th><th class="py-2 px-2.5 text-center">' + (isSalesRec ? 'بعد بالمعرض' : 'بعد بالمخزن') + '</th><th class="py-2 px-2.5 text-center">السعر</th><th class="py-2 px-2.5 text-center">الإجمالي</th></tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table>' +
     '</div>' +
@@ -12039,6 +12196,16 @@ function processGeminiBridgeAndTransferToDoc() {
   processGeminiBridgeDirectToWarehouse();
 }
 
+function isLooksLikeItemCodeValue(val) {
+  const clean = stripArabicDiacriticsAndEmojis(val).replace(/[\*\_\[\]\(\)\:\#\•]/g, '').trim();
+  if (!clean) return false;
+  if (/[\u0600-\u06FF]/.test(clean)) return false;
+  if (/^\d+(?:[\.,]\d+)?\s*(?:g|kg|gm|ml|l|ltr|pcs|box\d*|%)/i.test(clean)) return false;
+  if (/^[\d٠-٩\-\/\.#]{2,}$/.test(clean)) return true;
+  if (!/\s/.test(clean) && /^[A-Za-z0-9\-\/_\.#]{2,22}$/.test(clean) && /\d/.test(clean)) return true;
+  return false;
+}
+
 function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   if (!rawText || typeof rawText !== 'string') return null;
 
@@ -12050,6 +12217,11 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   let jsonTax = 0;
   let jsonInvoiceTotal = 0;
   let supplier = '';
+  let invoiceNumber = '';
+  let discountTotal = 0;
+  let extraFeesTotal = 0;
+  let originalTableHeaders = [];
+  let originalTableRows = [];
   let date = new Date().toISOString().split('T')[0];
   let notes = 'تفريغ وتدقيق شات Google Gemini المباشر';
 
@@ -12167,6 +12339,9 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         inMetadataTable = false;
         if (/السعر|سعر|الكمية|كمية|العدد|عدد|الوحدة|وحدة|الوزن|وزن|التكلفة|تكلفة|ثمن|القيمة|قيمة|الإجمالي|اجمالي|price|qty|quantity|weight|cost|rate|total|amount/i.test(normTrimmed)) {
           headerCols = rawCells.map(c => stripArabicDiacriticsAndEmojis(c).toLowerCase());
+          if (originalTableHeaders.length === 0) {
+            originalTableHeaders = rawCells.map(c => c.replace(/[\*\_]/g, '').trim());
+          }
         }
         continue;
       }
@@ -12183,6 +12358,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
 
       let nameCell = cells[0];
+      let supplierCode = '';
+      let englishName = '';
       let usedHeaderMapping = false;
       const colShift = (headerCols && rawCells.length === headerCols.length - 1 && /^(?:#|م|no|num|رقم)/i.test(headerCols[0])) ? 1 : 0;
       const getMappedCell = (hIdx) => {
@@ -12191,33 +12368,78 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         if (colShift === 1 && hIdx > 0 && rawCells[hIdx - 1] !== undefined) return rawCells[hIdx - 1];
         return null;
       };
+      const isCodeOrSkuCol = (h) => /(?:كود|رمز|باركود|رقم\s*(?:ال)?(?:فاتور|صنف|مادة|منتج|بند|تسلسل|مرجع|موديل)|^الرقم$|^الكود$|^م$|^#$|sku|code|barcode|bar\s*code|item\s*(?:no|num|#)|product\s*(?:no|num|id)|part\s*(?:no|num)|serial|s\/n|article|\bid\b|invoice\s*(?:no|num|id|#)|ref)/i.test(h.trim());
       if (headerCols) {
         const invoiceNoColIdx = headerCols.findIndex(h => /^(?:رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|مرجع)|invoice\s*(?:no|num|id|#)|ref)$/i.test(h.trim()));
-        const isCodeOrSkuCol = (h) => /(?:كود|رمز|باركود|رقم\s*(?:ال)?(?:فاتور|صنف|مادة|منتج|بند|تسلسل|مرجع)|^م$|^#$|sku|code|barcode|bar\s*code|\bid\b|invoice\s*(?:no|num|id|#)|ref)/i.test(h.trim());
-        const nameIdxRaw = headerCols.findIndex(h => !isCodeOrSkuCol(h) && /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|السلعة|التفاصيل|item|material|product|description|title|name/i.test(h));
-        if (nameIdxRaw !== -1) {
-          const mappedName = getMappedCell(nameIdxRaw);
+        const codeColIdx = headerCols.findIndex(h => isCodeOrSkuCol(h) && !/^(?:#|م|تسلسل|رقم\s*(?:ال)?فاتور)/i.test(h.trim()) && !/invoice/i.test(h));
+        if (codeColIdx !== -1) {
+          const codeVal = getMappedCell(codeColIdx);
+          if (codeVal && !isInvoiceMetadataLabel(codeVal)) supplierCode = codeVal.replace(/[\*\_]/g, '').trim();
+        }
+        if (invoiceNoColIdx !== -1 && !invoiceNumber) {
+          const invVal = getMappedCell(invoiceNoColIdx);
+          if (invVal && !isInvoiceMetadataLabel(invVal)) invoiceNumber = invVal.replace(/[\*\_]/g, '').trim();
+        }
+        const nameCandidatesIdx = [];
+        headerCols.forEach((h, hi) => {
+          if (!isCodeOrSkuCol(h) && /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|السلعة|التفاصيل|item|material|product|description|title|name/i.test(h)) {
+            nameCandidatesIdx.push(hi);
+          }
+        });
+        if (nameCandidatesIdx.length > 0) {
+          // Prefer primary Arabic / non-code name column, fallback to next descriptive column if primary cell is a code or empty
+          let pickedIdx = -1;
+          for (const ci of nameCandidatesIdx) {
+            const val = getMappedCell(ci);
+            if (val && val.trim() && !isLooksLikeItemCodeValue(val) && !isInvoiceCodeToken(val)) {
+              pickedIdx = ci;
+              break;
+            } else if (val && isLooksLikeItemCodeValue(val) && !supplierCode) {
+              supplierCode = val.replace(/[\*\_]/g, '').trim();
+            }
+          }
+          if (pickedIdx === -1) pickedIdx = nameCandidatesIdx[0];
+          const mappedName = getMappedCell(pickedIdx);
           if (mappedName) {
             nameCell = mappedName;
             usedHeaderMapping = true;
-          } else if (invoiceNoColIdx === 0 && cells[0] && isInvoiceCodeToken(cells[0]) && cells[1]) {
-            nameCell = cells[1];
           }
+          // Capture secondary descriptive column (e.g. English product name) if available
+          const altIdx = nameCandidatesIdx.find(ci => ci !== pickedIdx && getMappedCell(ci) && !isLooksLikeItemCodeValue(getMappedCell(ci)));
+          if (altIdx !== undefined) {
+            englishName = String(getMappedCell(altIdx) || '').replace(/[\*\_]/g, '').trim();
+          }
+        } else if (invoiceNoColIdx === 0 && cells[0] && isInvoiceCodeToken(cells[0]) && cells[1]) {
+          nameCell = cells[1];
         }
       }
-      if (!usedHeaderMapping && ((!nameCell || /^[\d٠-٩\.,\s\-]+$/.test(nameCell) || isInvoiceCodeToken(nameCell)) && cells.length >= 2)) {
+      if ((!usedHeaderMapping || isLooksLikeItemCodeValue(nameCell)) && ((!nameCell || /^[\d٠-٩\.,\s\-]+$/.test(nameCell) || isInvoiceCodeToken(nameCell) || isLooksLikeItemCodeValue(nameCell)) && cells.length >= 2)) {
+        if (!supplierCode && nameCell && isLooksLikeItemCodeValue(nameCell)) {
+          supplierCode = String(nameCell).replace(/[\*\_]/g, '').trim();
+        }
         const txtCell = cells.find(c =>
+          (/[\u0600-\u06FF]{2,}/.test(c) || /[a-zA-Z]{2,}\s+[a-zA-Z0-9]{2,}/.test(c)) &&
+          !/^(?:ر\.?س|ريال|sar|كجم|كيلو|كيس|كرتون|كرتونة|حبة|علبة|لتر|باكت)$/i.test(c.trim()) &&
+          !isInvoiceCodeToken(c) &&
+          !isLooksLikeItemCodeValue(c) &&
+          !isInvoiceMetadataLabel(c)
+        ) || cells.find(c =>
           /[a-zA-Z\u0600-\u06FF]{2,}/.test(c) &&
           !/^(?:ر\.?س|ريال|sar|كجم|كيلو|كيس|كرتون|كرتونة|حبة|علبة|لتر|باكت)$/i.test(c.trim()) &&
           !isInvoiceCodeToken(c) &&
+          !isLooksLikeItemCodeValue(c) &&
           !isInvoiceMetadataLabel(c)
         );
         if (txtCell) nameCell = txtCell;
       }
+      if (!supplierCode) {
+        const codeFallback = cells.find(c => c !== nameCell && isLooksLikeItemCodeValue(c) && !/^\d{1,2}\.?$/.test(c));
+        if (codeFallback) supplierCode = codeFallback.replace(/[\*\_]/g, '').trim();
+      }
       nameCell = stripArabicDiacriticsAndEmojis(nameCell).replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
 
       // Skip invoice metadata rows (including shifted/invoice-code-only rows!)
-      if (isInvoiceMetadataLabel(nameCell) || isInvoiceCodeToken(nameCell) || /^[\d٠-٩\s\-\/\.,#]+$/.test(nameCell) || (rawCells.length === 2 && isInvoiceMetadataLabel(rawCells[0]))) {
+      if (isInvoiceMetadataLabel(nameCell) || isInvoiceCodeToken(nameCell) || isLooksLikeItemCodeValue(nameCell) || /^[\d٠-٩\s\-\/\.,#]+$/.test(nameCell) || (rawCells.length === 2 && isInvoiceMetadataLabel(rawCells[0]))) {
         if (/^(?:اسم\s*)?(?:ال)?(?:مورد|شرك[ةه]|مؤسس[ةه]|vendor|supplier)/i.test(stripArabicDiacriticsAndEmojis(rawCells[0])) && rawCells[1] && !supplier) {
           supplier = rawCells[1].replace(/[\*\_]/g, '').trim();
         }
@@ -12253,6 +12475,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       let unit = 'كجم';
       let hasExplicitUnit = false;
       let unitCost = 0;
+      let rowDiscount = 0;
+      let rowExtraFee = 0;
       let rowTax = 0;
       let lineTotal = 0;
 
@@ -12300,10 +12524,12 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       let usedHeaderNums = false;
       if (headerCols && (rawCells.length === headerCols.length || colShift === 1)) {
         const qIdx = headerCols.findIndex(h => /الكمية|كمية|العدد|عدد|الوزن|وزن|qty|quantity|weight/i.test(h));
+        const discIdx = headerCols.findIndex(h => /(?:خصم|الخصم|حسم|discount|disc)/i.test(h));
+        const feeIdx = headerCols.findIndex(h => /(?:رسوم|كليشيه|شحن|توصيل|إضاف|اضاف|fee|charge|cliche|shipping)/i.test(h) && !/مضاف[ةه]/i.test(h));
         const vatIdx = headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل/i.test(h));
         const inclIdx = headerCols.findIndex(h => !/غير\s*شامل|بدون\s*ضريب|قبل/i.test(h) && /شامل|بعد\s*(?:ال)?ضريب|بالضريب|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
         const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
-        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
+        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && idx !== discIdx && idx !== feeIdx && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
         if (qIdx !== -1 && getMappedCell(qIdx) !== null && numParse(getMappedCell(qIdx)) !== null) {
           qty = numParse(getMappedCell(qIdx));
           usedHeaderNums = true;
@@ -12311,6 +12537,12 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         if (pIdx !== -1 && getMappedCell(pIdx) !== null && numParse(getMappedCell(pIdx)) !== null) {
           unitCost = numParse(getMappedCell(pIdx));
           usedHeaderNums = true;
+        }
+        if (discIdx !== -1 && getMappedCell(discIdx) !== null && numParse(getMappedCell(discIdx)) !== null) {
+          rowDiscount = numParse(getMappedCell(discIdx));
+        }
+        if (feeIdx !== -1 && getMappedCell(feeIdx) !== null && numParse(getMappedCell(feeIdx)) !== null) {
+          rowExtraFee = numParse(getMappedCell(feeIdx));
         }
         if (vatIdx !== -1 && getMappedCell(vatIdx) !== null && numParse(getMappedCell(vatIdx)) !== null) {
           rowTax = numParse(getMappedCell(vatIdx));
@@ -12324,7 +12556,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
           unitCost = Number((lineTotal / qty).toFixed(2));
         }
         if (lineTotal === 0 && qty > 0 && unitCost > 0) {
-          lineTotal = Number((qty * unitCost + rowTax).toFixed(2));
+          lineTotal = Number(((qty * unitCost) - rowDiscount + rowExtraFee + rowTax).toFixed(2));
         }
       }
 
@@ -12351,13 +12583,20 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
 
       parsedRowTaxSum += rowTax;
 
-      if (nameCell && nameCell.length >= 2 && !isInvoiceMetadataLabel(nameCell) && !isInvoiceSummaryLabel(nameCell) && !isInvoiceCodeToken(nameCell)) {
+      if (nameCell && nameCell.length >= 2 && !isInvoiceMetadataLabel(nameCell) && !isInvoiceSummaryLabel(nameCell) && !isInvoiceCodeToken(nameCell) && !isLooksLikeItemCodeValue(nameCell)) {
+        if (originalTableRows.length < 300) {
+          originalTableRows.push(rawCells.map(c => c.replace(/[\*\_]/g, '').trim()));
+        }
         items.push({
           id: '',
+          supplierCode: supplierCode,
           name: nameCell,
+          englishName: englishName,
           qty: qty,
           unit: unit,
           unitCost: unitCost,
+          discount: rowDiscount,
+          extraFee: rowExtraFee,
           taxAmount: rowTax,
           lineTotal: lineTotal
         });
@@ -12476,11 +12715,17 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     taxAmount = Number((invoiceTotal - itemsQtyCostSum).toFixed(2));
   }
 
-  // 5. Extract Supplier Name
+  // 5. Extract Supplier Name & Supplier Invoice No
   if (!supplier) {
     const supplierMatch = text.match(/(?:المورد|الشركة|المحل|السيد|اسم المورد|Supplier)[\s\:\=\|]*([^\r\n\,]+)/i);
     if (supplierMatch && supplierMatch[1]) {
       supplier = supplierMatch[1].replace(/^[\*\-\:\|\s]+/, '').replace(/[\*\|\s]+$/, '').trim();
+    }
+  }
+  if (!invoiceNumber) {
+    const invNoMatch = text.match(/(?:رقم\s*(?:ال)?فاتور[ةه]|فاتور[ةه]\s*رقم|Invoice\s*(?:No|Number|Num|ID|#))[\s\:\=\|#\*]*([A-Za-z0-9\-\/]+)/i);
+    if (invNoMatch && invNoMatch[1]) {
+      invoiceNumber = invNoMatch[1].replace(/[\*\|\s]+$/, '').trim();
     }
   }
 
@@ -12519,9 +12764,14 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     docType: defaultType,
     deptId: detectedDept,
     person: supplier,
+    invoiceNumber: invoiceNumber,
     taxAmount: taxAmount,
+    discountTotal: discountTotal,
+    extraFeesTotal: extraFeesTotal,
     subtotalAmount: itemsQtyCostSum,
     invoiceTotal: invoiceTotal,
+    originalHeaders: originalTableHeaders,
+    originalRows: originalTableRows,
     items: items,
     date: date,
     notes: notes
@@ -18416,12 +18666,13 @@ function applyTextToPurchaseInvoice(rawText) {
     return;
   }
 
-  // Populate supplier if found
+  // Populate supplier, invoice ref, date if found
   if (parsed.person) {
     const supInput = document.getElementById('new-po-supplier');
     if (supInput) supInput.value = parsed.person;
   }
-  // Populate date if found
+  const invNoInput = document.getElementById('new-po-invoice-no');
+  if (invNoInput) invNoInput.value = parsed.invoiceNumber || '';
   if (parsed.date) {
     const dateInput = document.getElementById('new-po-date');
     if (dateInput) dateInput.value = parsed.date;
@@ -18435,18 +18686,29 @@ function applyTextToPurchaseInvoice(rawText) {
   poModalItems = parsed.items.map(item => {
     const qty = parseFloat(item.qty) || 1;
     let unitCost = parseFloat(item.unitCost) || 0;
+    const discount = Math.max(0, parseFloat(item.discount) || 0);
+    const extraFee = Math.max(0, parseFloat(item.extraFee) || 0);
     const lt = parseFloat(item.lineTotal) || 0;
     if (unitCost === 0 && lt > 0 && qty > 0) unitCost = Number((lt / qty).toFixed(2));
     return {
+      supplierCode: String(item.supplierCode || '').trim(),
       name: item.name,
+      englishName: String(item.englishName || '').trim(),
       qty: qty,
       unit: item.unit || 'كجم',
       unitCost: unitCost,
-      total: lt || Number((qty * unitCost).toFixed(2))
+      discount: discount,
+      extraFee: extraFee,
+      total: Number((((qty * unitCost) - discount) + extraFee).toFixed(2)) || lt
     };
   });
 
-  const poSubSum = Number(poModalItems.reduce((s, r) => s + ((Number(r.qty) || 0) * (Number(r.unitCost) || 0)), 0).toFixed(2));
+  const poSubSum = Number(poModalItems.reduce((s, r) => s + (((Number(r.qty) || 0) * (Number(r.unitCost) || 0)) - (Number(r.discount) || 0) + (Number(r.extraFee) || 0)), 0).toFixed(2));
+  const poDiscInput = document.getElementById('new-po-discount-amount');
+  const poFeeInput = document.getElementById('new-po-extra-fees');
+  if (poDiscInput) poDiscInput.value = Math.max(0, Number(parsed.discountTotal || 0)).toFixed(2);
+  if (poFeeInput) poFeeInput.value = Math.max(0, Number(parsed.extraFeesTotal || 0)).toFixed(2);
+
   const poParsedTot = Number(parsed.invoiceTotal || 0);
   let poTaxToAdd = Number(parsed.taxAmount || 0);
   if (poParsedTot > poSubSum + 0.01) {
@@ -18457,6 +18719,11 @@ function applyTextToPurchaseInvoice(rawText) {
   const taxInput = document.getElementById('new-po-tax-amount');
   if (taxInput) taxInput.value = Math.max(0, poTaxToAdd).toFixed(2);
   window.lastPoRawGeminiText = rawText;
+  window.lastPoOriginalShape = {
+    supplierInvoiceNo: parsed.invoiceNumber || '',
+    originalHeaders: Array.isArray(parsed.originalHeaders) ? parsed.originalHeaders : [],
+    originalRows: Array.isArray(parsed.originalRows) ? parsed.originalRows : []
+  };
 
   populatePoDatalist();
   renderPoItemRows();
@@ -18488,6 +18755,8 @@ function openAddPurchaseModal(prefillDest) {
 
   const notesInput = document.getElementById('new-po-notes');
   if (notesInput) notesInput.value = '';
+  const invNoInput = document.getElementById('new-po-invoice-no');
+  if (invNoInput) invNoInput.value = '';
 
   const supInput = document.getElementById('new-po-supplier');
   if (supInput) supInput.value = '';
@@ -18495,13 +18764,18 @@ function openAddPurchaseModal(prefillDest) {
   const filterInput = document.getElementById('po-pills-filter');
   if (filterInput) filterInput.value = '';
 
+  const discInput = document.getElementById('new-po-discount-amount');
+  if (discInput) discInput.value = '0';
+  const feeInput = document.getElementById('new-po-extra-fees');
+  if (feeInput) feeInput.value = '0';
   const taxInput = document.getElementById('new-po-tax-amount');
   if (taxInput) taxInput.value = '0';
   window.lastPoRawGeminiText = '';
+  window.lastPoOriginalShape = null;
 
   // Start with 1 clean item row
   poModalItems = [
-    { name: '', qty: 25, unit: 'كجم', unitCost: 0, total: 0 }
+    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, total: 0 }
   ];
 
   populatePoDatalist();
@@ -18647,14 +18921,19 @@ function onPurchaseDestinationChange(dest) {
 function renderPoItemRows() {
   const tbody = document.getElementById('po-items-tbody');
   if (!tbody) return;
+  let newCodeSeq = 0;
+  const baseCodeMatch = String(generateNextRawMaterialCode()).match(/(\d+)/);
+  const baseCodeNum = baseCodeMatch ? Number(baseCodeMatch[1]) : ((appState.inventory || []).length + 1);
 
   tbody.innerHTML = poModalItems.map((item, idx) => {
     const qty = parseFloat(item.qty) || 0;
     const unitCost = parseFloat(item.unitCost) || 0;
-    const lineTotal = Number((qty * unitCost).toFixed(2));
+    const discount = Math.max(0, parseFloat(item.discount) || 0);
+    const extraFee = Math.max(0, parseFloat(item.extraFee) || 0);
+    const lineTotal = Number((((qty * unitCost) - discount) + extraFee).toFixed(2));
     item.total = lineTotal;
 
-    // Check if matched to show current stock helper badge
+    // Check if matched to show current stock helper badge & ERP code
     let matched = null;
     const destEl = document.getElementById('new-po-destination');
     const isShowroom = destEl && destEl.value === 'showroom';
@@ -18665,28 +18944,36 @@ function renderPoItemRows() {
       matched = findMatchingInventoryItem(item.name);
     }
 
+    const erpCodePreview = matched ? (matched.code || matched.id || 'RM') : ('RM-' + String(baseCodeNum + (newCodeSeq++)).padStart(2, '0'));
+    item.erpCode = erpCodePreview;
+
     let stockBadge = '';
     if (matched && item.name) {
       const curStock = isShowroom ? (matched.onHand || 0) : (matched.qty || 0);
       const curUnit = matched.unit || item.unit || 'كجم';
-      stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">📍 الرصيد بالمخزن: ' + curStock + ' ' + curUnit + '</span>';
+      stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">📍 الرصيد بالمخزن: ' + curStock + ' ' + escapeHtmlSafe(curUnit) + '</span>';
     }
 
     return (
       '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
+        '<td class="py-2 px-2 text-center">' +
+          '<div class="text-[10px] font-mono font-black text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-md px-1.5 py-0.5 mb-1">' + escapeHtmlSafe(erpCodePreview) + '</div>' +
+          '<input type="text" value="' + safeAttr(item.supplierCode || '') + '" oninput="onPoItemSupplierCodeChange(' + idx + ', this.value)" placeholder="كود المورد" class="w-24 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-[10px] text-center font-mono text-slate-700" />' +
+        '</td>' +
         '<td class="py-2.5 px-3">' +
           '<input type="text" list="po-raw-materials-datalist" value="' + safeAttr(item.name) + '" ' +
             'onchange="onPoItemNameChange(' + idx + ', this.value)" ' +
             'oninput="onPoItemNameInput(' + idx + ', this.value)" ' +
-            'placeholder="اكتب أو اختر الخامة (مثل: ملح، دقيق...)" ' +
+            'placeholder="اكتب أو اختر اسم الصنف *" ' +
             'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
+          '<input type="text" value="' + safeAttr(item.englishName || '') + '" oninput="onPoItemEnglishNameChange(' + idx + ', this.value)" placeholder="الاسم الإنجليزي / وصف إضافي (اختياري)" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-600">' +
           stockBadge +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
           '<input type="number" step="any" min="0.01" value="' + (item.qty !== undefined ? item.qty : '') + '" ' +
             'oninput="onPoItemQtyChange(' + idx + ', this.value)" ' +
             'placeholder="الكمية" ' +
-            'class="w-20 sm:w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+            'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
           '<select onchange="onPoItemUnitChange(' + idx + ', this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:border-cyan-500">' +
@@ -18705,9 +18992,15 @@ function renderPoItemRows() {
           '<input type="number" step="any" min="0" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
             'oninput="onPoItemCostChange(' + idx + ', this.value)" ' +
             'placeholder="السعر" ' +
-            'class="w-20 sm:w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+            'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
         '</td>' +
-        '<td class="py-2.5 px-3 text-center font-bold font-mono text-cyan-800 text-xs">' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="any" min="0" value="' + discount + '" oninput="onPoItemDiscountChange(' + idx + ', this.value)" class="w-16 bg-rose-50/50 border border-rose-200 rounded-lg px-1.5 py-1.5 text-[11px] text-center text-rose-800 font-bold font-mono">' +
+        '</td>' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="any" min="0" value="' + extraFee + '" oninput="onPoItemExtraFeeChange(' + idx + ', this.value)" class="w-16 bg-cyan-50/50 border border-cyan-200 rounded-lg px-1.5 py-1.5 text-[11px] text-center text-cyan-900 font-bold font-mono">' +
+        '</td>' +
+        '<td class="po-row-total py-2.5 px-3 text-center font-bold font-mono text-cyan-800 text-xs">' +
           lineTotal.toFixed(2) + ' ر.س' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
@@ -18757,18 +19050,33 @@ function onPoItemNameInput(idx, val) {
   poModalItems[idx].name = val;
 }
 
+function onPoItemSupplierCodeChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].supplierCode = String(val || '').trim();
+}
+
+function onPoItemEnglishNameChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].englishName = String(val || '').trim();
+}
+
+function updatePoRowTotalDom(idx) {
+  if (!poModalItems[idx]) return;
+  const item = poModalItems[idx];
+  const tr = document.getElementById('po-items-tbody')?.children[idx];
+  const lineTot = ((((parseFloat(item.qty) || 0) * (parseFloat(item.unitCost) || 0)) - (parseFloat(item.discount) || 0)) + (parseFloat(item.extraFee) || 0)).toFixed(2);
+  item.total = Number(lineTot);
+  if (tr) {
+    const totalCell = tr.querySelector('.po-row-total') || tr.children[7] || tr.children[4];
+    if (totalCell) totalCell.innerText = lineTot + ' ر.س';
+  }
+}
+
 function onPoItemQtyChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].qty = parseFloat(val) || 0;
+  updatePoRowTotalDom(idx);
   recalcPoTotals();
-  const tr = document.getElementById('po-items-tbody')?.children[idx];
-  if (tr) {
-    const totalCell = tr.children[4];
-    if (totalCell) {
-      const lineTot = ((poModalItems[idx].qty || 0) * (poModalItems[idx].unitCost || 0)).toFixed(2);
-      totalCell.innerText = lineTot + ' ر.س';
-    }
-  }
 }
 
 function onPoItemUnitChange(idx, val) {
@@ -18779,23 +19087,34 @@ function onPoItemUnitChange(idx, val) {
 function onPoItemCostChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].unitCost = parseFloat(val) || 0;
+  updatePoRowTotalDom(idx);
   recalcPoTotals();
-  const tr = document.getElementById('po-items-tbody')?.children[idx];
-  if (tr) {
-    const totalCell = tr.children[4];
-    if (totalCell) {
-      const lineTot = ((poModalItems[idx].qty || 0) * (poModalItems[idx].unitCost || 0)).toFixed(2);
-      totalCell.innerText = lineTot + ' ر.س';
-    }
-  }
+}
+
+function onPoItemDiscountChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].discount = Math.max(0, parseFloat(val) || 0);
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
+}
+
+function onPoItemExtraFeeChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].extraFee = Math.max(0, parseFloat(val) || 0);
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
 }
 
 function addPurchaseItemRow() {
   poModalItems.push({
+    supplierCode: '',
     name: '',
+    englishName: '',
     qty: 25,
     unit: 'كجم',
     unitCost: 0,
+    discount: 0,
+    extraFee: 0,
     total: 0
   });
   renderPoItemRows();
@@ -18813,9 +19132,17 @@ function removePoItemRow(idx) {
 function recalcPoTotals() {
   let subtotal = 0;
   poModalItems.forEach(item => {
-    subtotal += (parseFloat(item.qty) || 0) * (parseFloat(item.unitCost) || 0);
+    const q = parseFloat(item.qty) || 0;
+    const c = parseFloat(item.unitCost) || 0;
+    const d = Math.max(0, parseFloat(item.discount) || 0);
+    const f = Math.max(0, parseFloat(item.extraFee) || 0);
+    subtotal += (q * c) - d + f;
   });
-  subtotal = Number(subtotal.toFixed(2));
+  const invDiscEl = document.getElementById('new-po-discount-amount');
+  const invFeeEl = document.getElementById('new-po-extra-fees');
+  const invDisc = Math.max(0, Number((parseFloat(invDiscEl ? invDiscEl.value : 0) || 0).toFixed(2)));
+  const invFee = Math.max(0, Number((parseFloat(invFeeEl ? invFeeEl.value : 0) || 0).toFixed(2)));
+  subtotal = Math.max(0, Number((subtotal - invDisc + invFee).toFixed(2)));
   const taxInput = document.getElementById('new-po-tax-amount');
   const taxAmount = Math.max(0, Number((parseFloat(taxInput ? taxInput.value : 0) || 0).toFixed(2)));
   const grandTotal = Number((subtotal + taxAmount).toFixed(2));
@@ -18837,6 +19164,8 @@ function handleSavePurchase(e) {
 
   const date = document.getElementById('new-po-date').value || new Date().toISOString().split('T')[0];
   const supplier = document.getElementById('new-po-supplier').value.trim();
+  const supplierInvoiceNoEl = document.getElementById('new-po-invoice-no');
+  const supplierInvoiceNo = supplierInvoiceNoEl ? supplierInvoiceNoEl.value.trim() : '';
   const destination = document.getElementById('new-po-destination') ? document.getElementById('new-po-destination').value : 'warehouse';
   const type = document.getElementById('new-po-type').value;
   const notes = document.getElementById('new-po-notes') ? document.getElementById('new-po-notes').value.trim() : '';
@@ -18896,7 +19225,9 @@ function handleSavePurchase(e) {
     validItems.forEach(item => {
       const qty = parseFloat(item.qty) || 0;
       const cost = parseFloat(item.unitCost) || 0;
-      grandTotal += qty * cost;
+      const disc = Math.max(0, parseFloat(item.discount) || 0);
+      const fee = Math.max(0, parseFloat(item.extraFee) || 0);
+      grandTotal += (qty * cost) - disc + fee;
       const res = upsertCentralWarehouseItem({
         name: item.name,
         qty: qty,
@@ -18905,6 +19236,11 @@ function handleSavePurchase(e) {
         supplier: supplier,
         category: 'توريدات وخامات جديدة'
       });
+      if (res && res.item) {
+        if (item.supplierCode && !res.item.supplierCode) res.item.supplierCode = item.supplierCode;
+        if (item.englishName && !res.item.englishName) res.item.englishName = item.englishName;
+        item.erpCode = res.item.code || 'RM';
+      }
       stockLog.push(res.logLine);
     });
   }
@@ -18912,7 +19248,11 @@ function handleSavePurchase(e) {
   // Record in appState.purchases
   const itemsDesc = validItems.map(i => i.name + ' (' + i.qty + ' ' + (i.unit || 'كجم') + ')').join('، ');
   const purchaseId = 'INV-' + (200 + appState.purchases.length + 1);
-  const subtotal = Number(grandTotal.toFixed(2));
+  const discInputEl = document.getElementById('new-po-discount-amount');
+  const feeInputEl = document.getElementById('new-po-extra-fees');
+  const cleanDisc = Math.max(0, Number((parseFloat(discInputEl ? discInputEl.value : 0) || 0).toFixed(2)));
+  const cleanFee = Math.max(0, Number((parseFloat(feeInputEl ? feeInputEl.value : 0) || 0).toFixed(2)));
+  const subtotal = Math.max(0, Number((grandTotal - cleanDisc + cleanFee).toFixed(2)));
   const taxInputEl = document.getElementById('new-po-tax-amount');
   const taxAmount = Math.max(0, Number((parseFloat(taxInputEl ? taxInputEl.value : 0) || 0).toFixed(2)));
   grandTotal = Number((subtotal + taxAmount).toFixed(2));
@@ -18930,13 +19270,21 @@ function handleSavePurchase(e) {
     else finalType = 'partial';
   }
 
+  const poOrig = window.lastPoOriginalShape || {};
+  const finalInvRef = supplierInvoiceNo || poOrig.supplierInvoiceNo || '';
+
   appState.purchases.unshift({
     id: purchaseId,
+    supplierInvoiceNo: finalInvRef,
     date: date,
     supplier: supplier,
-    desc: notes ? (notes + ' - ' + itemsDesc) : ('توريد: ' + itemsDesc),
+    desc: notes ? (notes + ' - ' + itemsDesc) : ((finalInvRef ? ('فاتورة ' + finalInvRef + ': ') : 'توريد: ') + itemsDesc),
     itemsDetail: validItems,
+    originalHeaders: poOrig.originalHeaders || [],
+    originalRows: poOrig.originalRows || [],
     subtotal: subtotal,
+    discountAmount: cleanDisc,
+    extraFees: cleanFee,
     taxAmount: taxAmount,
     amount: grandTotal,
     rawGeminiText: window.lastPoRawGeminiText || '',
@@ -18945,6 +19293,7 @@ function handleSavePurchase(e) {
     destination: destination
   });
   window.lastPoRawGeminiText = '';
+  window.lastPoOriginalShape = null;
 
   if (paidCashAtPurchase > 0) {
     appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - paidCashAtPurchase).toFixed(2)));
@@ -21892,18 +22241,24 @@ function renderPurchasesTable() {
 
   tbody.innerHTML = monthPurchases.map(p => {
     let itemsHtml = '<span class="text-slate-800 font-medium">' + escapeHtmlSafe(p.desc || 'توريد خامات') + '</span>';
+    if (p.supplierInvoiceNo) {
+      itemsHtml = '<div class="mb-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono text-[10px] font-black">🧾 فاتورة: ' + escapeHtmlSafe(p.supplierInvoiceNo) + '</span></div>' + itemsHtml;
+    }
     if (p.itemsDetail && p.itemsDetail.length > 0) {
       const pills = p.itemsDetail.map(i => 
         '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 text-[10px] font-bold border border-cyan-200">' +
-          escapeHtmlSafe(i.name) + ' (' + (i.qty || 1) + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')' +
+          (i.erpCode ? '<strong class="font-mono text-indigo-700">' + escapeHtmlSafe(i.erpCode) + '</strong> ' : '') +
+          escapeHtmlSafe(i.name) +
+          (i.supplierCode ? ' <span class="text-slate-500 font-mono">[' + escapeHtmlSafe(i.supplierCode) + ']</span>' : '') +
+          ' (' + (i.qty || 1) + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')' +
         '</span>'
       ).join(' ');
       itemsHtml += '<div class="flex flex-wrap gap-1 mt-1">' + pills + '</div>';
     }
 
-    const hasProof = !!(p.rawGeminiText || p.stockChanges || p.imageAttachment);
+    const hasProof = !!(p.rawGeminiText || p.stockChanges || p.imageAttachment || (p.originalRows && p.originalRows.length > 0));
     const proofBtn = hasProof
-      ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(p.id) + '\')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer">👁️ عرض البيانات</button>'
+      ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(p.id) + '\')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer">📄 عرض الفاتورة</button>'
       : '<span class="text-slate-300 text-[11px]">-</span>';
 
     const st = getPurchasePaymentStatus(p);
@@ -22128,12 +22483,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V413')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V413', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V414')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V414', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=413').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=414').catch(() => {});
     } catch (e) {}
   });
 }
