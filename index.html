@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.14 (ChatGPT + Gemini)
+              V4.15 (ChatGPT + Gemini)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.14 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.15 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -1283,6 +1283,7 @@
                   <th class="py-3 px-3 text-center">القيمة الإجمالية</th>
                   <th class="py-3 px-3">المورد المعتمد</th>
                   <th class="py-3 px-3 text-center">الحالة</th>
+                  <th class="py-3 px-3 text-center">تعديل / إدارة</th>
                 </tr>
               </thead>
               <tbody id="warehouse-tbody" class="divide-y divide-slate-100 font-medium">
@@ -1456,7 +1457,7 @@
                 <th class="py-3 px-3">البيان والأصناف</th>
                 <th class="py-3 px-3 text-center">المبلغ</th>
                 <th class="py-3 px-3 text-center">طريقة السداد</th>
-                <th class="py-3 px-3 text-center">صورة البيانات</th>
+                <th class="py-3 px-3 text-center">عرض / تعديل</th>
               </tr>
             </thead>
             <tbody id="purchases-tbody" class="divide-y divide-slate-100 font-medium">
@@ -3115,7 +3116,14 @@
         </div>
       </div>
 
-      <!-- Reconcile Items Container -->
+      <!-- Reconcile Items Toolbar & Container -->
+      <div class="flex items-center justify-between flex-wrap gap-2 bg-indigo-50/70 border border-indigo-200 rounded-2xl px-3.5 py-2 text-xs">
+        <span class="font-black text-indigo-950">✏️ يمكنك تعديل أي اسم أو كود أو كمية أو وحدة أو سعر أو ضريبة بحرية كاملة قبل الاعتماد:</span>
+        <button type="button" onclick="addReconcileItemRow()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] flex items-center gap-1 shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-plus"></i>
+          <span>+ إضافة بند جديد للفاتورة</span>
+        </button>
+      </div>
       <div id="reconcile-items-container" class="flex flex-col gap-3"></div>
 
       <!-- Live Accounting Summary Bar -->
@@ -3138,6 +3146,7 @@
             <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
               <label for="reconcile-tax-amount" class="text-[11px] font-bold text-amber-300">🧾 الضريبة المضافة (ر.س):</label>
               <input type="number" step="0.01" min="0" id="reconcile-tax-amount" oninput="updateReconcileTaxAmount(this.value)" class="w-24 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-amber-300 font-mono font-black text-center focus:outline-none focus:border-amber-400">
+              <button type="button" onclick="autoCalcReconcileVat15()" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 border border-amber-500/40 text-[10px] font-black cursor-pointer" title="احتساب 15% ضريبة تلقائياً">15%⚡</button>
             </div>
           </div>
         </div>
@@ -4078,6 +4087,7 @@
                 <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
                   <label for="new-po-tax-amount" class="text-[11px] font-bold text-amber-900">🧾 الضريبة المضافة (ر.س):</label>
                   <input type="number" step="0.01" min="0" id="new-po-tax-amount" value="0" oninput="recalcPoTotals()" class="w-24 bg-white border border-amber-400 rounded-lg px-2 py-0.5 text-amber-950 font-mono font-black text-center focus:outline-none focus:border-amber-600">
+                  <button type="button" onclick="autoCalcPoVat15()" class="px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-black cursor-pointer" title="احتساب 15% تلقائياً">15%⚡</button>
                 </div>
               </div>
             </div>
@@ -4105,11 +4115,106 @@
         <div class="flex items-center gap-3 pt-2">
           <button type="submit" class="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-boxes-packing"></i>
-            <span>حفظ الفاتورة وتوريد الكميات للمخزن فوراً 📦</span>
+            <span id="po-submit-btn-label">حفظ الفاتورة وتوريد الكميات للمخزن فوراً 📦</span>
           </button>
           <button type="button" onclick="closeAddPurchaseModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">
             إلغاء
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Units Datalist for Free-Form + Quick Pick -->
+  <datalist id="po-units-datalist">
+    <option value="كجم"></option>
+    <option value="كيس"></option>
+    <option value="كيس 50 كجم"></option>
+    <option value="كرتون"></option>
+    <option value="كرتونة"></option>
+    <option value="حبة"></option>
+    <option value="علبة"></option>
+    <option value="باكت"></option>
+    <option value="لتر"></option>
+    <option value="جرام"></option>
+    <option value="BOX6"></option>
+    <option value="BOX12"></option>
+    <option value="Case(12)"></option>
+    <option value="UNIT"></option>
+    <option value="PCS"></option>
+  </datalist>
+
+  <!-- Modal 7B: Edit Central Warehouse Item (تعديل أي صنف/سعر/كمية/وحدة بالمخزن الرئيسي) -->
+  <div id="modal-edit-warehouse-item" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900">تعديل بيانات وسعر وكمية الصنف بالمستودع الرئيسي</h3>
+            <p class="text-[11px] text-slate-500">كود النظام الداخلي: <strong id="edit-wh-erp-code" class="font-mono text-indigo-700">RM-01</strong></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEditWarehouseItemModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveEditWarehouseItem(event)" class="flex flex-col gap-3 text-xs">
+        <input type="hidden" id="edit-wh-item-id">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">كود المورد بالفاتورة (اختياري):</label>
+            <input type="text" id="edit-wh-supplier-code" placeholder="مثال: PNB001" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold text-slate-800 focus:border-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">اسم المادة الخام / الصنف *:</label>
+            <input type="text" id="edit-wh-name" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:border-indigo-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">الاسم الإنجليزي / الوصف:</label>
+            <input type="text" id="edit-wh-english-name" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">التصنيف:</label>
+            <input type="text" id="edit-wh-category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:border-indigo-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-indigo-50/60 border border-indigo-200 rounded-2xl p-3">
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">الرصيد المتاح *:</label>
+            <input type="number" step="any" min="0" id="edit-wh-qty" required oninput="updateEditWhTotalPreview()" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-mono font-black text-emerald-700 text-center focus:border-indigo-600">
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">الوحدة *:</label>
+            <input type="text" list="po-units-datalist" id="edit-wh-unit" required class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-bold text-slate-900 text-center focus:border-indigo-600">
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">سعر الوحدة (ر.س) *:</label>
+            <input type="number" step="any" min="0" id="edit-wh-cost" required oninput="updateEditWhTotalPreview()" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-mono font-black text-amber-800 text-center focus:border-indigo-600">
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">حد الأمان:</label>
+            <input type="number" step="any" min="0" id="edit-wh-minqty" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-mono font-bold text-slate-700 text-center focus:border-indigo-600">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">المورد المعتمد:</label>
+            <input type="text" id="edit-wh-supplier" list="suppliers-datalist" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:border-indigo-500">
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+            <span class="font-bold text-slate-600">القيمة الإجمالية بالمخزن:</span>
+            <strong id="edit-wh-total-preview" class="font-mono font-black text-indigo-700 text-sm">0.00 ر.س</strong>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-indigo-900 bg-indigo-50 px-3 py-2 rounded-xl border border-indigo-200 cursor-pointer">
+          <input type="checkbox" id="edit-wh-shared-all" class="rounded text-indigo-600">
+          <span>📦 خامة تغليف/باكينج مشتركة (تظهر في كل الأقسام عند الصرف)</span>
+        </label>
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs rounded-xl shadow-sm transition cursor-pointer">💾 حفظ التعديلات وتحديث المخزن</button>
+          <button type="button" onclick="deleteWarehouseItemFromModal()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition cursor-pointer">🗑️ حذف الصنف</button>
+          <button type="button" onclick="closeEditWarehouseItemModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">إلغاء</button>
         </div>
       </form>
     </div>
@@ -10156,7 +10261,7 @@ function isInvoiceMetadataLabel(text) {
     .trim();
   if (!clean) return true;
   if (isInvoiceCodeToken(clean)) return true;
-  const metaRe = /^(?:(?:ال)?رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|طلب|مرجع|ضريبي|سجل|تجاري|هاتف|جوال|فاكس|حساب|آيبان|ايبان|بند|عقد)|فاتور[ةه]\s*(?:ضريبي[ةه]\s*(?:مبسط[ةه]\s*)?)?(?:رقم|مبيعات|مشتريات)?|الرقم\s*(?:ال)?(?:ضريبي|تسلسلي|مرجعي)|السجل\s*التجاري|(?:ال)?تاريخ(?:\s*(?:ال)?فاتور[ةه]|\s*الإصدار|\s*الاصدار|\s*الاستحقاق|\s*التوريد)?|وقت\s*الإصدار|(?:اسم\s*)?(?:ال)?(?:مورد|عميل|شرك[ةه]|مؤسس[ةه]|محل|فرع|مستلم|بائع|مندوب)|عنوان|هاتف|جوال|بريد|طريق[ةه]\s*(?:ال)?(?:دفع|سداد)|حالة\s*(?:ال)?(?:دفع|سداد|فاتور[ةه])|نوع\s*(?:ال)?فاتور[ةه]|العمل[ةه]|ملاحظات?|بيانات\s*(?:ال)?فاتور[ةه]|تفاصيل\s*(?:ال)?فاتور[ةه]|ملخص\s*(?:ال)?(?:فاتور[ةه]|إجماليات)|جدول\s*(?:ال)?(?:أصناف|اصناف|منتجات|فواتير)|أمر\s*(?:ال)?(?:مبيعات|شراء)|تمت\s*مراجع[ةه]|لو\s*حابب|إذا\s*أردت|رصيد\s*المبيعات|المبلغ\s*المسبق|الحقل|البيان|التفاصيل|القيمة|الصنف|اسم\s*الصنف|المنتج|الكمية|الوحدة|السعر|سعر\s*الوحدة|sales\s*id|sales\s*order|purchase\s*order|invoice\s*(?:no|num|number|id|date|#)|bill\s*to|vendor|supplier|customer|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b|\bcr\b|iban|date|phone|address|payment|notes?|currency)(?:$|\s|[:\-—–=\/])/i;
+  const metaRe = /^(?:(?:ال)?رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|سند|طلب|مرجع|ضريبي|سجل|تجاري|هاتف|جوال|فاكس|حساب|آيبان|ايبان|بند|عقد|أمر)|فاتور[ةه]\s*(?:ضريبي[ةه]\s*(?:مبسط[ةه]\s*)?)?(?:رقم|مبيعات|مشتريات)?|الرقم\s*(?:ال)?(?:ضريبي|تسلسلي|مرجعي)|السجل\s*التجاري|(?:ال)?تاريخ(?:\s*(?:ال)?فاتور[ةه]|\s*الإصدار|\s*الاصدار|\s*الاستحقاق|\s*التوريد)?|وقت\s*الإصدار|(?:اسم\s*)?(?:ال)?(?:مورد|عميل|شرك[ةه]|مؤسس[ةه]|محل|فرع|مستلم|بائع|مندوب)|(?:ال)?عنوان(?:\s*والاتصال)?|الاتصال|هاتف|جوال|بريد|طريق[ةه]\s*(?:ال)?(?:دفع|سداد)|حالة\s*(?:ال)?(?:دفع|سداد|فاتور[ةه])|نوع\s*(?:ال)?فاتور[ةه]|العمل[ةه]|ملاحظات?|معلومات\s*(?:ال)?فاتور[ةه]|بيانات\s*(?:ال)?(?:فاتور[ةه]|عميل|مورد)|تفاصيل\s*(?:ال)?(?:فاتور[ةه]|عميل|مورد|شحن)|ملخص\s*(?:ال)?(?:فاتور[ةه]|إجماليات)|جدول\s*(?:ال)?(?:أصناف|اصناف|منتجات|فواتير)|قائم[ةه]\s*(?:ال)?(?:أصناف|اصناف)|أمر\s*(?:ال)?(?:مبيعات|شراء)|تمت\s*مراجع[ةه]|لو\s*حابب|إذا\s*أردت|رصيد\s*المبيعات|المبلغ\s*المسبق|الحقل|البيان|التفاصيل|القيمة|الصنف|اسم\s*الصنف|المنتج|الكمية|الوحدة|السعر|سعر\s*الوحدة|sales\s*id|sales\s*order|purchase\s*order|invoice\s*(?:no|num|number|id|date|#)|bill\s*to|vendor|supplier|customer|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b|\bcr\b|iban|date|phone|address|payment|notes?|currency)(?:$|\s|[:\-—–=\/])/i;
   if (metaRe.test(clean)) {
     // Allow genuine item names only when prefixed by unrelated product words; metadata labels above start the string
     // Except protect genuine items like "الصنف" ONLY when followed by a product name? No, callers strip labels first; bare labels are metadata.
@@ -11461,7 +11566,116 @@ function setReconcileItemDecision(idx, resolution, targetId) {
   renderGeminiReconcileItems();
 }
 
-function updateReconcileItemField(idx, field, val) {
+function getReconcileNetSubtotal() {
+  if (!pendingReconcileState) return 0;
+  let totalAmount = 0;
+  pendingReconcileState.items.forEach(row => {
+    const rowDisc = Math.max(0, Number(row.discount || 0));
+    const rowFee = Math.max(0, Number(row.extraFee || 0));
+    totalAmount += (((Number(row.qty) || 0) * (Number(row.unitCost) || 0)) - rowDisc) + rowFee;
+  });
+  const invDiscEl = document.getElementById('reconcile-discount-amount');
+  const invFeeEl = document.getElementById('reconcile-extra-fees');
+  const invDiscAmt = Math.max(0, Number((invDiscEl && invDiscEl.value !== '' ? parseFloat(invDiscEl.value) : pendingReconcileState.discountAmount) || 0));
+  const invFeeAmt = Math.max(0, Number((invFeeEl && invFeeEl.value !== '' ? parseFloat(invFeeEl.value) : pendingReconcileState.extraFees) || 0));
+  return Math.max(0, Number((totalAmount - invDiscAmt + invFeeAmt).toFixed(2)));
+}
+
+function refreshReconcileSummaryDom(changedIdx) {
+  if (!pendingReconcileState) return;
+  const inv = appState.inventory || [];
+  if (typeof changedIdx === 'number' && pendingReconcileState.items[changedIdx]) {
+    const row = pendingReconcileState.items[changedIdx];
+    const lineTot = Number((((row.qty * row.unitCost) - Math.max(0, Number(row.discount || 0))) + Math.max(0, Number(row.extraFee || 0))).toFixed(2));
+    const totEl = document.getElementById('reconcile-row-total-' + changedIdx);
+    if (totEl) totEl.textContent = 'إجمالي البند: ' + lineTot.toFixed(2) + ' ر.س';
+    const mathEl = document.getElementById('reconcile-stock-math-' + changedIdx);
+    if (mathEl) {
+      const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
+      if (targetItem) {
+        mathEl.innerHTML = '<span class="text-emerald-900 font-bold">المخزن (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>';
+      } else if (row.resolution !== 'pending') {
+        mathEl.innerHTML = '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong></span>';
+      }
+    }
+  }
+  const netBeforeTax = getReconcileNetSubtotal();
+  const taxAmount = Math.max(0, Number(pendingReconcileState.taxAmount || 0));
+  const finalGrandTotal = Number((netBeforeTax + taxAmount).toFixed(2));
+  const pendingCount = pendingReconcileState.items.filter(r => r.resolution === 'pending').length;
+
+  const cEl = document.getElementById('reconcile-summary-count');
+  const pEl = document.getElementById('reconcile-summary-pending');
+  const subEl = document.getElementById('reconcile-summary-subtotal');
+  const tEl = document.getElementById('reconcile-summary-total');
+  const taxInput = document.getElementById('reconcile-tax-amount');
+  const taxNoteEl = document.getElementById('reconcile-tax-note');
+  if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
+  if (pEl) pEl.textContent = String(pendingCount);
+  if (subEl) subEl.textContent = netBeforeTax.toFixed(2) + ' ر.س';
+  if (taxInput && document.activeElement !== taxInput) taxInput.value = taxAmount.toFixed(2);
+  if (tEl) tEl.textContent = finalGrandTotal.toFixed(2) + ' ر.س';
+  if (taxNoteEl) {
+    if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
+      taxNoteEl.textContent = 'أسعار البنود شاملة الضريبة مسبقاً (الضريبة المضمنة: ' + Number(pendingReconcileState.embeddedTaxNote).toFixed(2) + ' ر.س)';
+    } else if (taxAmount > 0) {
+      taxNoteEl.textContent = 'شامل الضريبة المضافة (' + taxAmount.toFixed(2) + ' ر.س)';
+    } else {
+      taxNoteEl.textContent = 'الإجمالي النهائي للفاتورة';
+    }
+  }
+  const partialInput = document.getElementById('reconcile-partial-cash');
+  const partialRemEl = document.getElementById('reconcile-partial-remaining');
+  if (partialRemEl) {
+    const cashNow = Math.max(0, Number(partialInput ? partialInput.value : 0) || 0);
+    partialRemEl.textContent = Math.max(0, Number((finalGrandTotal - cashNow).toFixed(2))).toFixed(2) + ' ر.س';
+  }
+}
+
+function addReconcileItemRow() {
+  if (!pendingReconcileState) return;
+  pendingReconcileState.items.push({
+    idx: pendingReconcileState.items.length,
+    supplierCode: '',
+    invoiceName: 'صنف جديد',
+    finalNewName: '',
+    englishName: '',
+    qty: 1,
+    unit: 'كجم',
+    unitCost: 0,
+    discount: 0,
+    extraFee: 0,
+    rowTax: 0,
+    taxIncludedInRow: false,
+    status: 'new',
+    resolution: 'new',
+    targetId: '',
+    candidates: []
+  });
+  renderGeminiReconcileItems();
+}
+
+function removeReconcileItemRow(idx) {
+  if (!pendingReconcileState || pendingReconcileState.items.length <= 1) {
+    alert('يجب الإبقاء على صنف واحد على الأقل في الفاتورة.');
+    return;
+  }
+  pendingReconcileState.items.splice(idx, 1);
+  renderGeminiReconcileItems();
+}
+
+function autoCalcReconcileVat15() {
+  if (!pendingReconcileState) return;
+  const sub = getReconcileNetSubtotal();
+  const vat = Number((sub * 0.15).toFixed(2));
+  pendingReconcileState.taxAmount = vat;
+  pendingReconcileState.embeddedTaxNote = 0;
+  const taxInput = document.getElementById('reconcile-tax-amount');
+  if (taxInput) taxInput.value = vat.toFixed(2);
+  refreshReconcileSummaryDom();
+}
+
+function updateReconcileItemField(idx, field, val, liveInputOnly) {
   if (!pendingReconcileState || !pendingReconcileState.items[idx]) return;
   const row = pendingReconcileState.items[idx];
   if (field === 'qty') row.qty = Math.max(0, Number((parseFloat(val) || 0).toFixed(3)));
@@ -11477,7 +11691,11 @@ function updateReconcileItemField(idx, field, val) {
     if (val) row.resolution = 'merge';
     else row.resolution = 'new';
   }
-  renderGeminiReconcileItems();
+  if (liveInputOnly) {
+    refreshReconcileSummaryDom(idx);
+  } else {
+    renderGeminiReconcileItems();
+  }
 }
 
 function updateReconcileTaxAmount(val) {
@@ -11485,7 +11703,7 @@ function updateReconcileTaxAmount(val) {
   const parsed = parseFloat(val);
   pendingReconcileState.taxAmount = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
   pendingReconcileState.embeddedTaxNote = 0;
-  renderGeminiReconcileItems();
+  refreshReconcileSummaryDom();
 }
 
 function updateReconcileExtras() {
@@ -11494,7 +11712,7 @@ function updateReconcileExtras() {
   const feeEl = document.getElementById('reconcile-extra-fees');
   pendingReconcileState.discountAmount = Math.max(0, Number((parseFloat(discEl ? discEl.value : 0) || 0).toFixed(2)));
   pendingReconcileState.extraFees = Math.max(0, Number((parseFloat(feeEl ? feeEl.value : 0) || 0).toFixed(2)));
-  renderGeminiReconcileItems();
+  refreshReconcileSummaryDom();
 }
 
 function renderGeminiReconcileItems() {
@@ -11587,7 +11805,10 @@ function renderGeminiReconcileItems() {
             (row.supplierCode ? '<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[10px] font-bold">كود المورد: ' + escapeHtmlSafe(row.supplierCode) + '</span>' : '') +
             '<span class="text-xs sm:text-sm font-black text-slate-900">' + escapeHtmlSafe(row.invoiceName) + '</span>' +
           '</div>' +
-          badgeHtml +
+          '<div class="flex items-center gap-1.5">' +
+            badgeHtml +
+            '<button type="button" onclick="removeReconcileItemRow(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer" title="حذف هذا البند">🗑️ حذف</button>' +
+          '</div>' +
         '</div>' +
         similarityPanel +
         unitWarningHtml +
@@ -11597,36 +11818,36 @@ function renderGeminiReconcileItems() {
             '<select onchange="updateReconcileItemField(' + idx + ', \'targetId\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800">' +
               invOptions +
             '</select>' +
-            (row.resolution === 'new' ? '<input type="text" value="' + safeAttr(row.finalNewName) + '" onchange="updateReconcileItemField(' + idx + ', \'finalNewName\', this.value)" placeholder="اسم الخامة الجديدة بالمخزن" class="mt-1.5 w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-[11px] font-bold text-indigo-950" />' : '') +
+            (row.resolution === 'new' ? '<input type="text" value="' + safeAttr(row.finalNewName) + '" oninput="updateReconcileItemField(' + idx + ', \'finalNewName\', this.value, true)" placeholder="اسم الخامة الجديدة بالمخزن" class="mt-1.5 w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-[11px] font-bold text-indigo-950" />' : '') +
             '<div class="grid grid-cols-2 gap-1.5 mt-1.5">' +
-              '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" onchange="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value)" placeholder="كود المورد بالفاتورة (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-700" />' +
-              '<input type="text" value="' + safeAttr(row.englishName || '') + '" onchange="updateReconcileItemField(' + idx + ', \'englishName\', this.value)" placeholder="اسم إنجليزي / وصف إضافي" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-700" />' +
+              '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" oninput="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value, true)" placeholder="كود المورد بالفاتورة (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-700" />' +
+              '<input type="text" value="' + safeAttr(row.englishName || '') + '" oninput="updateReconcileItemField(' + idx + ', \'englishName\', this.value, true)" placeholder="اسم إنجليزي / وصف إضافي" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-700" />' +
             '</div>' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية:</label>' +
-            '<input type="number" step="any" min="0.001" value="' + row.qty + '" onchange="updateReconcileItemField(' + idx + ', \'qty\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
+            '<input type="number" step="any" min="0.001" value="' + row.qty + '" oninput="updateReconcileItemField(' + idx + ', \'qty\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">الوحدة:</label>' +
-            '<input type="text" value="' + safeAttr(row.unit) + '" onchange="updateReconcileItemField(' + idx + ', \'unit\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-bold text-center" />' +
+            '<input type="text" list="po-units-datalist" value="' + safeAttr(row.unit) + '" oninput="updateReconcileItemField(' + idx + ', \'unit\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">سعر الوحدة:</label>' +
-            '<input type="number" step="any" min="0" value="' + row.unitCost + '" onchange="updateReconcileItemField(' + idx + ', \'unitCost\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
+            '<input type="number" step="any" min="0" value="' + row.unitCost + '" oninput="updateReconcileItemField(' + idx + ', \'unitCost\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-rose-600 mb-1">خصم (-):</label>' +
-            '<input type="number" step="any" min="0" value="' + rowDisc + '" onchange="updateReconcileItemField(' + idx + ', \'discount\', this.value)" class="w-full bg-rose-50/50 border border-rose-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-rose-800" />' +
+            '<input type="number" step="any" min="0" value="' + rowDisc + '" oninput="updateReconcileItemField(' + idx + ', \'discount\', this.value, true)" class="w-full bg-rose-50/50 border border-rose-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-rose-800" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-cyan-700 mb-1">رسوم (+):</label>' +
-            '<input type="number" step="any" min="0" value="' + rowFee + '" onchange="updateReconcileItemField(' + idx + ', \'extraFee\', this.value)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
+            '<input type="number" step="any" min="0" value="' + rowFee + '" oninput="updateReconcileItemField(' + idx + ', \'extraFee\', this.value, true)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
           '</div>' +
         '</div>' +
         '<div class="flex items-center justify-between flex-wrap gap-2 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">' +
-          stockMathHtml +
-          '<span class="font-mono font-black text-slate-900">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+          '<div id="reconcile-stock-math-' + idx + '">' + stockMathHtml + '</div>' +
+          '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-900">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
         '</div>' +
       '</div>'
     );
@@ -12290,6 +12511,11 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         continue;
       }
       const normTrimmed = stripArabicDiacriticsAndEmojis(trimmed);
+      // Never parse bulleted invoice metadata lines (e.g. "* العنوان والاتصال ... | هاتف: ... | الرقم الضريبي: ...") as table rows
+      if (!trimmed.startsWith('|') && /^[\*\-\•]\s+/.test(trimmed) && normTrimmed.includes(':')) {
+        inMetadataTable = false;
+        continue;
+      }
       if (!trimmed.startsWith('|') && /^(?:[\-\•\*]\s*)?(?:الكمية|كمية|العدد|الوحدة|وحدة|السعر|سعر|التكلفة|الضريبة|ضريبة|qty|unit|price|vat|tax)\s*[:\-]/i.test(normTrimmed)) continue;
       if (/^\|?[\s\-—:=]+(\|[\s\-—:=]+)+\|?$/.test(trimmed)) continue;
 
@@ -12452,15 +12678,15 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         return m ? parseFloat(m[0]) : null;
       };
 
-      // Handle VAT / Summary rows placed inside the table itself (never drop the tax or total!)
+      // Handle VAT / Summary rows placed inside the table itself (never drop the tax or total, and never count pre-tax taxable amount as tax!)
       if (nameCell && /^(?:(?:ال)?(?:[إاأآ]جمالي|مجموع|صافي|ضريب[ةه]|قيم[ةه]\s*(?:ال)?(?:مضاف[ةه]|ضريب[ةه]|فاتور[ةه])|مبلغ\s*(?:ال)?(?:كلي|إجمالي|اجمالي|ضريب[ةه]|مستحق)|رسوم\s*(?:ال)?ضريب[ةه]|مستحق)|ض\.?\s*ق\.?\s*م|subtotal|sub\s*total|grand\s*total|total|vat|tax|net)/i.test(nameCell)) {
         const rowVal = numParseLast(cells.slice(1).join(' '));
         if (rowVal !== null && rowVal > 0 && rowVal < 100000000) {
-          const isRowExcludedTax = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|فرعي|subtotal|before\s*tax|excl/i.test(nameCell);
+          const isRowExcludedTax = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|باستثناء|خاضع\s*للضريب|فرعي|subtotal|taxable\s*amount|before\s*tax|excl/i.test(nameCell);
           if (!isRowExcludedTax && /شامل|مع\s*(?:ال)?ضريب|بعد\s*(?:ال)?ضريب|بالضريب|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*النهائي|المستحق|grand|total\s*incl|net\s*payable/i.test(nameCell)) {
             rowSummaryInclTotal = rowVal;
           } else if (/(?:ضريب[ةه]|القيم[ةه]\s*المضاف[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|vat|tax)/i.test(nameCell) && !isRowExcludedTax) {
-            rowSummaryTax += rowVal;
+            rowSummaryTax = rowVal;
           } else if (isRowExcludedTax) {
             rowSummarySubtotal = rowVal;
           } else if (!/(?:أصناف|اصناف|وزن|كمية|عدد|أكياس|items|qty|weight)/i.test(nameCell)) {
@@ -12658,14 +12884,15 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   for (let lineIdx = 0; lineIdx < engLines.length; lineIdx++) {
     const lFull = engLines[lineIdx].trim();
     if (!lFull) continue;
-    // Ignore table header row
+    // Ignore table header row or multi-column item rows
+    if ((lFull.match(/\|/g) || []).length >= 4) continue;
     if (/الصنف|الاسم|البيان|المنتج|item|product/i.test(lFull) && /الكمية|السعر|العدد|qty|price/i.test(lFull)) continue;
     const segs = (lFull.includes('|') || lFull.includes('•')) ? lFull.split(/[|•]+/) : [lFull];
     for (let sIdx = 0; sIdx < segs.length; sIdx++) {
       const l = segs[sIdx].trim();
       if (!l) continue;
       const cleanL = l.replace(/(?:[%٪]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:[%٪]|بالمائة|في\s*المائة))/g, '');
-      if (/الرقم\s*الضريبي|رقم\s*ضريبي|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
+      if (/الرقم\s*الضريبي|رقم\s*ضريبي|السجل\s*التجاري|هاتف|جوال|tax\s*(?:id|no|number)|vat\s*(?:id|no|number)|\btrn\b/i.test(cleanL)) continue;
       let val = numParseLast(cleanL);
       // If summary label has no value on same line, check immediately following line (mobile vertical paste!)
       if ((val === null || val <= 0) && segs.length === 1 && lineIdx + 1 < engLines.length) {
@@ -12676,12 +12903,12 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
       if (val === null || val <= 0 || val >= 100000000) continue;
 
-      const isPreTaxPhrase = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|فرعي|subtotal|sub\s*total|before\s*tax|excl/i.test(cleanL);
+      const isPreTaxPhrase = /غير\s*شامل|بدون\s*ضريب|قبل\s*الضريب|باستثناء|خاضع\s*للضريب|فرعي|subtotal|sub\s*total|taxable\s*amount|before\s*tax|excl/i.test(cleanL);
       if (!isPreTaxPhrase && /شامل\s*(?:ال)?ضريب|مع\s*(?:ال)?ضريب|بعد\s*(?:ال)?ضريب|بالضريب|الإجمالي\s*النهائي|الاجمالي\s*النهائي|المجموع\s*النهائي|المجموع\s*شامل|إجمالي\s*الفاتورة\s*بالضريبة|صافي\s*الفاتورة|الصافي\s*المستحق|المبلغ\s*المستحق|المبلغ\s*المطلوب|grand\s*total|total\s*(?:incl|with)|net\s*payable/i.test(cleanL)) {
         textInclTotal = val;
       } else if (/(?:ضريب[ةه]|القيم[ةه]\s*المضاف[ةه]|قيم[ةه]\s*مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(cleanL) && !isPreTaxPhrase) {
         textTax = val;
-      } else if (/(?:المجموع|الإجمالي|الاجمالي)\s*(?:قبل\s*الضريبة|الفرعي|بدون\s*ضريبة|غير\s*شامل)|قبل\s*الضريبة|بدون\s*ضريبة|غير\s*شامل\s*(?:ال)?ضريب|subtotal|sub\s*total|before\s*tax/i.test(cleanL)) {
+      } else if (/(?:المجموع|الإجمالي|الاجمالي)\s*(?:قبل\s*الضريبة|الفرعي|بدون\s*ضريبة|غير\s*شامل)|قبل\s*الضريبة|بدون\s*ضريبة|غير\s*شامل\s*(?:ال)?ضريب|باستثناء\s*ضريب|خاضع\s*للضريب|subtotal|sub\s*total|before\s*tax|taxable\s*amount/i.test(cleanL)) {
         textSubtotal = val;
       } else if (/(?:الإجمالي|الاجمالي|المجموع|الصافي|المبلغ\s*(?:ال)?كلي|\btotal\b|\bnet\b)/i.test(cleanL) && !lFull.includes('|') && !/(?:أصناف|اصناف|عدد\s*ال|الكمي|وزن|أكياس|items|qty|weight)/i.test(cleanL)) {
         textGenericTotal = val;
@@ -18770,8 +18997,11 @@ function openAddPurchaseModal(prefillDest) {
   if (feeInput) feeInput.value = '0';
   const taxInput = document.getElementById('new-po-tax-amount');
   if (taxInput) taxInput.value = '0';
+  window.editingPurchaseId = null;
   window.lastPoRawGeminiText = '';
   window.lastPoOriginalShape = null;
+  const submitLbl = document.getElementById('po-submit-btn-label');
+  if (submitLbl) submitLbl.textContent = 'حفظ الفاتورة وتوريد الكميات للمخزن فوراً 📦';
 
   // Start with 1 clean item row
   poModalItems = [
@@ -18976,17 +19206,7 @@ function renderPoItemRows() {
             'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
-          '<select onchange="onPoItemUnitChange(' + idx + ', this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:border-cyan-500">' +
-            (item.unit && !['كجم', 'كيس 50 كجم', 'حبة', 'لتر', 'كرتون', 'جرام', 'علبة', 'باكت'].includes(item.unit) ? '<option value="' + safeAttr(item.unit) + '" selected>' + escapeHtmlSafe(item.unit) + '</option>' : '') +
-            '<option value="كجم"' + (item.unit === 'كجم' ? ' selected' : '') + '>كجم</option>' +
-            '<option value="كيس 50 كجم"' + (item.unit === 'كيس 50 كجم' ? ' selected' : '') + '>كيس 50 كجم</option>' +
-            '<option value="حبة"' + (item.unit === 'حبة' ? ' selected' : '') + '>حبة</option>' +
-            '<option value="لتر"' + (item.unit === 'لتر' ? ' selected' : '') + '>لتر</option>' +
-            '<option value="كرتون"' + (item.unit === 'كرتون' ? ' selected' : '') + '>كرتون</option>' +
-            '<option value="جرام"' + (item.unit === 'جرام' ? ' selected' : '') + '>جرام</option>' +
-            '<option value="علبة"' + (item.unit === 'علبة' ? ' selected' : '') + '>علبة</option>' +
-            '<option value="باكت"' + (item.unit === 'باكت' ? ' selected' : '') + '>باكت</option>' +
-          '</select>' +
+          '<input type="text" list="po-units-datalist" value="' + safeAttr(item.unit || 'كجم') + '" oninput="onPoItemUnitChange(' + idx + ', this.value)" onchange="onPoItemUnitChange(' + idx + ', this.value)" placeholder="الوحدة" class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold text-slate-800 focus:border-cyan-500">' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
           '<input type="number" step="any" min="0" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
@@ -19158,6 +19378,131 @@ function recalcPoTotals() {
   if (hiddenInput) hiddenInput.value = grandTotal;
 }
 
+function autoCalcPoVat15() {
+  let subtotal = 0;
+  poModalItems.forEach(item => {
+    const q = parseFloat(item.qty) || 0;
+    const c = parseFloat(item.unitCost) || 0;
+    const d = Math.max(0, parseFloat(item.discount) || 0);
+    const f = Math.max(0, parseFloat(item.extraFee) || 0);
+    subtotal += (q * c) - d + f;
+  });
+  const invDisc = Math.max(0, parseFloat(document.getElementById('new-po-discount-amount')?.value || 0) || 0);
+  const invFee = Math.max(0, parseFloat(document.getElementById('new-po-extra-fees')?.value || 0) || 0);
+  const net = Math.max(0, subtotal - invDisc + invFee);
+  const taxEl = document.getElementById('new-po-tax-amount');
+  if (taxEl) taxEl.value = (net * 0.15).toFixed(2);
+  recalcPoTotals();
+}
+
+function reversePurchaseStockAndCash(oldPurchase) {
+  if (!oldPurchase) return;
+  const isShowroom = oldPurchase.destination === 'showroom';
+  const oldItems = Array.isArray(oldPurchase.itemsDetail) ? oldPurchase.itemsDetail : [];
+  oldItems.forEach(it => {
+    const q = parseFloat(it.qty) || 0;
+    if (q <= 0) return;
+    if (isShowroom) {
+      const sh = (appState.showroomStock || []).find(s => s.name === it.name || (it.name && s.name && s.name.trim().toLowerCase() === it.name.trim().toLowerCase()));
+      if (sh) sh.onHand = Math.max(0, Number(((Number(sh.onHand) || 0) - q).toFixed(2)));
+    } else {
+      const inv = (appState.inventory || []).find(i =>
+        (it.erpCode && i.code === it.erpCode) ||
+        (it.name && i.name === it.name) ||
+        cleanArabicItemText(i.name || '') === cleanArabicItemText(it.name || '')
+      );
+      if (inv) inv.qty = Math.max(0, Number(((Number(inv.qty) || 0) - q).toFixed(3)));
+    }
+  });
+  const oldPaid = Number(oldPurchase.paidCashAtPurchase || (oldPurchase.type === 'cash' ? oldPurchase.amount : 0) || 0);
+  if (oldPaid > 0) {
+    appState.cashBalance = Number(((Number(appState.cashBalance) || 0) + oldPaid).toFixed(2));
+  }
+}
+
+function openEditSavedPurchaseModal(purchaseId) {
+  if (!requireWriteAccess()) return;
+  const p = (appState.purchases || []).find(x => x.id === purchaseId);
+  if (!p) {
+    alert('لم يتم العثور على هذه الفاتورة.');
+    return;
+  }
+  openAddPurchaseModal(p.destination === 'showroom' ? 'showroom' : 'warehouse');
+  window.editingPurchaseId = p.id;
+  const submitLbl = document.getElementById('po-submit-btn-label');
+  if (submitLbl) submitLbl.textContent = '💾 حفظ التعديلات وتحديث الفاتورة والمخزن (' + p.id + ')';
+
+  const dateEl = document.getElementById('new-po-date');
+  const supEl = document.getElementById('new-po-supplier');
+  const invNoEl = document.getElementById('new-po-invoice-no');
+  const typeEl = document.getElementById('new-po-type');
+  const pCashEl = document.getElementById('new-po-partial-cash');
+  const notesEl = document.getElementById('new-po-notes');
+  const discEl = document.getElementById('new-po-discount-amount');
+  const feeEl = document.getElementById('new-po-extra-fees');
+  const taxEl = document.getElementById('new-po-tax-amount');
+
+  if (dateEl && p.date) dateEl.value = p.date;
+  if (supEl) supEl.value = p.supplier || '';
+  if (invNoEl) invNoEl.value = p.supplierInvoiceNo || '';
+  if (typeEl) {
+    typeEl.value = p.type || 'credit';
+    onNewPoTypeChange();
+  }
+  if (pCashEl && p.type === 'partial') pCashEl.value = Number(p.paidCashAtPurchase || 0).toFixed(2);
+  if (notesEl) notesEl.value = p.notes || '';
+  if (discEl) discEl.value = Number(p.discountAmount || 0).toFixed(2);
+  if (feeEl) feeEl.value = Number(p.extraFees || 0).toFixed(2);
+  if (taxEl) taxEl.value = Number(p.taxAmount || 0).toFixed(2);
+
+  window.lastPoRawGeminiText = p.rawGeminiText || '';
+  window.lastPoOriginalShape = {
+    supplierInvoiceNo: p.supplierInvoiceNo || '',
+    originalHeaders: Array.isArray(p.originalHeaders) ? p.originalHeaders : [],
+    originalRows: Array.isArray(p.originalRows) ? p.originalRows : []
+  };
+
+  if (Array.isArray(p.itemsDetail) && p.itemsDetail.length > 0) {
+    poModalItems = p.itemsDetail.map(it => ({
+      erpCode: it.erpCode || '',
+      supplierCode: it.supplierCode || '',
+      name: it.name || '',
+      englishName: it.englishName || '',
+      qty: parseFloat(it.qty) || 1,
+      unit: it.unit || 'كجم',
+      unitCost: parseFloat(it.unitCost) || 0,
+      discount: parseFloat(it.discount) || 0,
+      extraFee: parseFloat(it.extraFee) || 0,
+      total: parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total) || 0
+    }));
+  }
+  populatePoDatalist();
+  renderPoItemRows();
+}
+
+function deleteSavedPurchase(purchaseId) {
+  if (!requireWriteAccess()) return;
+  const idx = (appState.purchases || []).findIndex(x => x.id === purchaseId);
+  if (idx === -1) return;
+  const p = appState.purchases[idx];
+  const ok = confirm(
+    '⚠️ تأكيد حذف فاتورة المشتريات: ' + p.id +
+    '\nالمورد: ' + (p.supplier || '-') +
+    '\nالإجمالي: ' + Number(p.amount || 0).toFixed(2) + ' ر.س' +
+    '\n\nسيتم خصم كميات هذه الفاتورة من رصيد المخزن وإرجاع أي مبلغ مدفوع كاش للخزينة. هل أنت متأكد؟'
+  );
+  if (!ok) return;
+  reversePurchaseStockAndCash(p);
+  appState.purchases.splice(idx, 1);
+  if (Array.isArray(appState.geminiArchive)) {
+    appState.geminiArchive = appState.geminiArchive.filter(a => a.id !== purchaseId);
+  }
+  saveState();
+  updateAllUI();
+  closeGeminiArchiveViewer();
+  showSuccessNotice('🗑️ تم حذف الفاتورة وتحديث المخزن بنجاح', 'تم سحب أرصدة ' + p.id + ' من المخزن.');
+}
+
 function handleSavePurchase(e) {
   e.preventDefault();
   if (!requireWriteAccess()) return;
@@ -19180,6 +19525,12 @@ function handleSavePurchase(e) {
   if (validItems.length === 0) {
     alert('يرجى كتابة اسم خامة واحدة على الأقل وتحديد كميتها المشتراة قبل الحفظ.');
     return;
+  }
+
+  const isEditingPo = !!(window.editingPurchaseId);
+  const existingPoIdx = isEditingPo ? (appState.purchases || []).findIndex(x => x.id === window.editingPurchaseId) : -1;
+  if (existingPoIdx !== -1) {
+    reversePurchaseStockAndCash(appState.purchases[existingPoIdx]);
   }
 
   let grandTotal = 0;
@@ -19228,7 +19579,9 @@ function handleSavePurchase(e) {
       const disc = Math.max(0, parseFloat(item.discount) || 0);
       const fee = Math.max(0, parseFloat(item.extraFee) || 0);
       grandTotal += (qty * cost) - disc + fee;
+      const matchedByCode = item.erpCode ? (appState.inventory || []).find(i => i.code === item.erpCode || i.id === item.erpCode) : null;
       const res = upsertCentralWarehouseItem({
+        id: matchedByCode ? matchedByCode.id : undefined,
         name: item.name,
         qty: qty,
         unit: item.unit || 'كجم',
@@ -19237,6 +19590,7 @@ function handleSavePurchase(e) {
         category: 'توريدات وخامات جديدة'
       });
       if (res && res.item) {
+        if (isEditingPo && item.unit) res.item.unit = item.unit;
         if (item.supplierCode && !res.item.supplierCode) res.item.supplierCode = item.supplierCode;
         if (item.englishName && !res.item.englishName) res.item.englishName = item.englishName;
         item.erpCode = res.item.code || 'RM';
@@ -19272,12 +19626,14 @@ function handleSavePurchase(e) {
 
   const poOrig = window.lastPoOriginalShape || {};
   const finalInvRef = supplierInvoiceNo || poOrig.supplierInvoiceNo || '';
+  const finalPurchaseId = existingPoIdx !== -1 ? appState.purchases[existingPoIdx].id : purchaseId;
 
-  appState.purchases.unshift({
-    id: purchaseId,
+  const purchasePayload = {
+    id: finalPurchaseId,
     supplierInvoiceNo: finalInvRef,
     date: date,
     supplier: supplier,
+    notes: notes,
     desc: notes ? (notes + ' - ' + itemsDesc) : ((finalInvRef ? ('فاتورة ' + finalInvRef + ': ') : 'توريد: ') + itemsDesc),
     itemsDetail: validItems,
     originalHeaders: poOrig.originalHeaders || [],
@@ -19291,7 +19647,32 @@ function handleSavePurchase(e) {
     type: finalType,
     paidCashAtPurchase: paidCashAtPurchase,
     destination: destination
-  });
+  };
+
+  if (existingPoIdx !== -1) {
+    appState.purchases[existingPoIdx] = { ...appState.purchases[existingPoIdx], ...purchasePayload };
+    if (Array.isArray(appState.geminiArchive)) {
+      const aIdx = appState.geminiArchive.findIndex(a => a.id === finalPurchaseId);
+      if (aIdx !== -1) {
+        appState.geminiArchive[aIdx] = {
+          ...appState.geminiArchive[aIdx],
+          supplierInvoiceNo: finalInvRef,
+          date: date,
+          supplier: supplier,
+          subtotal: subtotal,
+          discountAmount: cleanDisc,
+          extraFees: cleanFee,
+          taxAmount: taxAmount,
+          amount: grandTotal,
+          itemsCount: validItems.length,
+          items: validItems
+        };
+      }
+    }
+  } else {
+    appState.purchases.unshift(purchasePayload);
+  }
+  window.editingPurchaseId = null;
   window.lastPoRawGeminiText = '';
   window.lastPoOriginalShape = null;
 
@@ -22057,17 +22438,21 @@ function renderWarehouseTable() {
 
   const items = (appState.inventory || []).filter(i => {
     if (!q) return true;
+    const code = String(i.code || '').toLowerCase();
+    const supCode = String(i.supplierCode || '').toLowerCase();
     const name = String(i.name || '').toLowerCase();
+    const eng = String(i.englishName || '').toLowerCase();
     const cat = String(i.category || '').toLowerCase();
     const sup = String(i.supplier || '').toLowerCase();
-    return name.includes(q) || cat.includes(q) || sup.includes(q);
+    return code.includes(q) || supCode.includes(q) || name.includes(q) || eng.includes(q) || cat.includes(q) || sup.includes(q);
   });
 
   if (items.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-bold">لا توجد خامات مطابقة في المستودع. اضغط "+ إضافة مادة خام" أو "🤖 تفريغ فاتورة مشتريات (Gemini)".</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400 font-bold">لا توجد خامات مطابقة في المستودع. اضغط "+ إضافة مادة خام" أو "🤖 تفريغ فاتورة مشتريات (Gemini)".</td></tr>';
     return;
   }
 
+  const canEditWh = getActiveSessionRole() !== 'owner';
   tbody.innerHTML = items.map(i => {
     const qty = Number(i.qty) || 0;
     const unitCost = Number(i.unitCost) || 0;
@@ -22081,14 +22466,19 @@ function renderWarehouseTable() {
           (i.lastInvoiceId ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(i.lastInvoiceId) + '\')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold">👁️ عرض الفاتورة</button>' : '') +
         '</div>'
       : '';
+    const engSub = i.englishName ? '<div class="text-[10px] font-normal text-slate-500 mt-0.5">' + escapeHtmlSafe(i.englishName) + '</div>' : '';
+    const supCodeSub = i.supplierCode ? '<div class="text-[10px] text-indigo-700 font-mono mt-0.5">' + escapeHtmlSafe(i.supplierCode) + '</div>' : '';
+    const editBtnHtml = canEditWh
+      ? '<button type="button" onclick="openEditWarehouseItemModal(\'' + safeAttr(i.id || i.code) + '\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-black transition cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i><span>تعديل</span></button>'
+      : '<span class="text-slate-300 text-[11px]">للقراءة فقط</span>';
     return (
       '<tr class="' + (hasGeminiUpdate ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-slate-50') + ' transition border-b border-slate-100">' +
-        '<td class="py-3 px-3 font-mono text-slate-400 font-bold">' + (i.code || 'RM') + '</td>' +
-        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm">' + escapeHtmlSafe(i.name || '') + geminiBadge + '</td>' +
+        '<td class="py-3 px-3 font-mono text-slate-500 font-bold">' + escapeHtmlSafe(i.code || 'RM') + supCodeSub + '</td>' +
+        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm">' + escapeHtmlSafe(i.name || '') + engSub + geminiBadge + '</td>' +
         '<td class="py-3 px-3 text-slate-500">' + escapeHtmlSafe(i.category || 'خامات') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono font-black text-sm ' + (isLow ? 'text-rose-600 bg-rose-50/50 rounded-lg' : 'text-emerald-700') + '">' + qty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono text-slate-400">' + minQty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
-        '<td class="py-3 px-3 text-center font-mono">' + unitCost.toFixed(2) + ' ر.س</td>' +
+        '<td class="py-3 px-3 text-center font-mono font-bold">' + unitCost.toFixed(2) + ' ر.س</td>' +
         '<td class="py-3 px-3 text-center font-mono font-black text-amber-800">' + totalVal.toFixed(2) + ' ر.س</td>' +
         '<td class="py-3 px-3 text-slate-600">' + escapeHtmlSafe(i.supplier || '-') + '</td>' +
         '<td class="py-3 px-3 text-center">' +
@@ -22096,9 +22486,97 @@ function renderWarehouseTable() {
             (isLow ? '⚠️ ناقص بالمستودع' : '✅ متوفر') +
           '</span>' +
         '</td>' +
+        '<td class="py-3 px-3 text-center">' + editBtnHtml + '</td>' +
       '</tr>'
     );
   }).join('');
+}
+
+function findWarehouseItemByIdOrCode(idOrCode) {
+  return (appState.inventory || []).find(i => i.id === idOrCode || i.code === idOrCode) || null;
+}
+
+function updateEditWhTotalPreview() {
+  const q = parseFloat(document.getElementById('edit-wh-qty')?.value || 0) || 0;
+  const c = parseFloat(document.getElementById('edit-wh-cost')?.value || 0) || 0;
+  const el = document.getElementById('edit-wh-total-preview');
+  if (el) el.textContent = (q * c).toFixed(2) + ' ر.س';
+}
+
+function openEditWarehouseItemModal(idOrCode) {
+  if (!requireWriteAccess()) return;
+  const item = findWarehouseItemByIdOrCode(idOrCode);
+  if (!item) {
+    alert('لم يتم العثور على هذا الصنف في المخزن الرئيسي.');
+    return;
+  }
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('edit-wh-item-id', item.id || item.code);
+  const codeBadge = document.getElementById('edit-wh-erp-code');
+  if (codeBadge) codeBadge.textContent = item.code || item.id || 'RM';
+  setVal('edit-wh-supplier-code', item.supplierCode || '');
+  setVal('edit-wh-name', item.name || '');
+  setVal('edit-wh-english-name', item.englishName || '');
+  setVal('edit-wh-category', item.category || 'خامات');
+  setVal('edit-wh-qty', Number(item.qty || 0));
+  setVal('edit-wh-unit', item.unit || 'كجم');
+  setVal('edit-wh-cost', Number(item.unitCost || 0));
+  setVal('edit-wh-minqty', Number(item.minQty || 10));
+  setVal('edit-wh-supplier', item.supplier || '');
+  const sharedEl = document.getElementById('edit-wh-shared-all');
+  if (sharedEl) sharedEl.checked = !!(item.sharedAllDepts || isSharedPackagingInventoryItem(item));
+  updateEditWhTotalPreview();
+
+  const modal = document.getElementById('modal-edit-warehouse-item');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeEditWarehouseItemModal() {
+  const modal = document.getElementById('modal-edit-warehouse-item');
+  if (modal) modal.classList.add('hidden');
+}
+
+function handleSaveEditWarehouseItem(e) {
+  e.preventDefault();
+  if (!requireWriteAccess()) return;
+  const idOrCode = document.getElementById('edit-wh-item-id')?.value;
+  const item = findWarehouseItemByIdOrCode(idOrCode);
+  if (!item) return;
+
+  const newName = (document.getElementById('edit-wh-name')?.value || '').trim();
+  if (!newName) {
+    alert('اسم المادة الخام لا يمكن أن يكون فارغاً.');
+    return;
+  }
+  item.supplierCode = (document.getElementById('edit-wh-supplier-code')?.value || '').trim();
+  item.name = newName;
+  item.englishName = (document.getElementById('edit-wh-english-name')?.value || '').trim();
+  item.category = (document.getElementById('edit-wh-category')?.value || '').trim() || 'خامات';
+  item.qty = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-qty')?.value || 0) || 0).toFixed(3)));
+  item.unit = (document.getElementById('edit-wh-unit')?.value || '').trim() || 'كجم';
+  item.unitCost = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-cost')?.value || 0) || 0).toFixed(2)));
+  item.minQty = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-minqty')?.value || 0) || 0).toFixed(2)));
+  item.supplier = (document.getElementById('edit-wh-supplier')?.value || '').trim() || '-';
+  item.sharedAllDepts = !!(document.getElementById('edit-wh-shared-all')?.checked);
+
+  saveState();
+  updateAllUI();
+  closeEditWarehouseItemModal();
+  showSuccessNotice('✅ تم تعديل بيانات الصنف بالمخزن الرئيسي', `${item.code}: ${item.name} — الرصيد: ${item.qty} ${item.unit} | السعر: ${item.unitCost.toFixed(2)} ر.س`);
+}
+
+function deleteWarehouseItemFromModal() {
+  if (!requireWriteAccess()) return;
+  const idOrCode = document.getElementById('edit-wh-item-id')?.value;
+  const idx = (appState.inventory || []).findIndex(i => i.id === idOrCode || i.code === idOrCode);
+  if (idx === -1) return;
+  const item = appState.inventory[idx];
+  if (!confirm(`⚠️ تأكيد حذف الصنف من المخزن الرئيسي:\n${item.code} | ${item.name}\n(الرصيد الحالي: ${item.qty} ${item.unit})`)) return;
+  appState.inventory.splice(idx, 1);
+  saveState();
+  updateAllUI();
+  closeEditWarehouseItemModal();
+  showSuccessNotice('🗑️ تم حذف الصنف من المخزن الرئيسي', item.name);
 }
 
 function renderSivTable() {
@@ -22257,9 +22735,13 @@ function renderPurchasesTable() {
     }
 
     const hasProof = !!(p.rawGeminiText || p.stockChanges || p.imageAttachment || (p.originalRows && p.originalRows.length > 0));
-    const proofBtn = hasProof
-      ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(p.id) + '\')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer">📄 عرض الفاتورة</button>'
-      : '<span class="text-slate-300 text-[11px]">-</span>';
+    const canEditPo = getActiveSessionRole() !== 'owner';
+    const proofBtn =
+      '<div class="flex items-center justify-center gap-1 flex-wrap">' +
+        (hasProof ? '<button type="button" onclick="openGeminiArchiveViewer(\'' + safeAttr(p.id) + '\')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition cursor-pointer">📄 عرض</button>' : '') +
+        (canEditPo ? '<button type="button" onclick="openEditSavedPurchaseModal(\'' + safeAttr(p.id) + '\')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-black transition cursor-pointer">✏️ تعديل</button>' : '') +
+        (canEditPo ? '<button type="button" onclick="deleteSavedPurchase(\'' + safeAttr(p.id) + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer">🗑️</button>' : '') +
+      '</div>';
 
     const st = getPurchasePaymentStatus(p);
     let payStatusHtml = '';
@@ -22483,12 +22965,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V414')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V414', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V415')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V415', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=414').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=415').catch(() => {});
     } catch (e) {}
   });
 }
