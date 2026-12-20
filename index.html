@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.15 (ChatGPT + Gemini)
+              V4.16 (تحرير فواتير شامل + توجيه المخزون)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.15 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.16 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -1211,8 +1211,8 @@
               </div>
 
               <button type="button" id="btn-wh-manual-receipt" onclick="openAddPurchaseModal('warehouse')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-700 hover:from-cyan-700 hover:to-blue-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
-                <i class="fa-solid fa-clipboard-check"></i>
-                <span>📥 إضافة وتوريد خامات يدوياً (مثل أذون الصرف)</span>
+                <i class="fa-solid fa-file-pen"></i>
+                <span>📝 تسجيل فاتورة يدوية (بكل بنودها)</span>
               </button>
 
               <button type="button" id="btn-wh-gemini-bridge" onclick="openGeminiPurchaseBridge()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition transform active:scale-95 cursor-pointer">
@@ -1442,9 +1442,9 @@
             </h2>
             <p class="text-xs text-slate-500">توثيق فواتير المشتريات، المديونيات للموردين، وسداد الخزينة</p>
           </div>
-          <button onclick="openAddPurchaseModal()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+          <button onclick="openAddPurchaseModal()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
             <i class="fa-solid fa-plus"></i>
-            <span>+ تسجيل فاتورة مشتريات</span>
+            <span>📝 تسجيل فاتورة مشتريات يدوية (بكل بنودها)</span>
           </button>
         </div>
 
@@ -3013,14 +3013,18 @@
           إلغاء
         </button>
         
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button type="button" onclick="processGeminiBridgeAndReview()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+        <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+          <button type="button" onclick="closeGeminiDirectChatBridge(); openAddPurchaseModal('warehouse');" class="px-3.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300 text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-pen"></i>
+            <span>📝 تسجيل فاتورة يدوياً من الصفر</span>
+          </button>
+          <button type="button" onclick="processGeminiBridgeAndReview()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
             <i class="fa-solid fa-pen-to-square"></i>
             <span>مراجعة يدوية قبل الحفظ</span>
           </button>
           <button type="button" onclick="processGeminiBridgeDirectToWarehouse()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-lg transition transform active:scale-95 cursor-pointer">
             <i class="fa-solid fa-boxes-stacked"></i>
-            <span id="gemini-bridge-submit-label">⚡ 3. تفريغ وحفظ في المخزن الرئيسي فوراً 📦</span>
+            <span id="gemini-bridge-submit-label">⚡ 3. تفريغ ومراجعة وحفظ الفاتورة 📦</span>
           </button>
         </div>
       </div>
@@ -3068,8 +3072,8 @@
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-black text-slate-900">التدقيق المحاسبي للمخزون ومنع تكرار الخامات ⚖️</h3>
-            <p class="text-[11px] text-slate-600 font-bold">مراجعة أرصدة المستودع، الوحدات، والتأكد من الأسماء المتشابهة قبل الاعتماد النهائي</p>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">مراجعة وتحرير الفاتورة وتوجيه الأرصدة ⚖️</h3>
+            <p class="text-[11px] text-slate-600 font-bold">عدّل أي اسم أو مورد أو سعر أو كمية أو ضريبة أو الرقم النهائي بحرية — ووجّه أي بند لرصيد خامة أو اتركه كبند جديد بدون قيود</p>
           </div>
         </div>
         <button type="button" onclick="closeGeminiReconcileModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
@@ -3084,7 +3088,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">اسم المورد *</label>
-          <input type="text" id="reconcile-supplier" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
+          <input type="text" id="reconcile-supplier" list="suppliers-datalist" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">رقم فاتورة المورد (المرجعي)</label>
@@ -3131,7 +3135,7 @@
         <div class="flex items-center justify-between flex-wrap gap-3">
           <div class="flex items-center gap-4 flex-wrap">
             <span>عدد الأصناف: <strong id="reconcile-summary-count" class="text-amber-300 font-mono text-sm">0</strong></span>
-            <span>بانتظار قرار التشابه: <strong id="reconcile-summary-pending" class="text-rose-400 font-mono text-sm">0</strong></span>
+            <span>موجهة لمخزون حالي: <strong id="reconcile-summary-pending" class="text-emerald-300 font-mono text-sm">0</strong></span>
             <span>قبل الضريبة: <strong id="reconcile-summary-subtotal" class="text-slate-200 font-mono text-sm">0.00 ر.س</strong></span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -3152,8 +3156,11 @@
         </div>
         <div class="flex items-center justify-between flex-wrap gap-2 border-t border-slate-800 pt-2">
           <span id="reconcile-tax-note" class="text-[11px] text-slate-400 font-bold">شامل الضريبة والإجمالي النهائي للفاتورة</span>
-          <div class="text-sm font-black">
-            إجمالي الفاتورة النهائي: <span id="reconcile-summary-total" class="text-emerald-400 font-mono text-base">0.00 ر.س</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="reconcile-grand-total-input" class="text-xs sm:text-sm font-black text-white">إجمالي الفاتورة النهائي (تعديل يدوي):</label>
+            <input type="number" step="0.01" min="0" id="reconcile-grand-total-input" oninput="updateReconcileManualGrandTotal(this.value)" class="w-28 bg-slate-950 border-2 border-emerald-400 rounded-xl px-2.5 py-1 text-emerald-300 font-mono font-black text-sm text-center focus:outline-none">
+            <button type="button" id="btn-reconcile-reset-total" onclick="resetReconcileManualGrandTotal()" class="hidden px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-200 text-[10px] font-bold cursor-pointer" title="إعادة الحسبة التلقائية">🔄 تلقائي</button>
+            <span id="reconcile-summary-total" class="text-emerald-400 font-mono text-base font-black">0.00 ر.س</span>
           </div>
         </div>
       </div>
@@ -4091,10 +4098,14 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center justify-between border-t border-slate-200 pt-2">
-              <span class="text-slate-700 font-bold">إجمالي الفاتورة النهائي (شامل الضريبة):</span>
-              <span id="po-grand-total-display" class="font-black text-sm text-cyan-800 font-mono">0.00 ر.س</span>
-              <input type="hidden" id="new-po-amount" value="0">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-t border-slate-200 pt-2">
+              <span class="text-slate-700 font-bold">إجمالي الفاتورة النهائي (شامل الضريبة — قابل للتعديل اليدوي):</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="number" step="0.01" min="0" id="po-grand-total-input" oninput="onPoManualGrandTotalChange(this.value)" class="w-28 bg-white border-2 border-cyan-500 rounded-xl px-2.5 py-1 text-cyan-900 font-mono font-black text-sm text-center focus:outline-none focus:border-cyan-700">
+                <button type="button" id="btn-po-reset-total" onclick="resetPoManualGrandTotal()" class="hidden px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold cursor-pointer" title="إعادة الحسبة التلقائية">🔄 تلقائي</button>
+                <span id="po-grand-total-display" class="font-black text-sm text-cyan-800 font-mono">0.00 ر.س</span>
+                <input type="hidden" id="new-po-amount" value="0">
+              </div>
             </div>
           </div>
         </div>
@@ -4211,10 +4222,64 @@
           <input type="checkbox" id="edit-wh-shared-all" class="rounded text-indigo-600">
           <span>📦 خامة تغليف/باكينج مشتركة (تظهر في كل الأقسام عند الصرف)</span>
         </label>
-        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
           <button type="submit" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs rounded-xl shadow-sm transition cursor-pointer">💾 حفظ التعديلات وتحديث المخزن</button>
+          <button type="button" onclick="openTransferWarehouseStockFromEditModal()" class="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-black text-xs rounded-xl transition cursor-pointer">🔀 تحويل الرصيد لخامة أخرى</button>
           <button type="button" onclick="deleteWarehouseItemFromModal()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition cursor-pointer">🗑️ حذف الصنف</button>
           <button type="button" onclick="closeEditWarehouseItemModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7C: Transfer/Merge Warehouse Item Balance to Another Stock Item (تحويل رصيد خامة لخامة أخرى) -->
+  <div id="modal-transfer-warehouse-stock" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-300 flex flex-col gap-4 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-right-left"></i></span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900">تحويل رصيد خامة إلى خامة أخرى بالمخزن 🔀</h3>
+            <p class="text-[11px] text-slate-500">انقل الرصيد أو ادمجه في أي خامة موجودة عندك في المستودع فوراً</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTransferWarehouseStockModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleTransferWarehouseStock(event)" class="flex flex-col gap-3 text-xs">
+        <input type="hidden" id="transfer-wh-source-id">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-col gap-1">
+          <span class="text-[10px] font-bold text-amber-800">الخامة المحوَّل منها (المصدر):</span>
+          <div class="flex items-center justify-between gap-2">
+            <strong id="transfer-wh-source-name" class="text-sm font-black text-slate-900">-</strong>
+            <span id="transfer-wh-source-balance" class="font-mono font-black text-emerald-700 bg-white px-2.5 py-1 rounded-xl border border-amber-200">0</span>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">بحث سريع في خامات المخزن المستهدفة:</label>
+          <input type="text" id="transfer-wh-search" oninput="populateTransferWarehouseTargets()" placeholder="اكتب اسم أو كود الخامة المراد التحويل إليها..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الخامة المستهدفة (التي سيُضاف لها الرصيد) *:</label>
+          <select id="transfer-wh-target-id" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:border-amber-500"></select>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold text-slate-700">الكمية المراد تحويلها *:</label>
+            <button type="button" onclick="fillFullTransferWarehouseQty()" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-black cursor-pointer">تحويل كل الرصيد ⚡</button>
+          </div>
+          <input type="number" step="any" min="0.001" id="transfer-wh-qty" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono font-black text-indigo-800 text-center focus:border-amber-500">
+        </div>
+        <label class="inline-flex items-center gap-2 font-bold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="transfer-wh-update-wac" checked class="rounded text-amber-600">
+          <span>💰 تحديث متوسط التكلفة (WAC) للخامة المستهدفة بناءً على سعر الخامة المصدر</span>
+        </label>
+        <label class="inline-flex items-center gap-2 font-bold text-rose-800 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 cursor-pointer">
+          <input type="checkbox" id="transfer-wh-delete-source" class="rounded text-rose-600">
+          <span>🗑️ حذف الخامة المصدر من المستودع إذا أصبح رصيدها صفر (بعد نقل كامل الرصيد)</span>
+        </label>
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-xs rounded-xl shadow-sm transition cursor-pointer">✅ تنفيذ تحويل الرصيد فوراً</button>
+          <button type="button" onclick="closeTransferWarehouseStockModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs rounded-xl transition cursor-pointer">إلغاء</button>
         </div>
       </form>
     </div>
@@ -10991,34 +11056,20 @@ function generateNextRawMaterialCode() {
   return 'RM-' + String(Math.max(maxNum + 1, inv.length + 1)).padStart(2, '0');
 }
 
-function upsertCentralWarehouseItem({ id, name, qty, unit, unitCost, supplier, category, minQty }) {
+function upsertCentralWarehouseItem({ id, name, qty, unit, unitCost, supplier, category, minQty, forceNew }) {
   if (!appState.inventory) appState.inventory = [];
   const cleanName = String(name || '').trim();
   const addQty = Math.max(0, Number(qty) || 0);
   const cost = Number(unitCost) || 0;
   const cleanUnit = unit || 'كجم';
 
-  let invItem = id ? appState.inventory.find(i => i.id === id) : null;
-  let matchedByUser = false;
+  let invItem = (id && id !== '__new__') ? appState.inventory.find(i => i.id === id) : null;
+  let matchedByUser = !!invItem;
 
-  if (!invItem) {
+  if (!invItem && !forceNew && id !== '__new__') {
     const matchInfo = analyzeInventoryItemMatch(cleanName);
     if (matchInfo.status === 'exact' && matchInfo.targetId) {
       invItem = appState.inventory.find(i => i.id === matchInfo.targetId) || null;
-    } else if (matchInfo.status === 'similar' && matchInfo.candidates.length > 0) {
-      const cand = matchInfo.candidates[0];
-      const mergeConfirmed = confirm(
-        `⚠️ تنبيه منع تكرار الخامات:\n\nتوجد خامة مشابهة مسجلة بالمخزن:\n• المسجلة: "${cand.name}" (الرصيد: ${cand.qty} ${cand.unit})\n• الجديدة بالفاتورة: "${cleanName}"\n\nهل هي نفس الخامة تريد إضافتها على رصيدها؟\n(اضغط OK للإضافة للخامة المسجلة، أو Cancel لإنشاء خامة جديدة بكود مستقل)`
-      );
-      if (mergeConfirmed) {
-        invItem = cand;
-        matchedByUser = true;
-        if (!Array.isArray(invItem.aliases)) invItem.aliases = [];
-        if (!invItem.aliases.includes(cleanName)) invItem.aliases.push(cleanName);
-      } else {
-        if (!Array.isArray(cand.notSameAs)) cand.notSameAs = [];
-        if (!cand.notSameAs.includes(cleanName)) cand.notSameAs.push(cleanName);
-      }
     }
   }
 
@@ -11450,6 +11501,7 @@ function processGeminiBridgeDirectToWarehouse() {
       unitCost = Number((lineTot / qty).toFixed(2));
     }
     const analysis = analyzeInventoryItemMatch(item.name);
+    const suggestedItem = analysis && analysis.targetId ? (appState.inventory || []).find(i => i.id === analysis.targetId) : null;
     return {
       idx,
       supplierCode: String(item.supplierCode || '').trim(),
@@ -11463,10 +11515,13 @@ function processGeminiBridgeDirectToWarehouse() {
       extraFee,
       rowTax,
       taxIncludedInRow: !!item.taxIncludedInRow,
-      status: analysis.status,       // 'exact' | 'similar' | 'new'
-      resolution: analysis.resolution, // 'merge' | 'new' | 'pending'
-      targetId: analysis.targetId,
-      candidates: analysis.candidates
+      status: 'new',
+      resolution: 'new',
+      targetId: '',
+      suggestedStatus: analysis.status,
+      suggestedTargetId: analysis.targetId || '',
+      suggestedName: suggestedItem ? suggestedItem.name : '',
+      candidates: analysis.candidates || []
     };
   });
 
@@ -11493,6 +11548,7 @@ function processGeminiBridgeDirectToWarehouse() {
     extraFees: Math.max(0, Number(parsed.extraFeesTotal || 0)),
     taxAmount: Math.max(0, Number(taxToAdd.toFixed(2))),
     embeddedTaxNote: (taxToAdd === 0 && Number(parsed.taxAmount || 0) > 0) ? Number(parsed.taxAmount || 0) : 0,
+    manualGrandTotal: null,
     parsedGrandTotal: parsedTotal > 0 ? parsedTotal : Number((parsedSubSum + taxToAdd).toFixed(2)),
     items: reconcileItems
   };
@@ -11520,6 +11576,8 @@ function openGeminiReconcileModal() {
   if (feeInput) feeInput.value = Number(pendingReconcileState.extraFees || 0).toFixed(2);
   const taxInput = document.getElementById('reconcile-tax-amount');
   if (taxInput) taxInput.value = Number(pendingReconcileState.taxAmount || 0).toFixed(2);
+  const resetBtn = document.getElementById('btn-reconcile-reset-total');
+  if (resetBtn) resetBtn.classList.toggle('hidden', pendingReconcileState.manualGrandTotal === null || pendingReconcileState.manualGrandTotal === undefined);
   onReconcilePaymentTypeChange();
 
   renderGeminiReconcileItems();
@@ -11601,22 +11659,31 @@ function refreshReconcileSummaryDom(changedIdx) {
   }
   const netBeforeTax = getReconcileNetSubtotal();
   const taxAmount = Math.max(0, Number(pendingReconcileState.taxAmount || 0));
-  const finalGrandTotal = Number((netBeforeTax + taxAmount).toFixed(2));
-  const pendingCount = pendingReconcileState.items.filter(r => r.resolution === 'pending').length;
+  const hasManualTotal = pendingReconcileState.manualGrandTotal !== null && pendingReconcileState.manualGrandTotal !== undefined && !isNaN(pendingReconcileState.manualGrandTotal);
+  const finalGrandTotal = hasManualTotal
+    ? Math.max(0, Number(Number(pendingReconcileState.manualGrandTotal).toFixed(2)))
+    : Number((netBeforeTax + taxAmount).toFixed(2));
+  const routedCount = pendingReconcileState.items.filter(r => r.resolution === 'merge' && r.targetId).length;
 
   const cEl = document.getElementById('reconcile-summary-count');
   const pEl = document.getElementById('reconcile-summary-pending');
   const subEl = document.getElementById('reconcile-summary-subtotal');
   const tEl = document.getElementById('reconcile-summary-total');
+  const grandInput = document.getElementById('reconcile-grand-total-input');
+  const resetBtn = document.getElementById('btn-reconcile-reset-total');
   const taxInput = document.getElementById('reconcile-tax-amount');
   const taxNoteEl = document.getElementById('reconcile-tax-note');
   if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
-  if (pEl) pEl.textContent = String(pendingCount);
+  if (pEl) pEl.textContent = String(routedCount);
   if (subEl) subEl.textContent = netBeforeTax.toFixed(2) + ' ر.س';
   if (taxInput && document.activeElement !== taxInput) taxInput.value = taxAmount.toFixed(2);
+  if (grandInput && document.activeElement !== grandInput) grandInput.value = finalGrandTotal.toFixed(2);
+  if (resetBtn) resetBtn.classList.toggle('hidden', !hasManualTotal);
   if (tEl) tEl.textContent = finalGrandTotal.toFixed(2) + ' ر.س';
   if (taxNoteEl) {
-    if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
+    if (hasManualTotal) {
+      taxNoteEl.textContent = '✏️ الإجمالي النهائي معدّل يدوياً — سيتم حفظه بالرقم الذي كتبته تماماً';
+    } else if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
       taxNoteEl.textContent = 'أسعار البنود شاملة الضريبة مسبقاً (الضريبة المضمنة: ' + Number(pendingReconcileState.embeddedTaxNote).toFixed(2) + ' ر.س)';
     } else if (taxAmount > 0) {
       taxNoteEl.textContent = 'شامل الضريبة المضافة (' + taxAmount.toFixed(2) + ' ر.س)';
@@ -11630,6 +11697,19 @@ function refreshReconcileSummaryDom(changedIdx) {
     const cashNow = Math.max(0, Number(partialInput ? partialInput.value : 0) || 0);
     partialRemEl.textContent = Math.max(0, Number((finalGrandTotal - cashNow).toFixed(2))).toFixed(2) + ' ر.س';
   }
+}
+
+function updateReconcileManualGrandTotal(val) {
+  if (!pendingReconcileState) return;
+  const parsed = parseFloat(val);
+  pendingReconcileState.manualGrandTotal = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  refreshReconcileSummaryDom();
+}
+
+function resetReconcileManualGrandTotal() {
+  if (!pendingReconcileState) return;
+  pendingReconcileState.manualGrandTotal = null;
+  refreshReconcileSummaryDom();
 }
 
 function addReconcileItemRow() {
@@ -11683,7 +11763,15 @@ function updateReconcileItemField(idx, field, val, liveInputOnly) {
   else if (field === 'discount') row.discount = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
   else if (field === 'extraFee') row.extraFee = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
   else if (field === 'unit') row.unit = String(val || 'كجم').trim();
-  else if (field === 'finalNewName') row.finalNewName = String(val || '').trim();
+  else if (field === 'invoiceName') {
+    const cleanV = String(val || '');
+    row.invoiceName = cleanV;
+    row.finalNewName = cleanV;
+  }
+  else if (field === 'finalNewName') {
+    row.finalNewName = String(val || '').trim();
+    if (row.finalNewName) row.invoiceName = row.finalNewName;
+  }
   else if (field === 'supplierCode') row.supplierCode = String(val || '').trim();
   else if (field === 'englishName') row.englishName = String(val || '').trim();
   else if (field === 'targetId') {
@@ -11722,107 +11810,67 @@ function renderGeminiReconcileItems() {
   const inv = appState.inventory || [];
   if (!container) return;
 
-  let pendingCount = 0;
+  let routedCount = 0;
   let totalAmount = 0;
   let newSeqOffset = 0;
   const baseNextCodeMatch = String(generateNextRawMaterialCode()).match(/(\d+)/);
   const baseNextCodeNum = baseNextCodeMatch ? Number(baseNextCodeMatch[1]) : (inv.length + 1);
 
   container.innerHTML = pendingReconcileState.items.map((row, idx) => {
-    const isPending = row.resolution === 'pending';
-    if (isPending) pendingCount++;
     const rowDisc = Math.max(0, Number(row.discount || 0));
     const rowFee = Math.max(0, Number(row.extraFee || 0));
     const lineTotal = Number((((row.qty * row.unitCost) - rowDisc) + rowFee).toFixed(2));
     totalAmount += lineTotal;
 
-    const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
+    const targetItem = (row.resolution === 'merge' && row.targetId) ? inv.find(i => i.id === row.targetId) : null;
+    if (targetItem) routedCount++;
     const previewErpCode = targetItem ? (targetItem.code || 'RM') : ('RM-' + String(baseNextCodeNum + (newSeqOffset++)).padStart(2, '0'));
-    const unitMismatch = !!(targetItem && targetItem.unit && row.unit && targetItem.unit.trim() !== row.unit.trim());
 
-    let cardClasses = 'rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col gap-3 transition ';
-    if (isPending) cardClasses += 'border-amber-400 bg-amber-50/80 shadow-md';
-    else if (row.resolution === 'merge') cardClasses += 'border-emerald-300 bg-emerald-50/40';
-    else cardClasses += 'border-indigo-200 bg-indigo-50/30';
+    const cardClasses = targetItem
+      ? 'rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-300 bg-emerald-50/40 flex flex-col gap-3 transition'
+      : 'rounded-2xl p-3.5 sm:p-4 border-2 border-indigo-200 bg-indigo-50/30 flex flex-col gap-3 transition';
 
-    let badgeHtml = '';
-    if (row.status === 'exact') {
-      badgeHtml = '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ مطابقة تامة بالاسم</span>';
-    } else if (isPending) {
-      badgeHtml = '<span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 border border-amber-400 text-[10px] font-black animate-pulse">⚠️ مطلوب قرارك: خامة مشابهة مسجلة بالمخزن!</span>';
-    } else if (row.resolution === 'merge') {
-      badgeHtml = '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">🔗 سيتم الإضافة على رصيد الخامة الموجودة</span>';
-    } else {
-      badgeHtml = '<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300 text-[10px] font-black">🆕 خامة جديدة مستقلة (كود جديد)</span>';
-    }
+    const badgeHtml = targetItem
+      ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">🎯 موجه إلى رصيد: ' + escapeHtmlSafe(targetItem.code + ' ' + targetItem.name) + '</span>'
+      : '<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300 text-[10px] font-black">🆕 بند جديد (ينزل كصنف جديد مستقل)</span>';
 
-    const invOptions = '<option value="">-- إنشاء كخامة جديدة مستقلة --</option>' +
+    const invOptions = '<option value="">🆕 بند جديد مستقل — ينزل كصنف جديد في المخزن (بدون توجيه)</option>' +
       inv.map(i =>
         '<option value="' + safeAttr(i.id) + '" ' + (row.resolution === 'merge' && row.targetId === i.id ? 'selected' : '') + '>' +
           safeAttr(i.code) + ' | ' + safeAttr(i.name) + ' (الرصيد: ' + (Number(i.qty) || 0) + ' ' + safeAttr(i.unit || 'كجم') + ')' +
         '</option>'
       ).join('');
 
-    let similarityPanel = '';
-    if (row.status === 'similar') {
-      const topCand = inv.find(i => i.id === row.targetId) || row.candidates[0];
-      similarityPanel =
-        '<div class="bg-white border-2 ' + (isPending ? 'border-amber-400' : 'border-slate-200') + ' rounded-xl p-3 flex flex-col gap-2.5">' +
-          '<div class="text-xs font-black text-amber-950 flex items-center gap-1.5">' +
-            '<i class="fa-solid fa-triangle-exclamation text-amber-600"></i>' +
-            '<span>توجد خامة مشابهة في المخزن: <strong class="underline text-indigo-800">' + escapeHtmlSafe(topCand ? topCand.name : '') + '</strong> (الرصيد الحالي: ' + (topCand ? topCand.qty + ' ' + (topCand.unit || 'كجم') : '') + ')</span>' +
-          '</div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
-            '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'merge\', \'' + safeAttr(topCand ? topCand.id : '') + '\')" class="px-3 py-2 rounded-xl text-xs font-black border-2 transition flex items-center justify-center gap-1.5 cursor-pointer ' + (row.resolution === 'merge' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-300') + '">' +
-              '<i class="fa-solid fa-link"></i><span>✅ نعم، هي نفس الخامة (أضف على رصيدها)</span>' +
-            '</button>' +
-            '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'new\', \'\')" class="px-3 py-2 rounded-xl text-xs font-black border-2 transition flex items-center justify-center gap-1.5 cursor-pointer ' + (row.resolution === 'new' ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm' : 'bg-white hover:bg-indigo-50 text-indigo-800 border-indigo-300') + '">' +
-              '<i class="fa-solid fa-plus-circle"></i><span>🆕 لا، هذه خامة جديدة مختلفة</span>' +
-            '</button>' +
-          '</div>' +
-        '</div>';
-    }
+    const suggestedItem = row.suggestedTargetId ? inv.find(i => i.id === row.suggestedTargetId) : null;
+    const quickRouteBtn = (suggestedItem && (!targetItem || targetItem.id !== suggestedItem.id))
+      ? '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'merge\', \'' + safeAttr(suggestedItem.id) + '\')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-[10px] font-black transition cursor-pointer shrink-0">🔗 توجيه سريع إلى: ' + escapeHtmlSafe(suggestedItem.code + ' ' + suggestedItem.name) + '</button>'
+      : (targetItem ? '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'new\', \'\')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-bold transition cursor-pointer shrink-0">↩️ إلغاء التوجيه (جعله بند جديد)</button>' : '');
 
     const stockMathHtml = targetItem
-      ? '<span class="text-emerald-900 font-bold">المخزن (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>'
-      : (isPending
-          ? '<span class="text-amber-800 font-black">⏳ حدد أعلاه هل هي نفس الخامة أم خامة جديدة لحساب الرصيد النهائي</span>'
-          : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong></span>');
-
-    const unitWarningHtml = unitMismatch
-      ? '<div class="bg-rose-50 border border-rose-300 text-rose-900 rounded-xl p-2 text-[11px] font-bold flex items-center gap-1.5">' +
-          '<i class="fa-solid fa-scale-unbalanced text-rose-600"></i>' +
-          '<span>⚠️ تنبيه وحدة القياس: الفاتورة بوحدة (' + escapeHtmlSafe(row.unit) + ') بينما المخزن بوحدة (' + escapeHtmlSafe(targetItem.unit) + ')! تأكد من تحويل الكمية إلى (' + escapeHtmlSafe(targetItem.unit) + ') إذا لزم الأمر قبل الاعتماد.</span>' +
-        '</div>'
-      : '';
+      ? '<span class="text-emerald-900 font-bold">سيُضاف إلى رصيد (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>'
+      : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong> (ويمكنك تحويل رصيده لاحقاً من المخزن متى شئت)</span>';
 
     return (
       '<div id="reconcile-row-' + idx + '" class="' + cardClasses + '">' +
         '<div class="flex items-center justify-between flex-wrap gap-2">' +
-          '<div class="flex items-center flex-wrap gap-2">' +
-            '<span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-[11px] font-mono font-black flex items-center justify-center">' + (idx + 1) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-black">كود النظام: ' + escapeHtmlSafe(previewErpCode) + '</span>' +
-            (row.supplierCode ? '<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[10px] font-bold">كود المورد: ' + escapeHtmlSafe(row.supplierCode) + '</span>' : '') +
-            '<span class="text-xs sm:text-sm font-black text-slate-900">' + escapeHtmlSafe(row.invoiceName) + '</span>' +
+          '<div class="flex items-center flex-wrap gap-2 flex-1 min-w-[200px]">' +
+            '<span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-[11px] font-mono font-black flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-black shrink-0">كود: ' + escapeHtmlSafe(previewErpCode) + '</span>' +
+            '<input type="text" value="' + safeAttr(row.finalNewName || row.invoiceName) + '" oninput="updateReconcileItemField(' + idx + ', \'invoiceName\', this.value, true)" placeholder="اسم الصنف في الفاتورة والمخزن *" class="flex-1 min-w-[160px] bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-black text-slate-900 focus:outline-none focus:border-indigo-500" />' +
           '</div>' +
           '<div class="flex items-center gap-1.5">' +
             badgeHtml +
             '<button type="button" onclick="removeReconcileItemRow(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer" title="حذف هذا البند">🗑️ حذف</button>' +
           '</div>' +
         '</div>' +
-        similarityPanel +
-        unitWarningHtml +
-        '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">' +
-          '<div class="col-span-2 sm:col-span-2 lg:col-span-3">' +
-            '<label class="block text-[10px] font-bold text-slate-500 mb-1">اسم الصنف المعتمد * / ربط بالمخزن:</label>' +
-            '<select onchange="updateReconcileItemField(' + idx + ', \'targetId\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800">' +
-              invOptions +
-            '</select>' +
-            (row.resolution === 'new' ? '<input type="text" value="' + safeAttr(row.finalNewName) + '" oninput="updateReconcileItemField(' + idx + ', \'finalNewName\', this.value, true)" placeholder="اسم الخامة الجديدة بالمخزن" class="mt-1.5 w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-[11px] font-bold text-indigo-950" />' : '') +
-            '<div class="grid grid-cols-2 gap-1.5 mt-1.5">' +
-              '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" oninput="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value, true)" placeholder="كود المورد بالفاتورة (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-700" />' +
-              '<input type="text" value="' + safeAttr(row.englishName || '') + '" oninput="updateReconcileItemField(' + idx + ', \'englishName\', this.value, true)" placeholder="اسم إنجليزي / وصف إضافي" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-700" />' +
-            '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">كود المورد:</label>' +
+            '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" oninput="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-mono font-bold text-slate-700" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">وصف إضافي / EN:</label>' +
+            '<input type="text" value="' + safeAttr(row.englishName || '') + '" oninput="updateReconcileItemField(' + idx + ', \'englishName\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] text-slate-700" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية:</label>' +
@@ -11845,6 +11893,15 @@ function renderGeminiReconcileItems() {
             '<input type="number" step="any" min="0" value="' + rowFee + '" oninput="updateReconcileItemField(' + idx + ', \'extraFee\', this.value, true)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
           '</div>' +
         '</div>' +
+        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">' +
+          '<div class="flex-1">' +
+            '<label class="block text-[10px] font-black text-indigo-900 mb-1">🎯 توجيه هذا البند لرصيد خامة موجودة عندك (أو اتركه كصنف جديد بدون توجيه):</label>' +
+            '<select onchange="updateReconcileItemField(' + idx + ', \'targetId\', this.value)" class="w-full bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800">' +
+              invOptions +
+            '</select>' +
+          '</div>' +
+          quickRouteBtn +
+        '</div>' +
         '<div class="flex items-center justify-between flex-wrap gap-2 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">' +
           '<div id="reconcile-stock-math-' + idx + '">' + stockMathHtml + '</div>' +
           '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-900">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
@@ -11854,15 +11911,9 @@ function renderGeminiReconcileItems() {
   }).join('');
 
   if (alertBanner) {
-    if (pendingCount > 0) {
-      alertBanner.className = 'rounded-2xl p-3 text-xs font-black flex items-center gap-2.5 bg-amber-100 border-2 border-amber-400 text-amber-950';
-      alertBanner.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-base text-amber-600"></i><span>يوجد (' + pendingCount + ') صنف متشابه مع خامات مسجلة بالمخزن! يرجى اختيار "نعم نفس الخامة" أو "لا خامة جديدة" لكل صنف أصفر قبل الحفظ.</span>';
-      alertBanner.classList.remove('hidden');
-    } else {
-      alertBanner.className = 'rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5 bg-emerald-50 border border-emerald-300 text-emerald-900';
-      alertBanner.innerHTML = '<i class="fa-solid fa-shield-check text-base text-emerald-600"></i><span>جميع الأصناف مدققة وجاهزة للاعتماد المحاسبي والتوريد للمستودع المركزي.</span>';
-      alertBanner.classList.remove('hidden');
-    }
+    alertBanner.className = 'rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5 bg-indigo-50 border border-indigo-200 text-indigo-950';
+    alertBanner.innerHTML = '<i class="fa-solid fa-sliders text-base text-indigo-600"></i><span>التحرير الحر مفعّل: عدّل أي بند أو سعر أو اسم مورد أو الرقم النهائي للفاتورة مباشرة، واختر تحت كل بند هل ينزل كصنف جديد أو يتوجه لرصيد خامة موجودة بدون أي قيود.</span>';
+    alertBanner.classList.remove('hidden');
   }
 
   const invDiscEl = document.getElementById('reconcile-discount-amount');
@@ -11871,21 +11922,30 @@ function renderGeminiReconcileItems() {
   const invFeeAmt = Math.max(0, Number((invFeeEl && invFeeEl.value !== '' ? parseFloat(invFeeEl.value) : pendingReconcileState.extraFees) || 0));
   const taxAmount = Math.max(0, Number(pendingReconcileState.taxAmount || 0));
   const netBeforeTax = Math.max(0, Number((totalAmount - invDiscAmt + invFeeAmt).toFixed(2)));
-  const finalGrandTotal = Number((netBeforeTax + taxAmount).toFixed(2));
+  const hasManualTotal = pendingReconcileState.manualGrandTotal !== null && pendingReconcileState.manualGrandTotal !== undefined && !isNaN(pendingReconcileState.manualGrandTotal);
+  const finalGrandTotal = hasManualTotal
+    ? Math.max(0, Number(Number(pendingReconcileState.manualGrandTotal).toFixed(2)))
+    : Number((netBeforeTax + taxAmount).toFixed(2));
 
   const cEl = document.getElementById('reconcile-summary-count');
   const pEl = document.getElementById('reconcile-summary-pending');
   const subEl = document.getElementById('reconcile-summary-subtotal');
   const tEl = document.getElementById('reconcile-summary-total');
+  const grandInput = document.getElementById('reconcile-grand-total-input');
+  const resetBtn = document.getElementById('btn-reconcile-reset-total');
   const taxInput = document.getElementById('reconcile-tax-amount');
   const taxNoteEl = document.getElementById('reconcile-tax-note');
   if (cEl) cEl.textContent = String(pendingReconcileState.items.length);
-  if (pEl) pEl.textContent = String(pendingCount);
+  if (pEl) pEl.textContent = String(routedCount);
   if (subEl) subEl.textContent = netBeforeTax.toFixed(2) + ' ر.س';
   if (taxInput && document.activeElement !== taxInput) taxInput.value = taxAmount.toFixed(2);
+  if (grandInput && document.activeElement !== grandInput) grandInput.value = finalGrandTotal.toFixed(2);
+  if (resetBtn) resetBtn.classList.toggle('hidden', !hasManualTotal);
   if (tEl) tEl.textContent = finalGrandTotal.toFixed(2) + ' ر.س';
   if (taxNoteEl) {
-    if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
+    if (hasManualTotal) {
+      taxNoteEl.textContent = '✏️ الإجمالي النهائي معدّل يدوياً — سيتم حفظه بالرقم الذي كتبته تماماً';
+    } else if (pendingReconcileState.embeddedTaxNote > 0 && taxAmount === 0) {
       taxNoteEl.textContent = 'أسعار البنود شاملة الضريبة مسبقاً (الضريبة المضمنة: ' + Number(pendingReconcileState.embeddedTaxNote).toFixed(2) + ' ر.س)';
     } else if (taxAmount > 0) {
       taxNoteEl.textContent = 'شامل الضريبة المضافة (' + taxAmount.toFixed(2) + ' ر.س)';
@@ -11916,32 +11976,10 @@ function commitGeminiReconciledInvoice() {
   const date = (dateInput ? dateInput.value : '') || pendingReconcileState.date || new Date().toISOString().split('T')[0];
   const paymentType = paySelect ? paySelect.value : 'credit';
 
-  // 1. Strict Gate: Block if any similar-item decision is still pending
-  const pendingIdx = pendingReconcileState.items.findIndex(r => r.resolution === 'pending');
-  if (pendingIdx !== -1) {
-    const el = document.getElementById('reconcile-row-' + pendingIdx);
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    alert('⚠️ تنبيه حماية المخزون (خط أحمر):\n\nلا يمكن إتمام التوريد قبل تحديد قرارك للصنف رقم (' + (pendingIdx + 1) + ': ' + pendingReconcileState.items[pendingIdx].invoiceName + ').\nاختر: "✅ نعم، هي نفس الخامة" أو "🆕 لا، هذه خامة جديدة مختلفة".');
-    return;
-  }
-
   const validRows = pendingReconcileState.items.filter(r => (Number(r.qty) || 0) > 0);
   if (validRows.length === 0) {
     alert('⚠️ يرجى التأكد من وجود كميات صالحة أكبر من صفر.');
     return;
-  }
-
-  // 2. Unit mismatch guard before mutating stock
-  for (const r of validRows) {
-    if (r.resolution === 'merge' && r.targetId) {
-      const target = (appState.inventory || []).find(i => i.id === r.targetId);
-      if (target && target.unit && r.unit && target.unit.trim() !== r.unit.trim()) {
-        const okUnit = confirm(
-          `⚠️ تنبيه اختلاف وحدة القياس — ${target.name}\n\n• وحدة الفاتورة: "${r.unit}"\n• الوحدة المسجلة بالمخزن: "${target.unit}"\n\nالكمية المدخلة هي: ${r.qty}\nهل هذه الكمية صحيحة ومطابقة لوحدة المخزن (${target.unit})؟\n(اضغط Cancel للرجوع وتعديل الكمية/الوحدة)`
-        );
-        if (!okUnit) return;
-      }
-    }
   }
 
   if (!appState.inventory) appState.inventory = [];
@@ -12107,9 +12145,17 @@ function commitGeminiReconciledInvoice() {
   const taxInputEl = document.getElementById('reconcile-tax-amount');
   const taxAmount = Math.max(0, Number((taxInputEl && taxInputEl.value !== '' ? parseFloat(taxInputEl.value) : pendingReconcileState.taxAmount) || 0));
   const cleanTax = Number(taxAmount.toFixed(2));
-  grandTotal = Number((subtotal + cleanTax).toFixed(2));
-  if (grandTotal === 0 && pendingReconcileState.parsedGrandTotal > 0) {
-    grandTotal = pendingReconcileState.parsedGrandTotal;
+  const hasManualGrand = pendingReconcileState.manualGrandTotal !== null && pendingReconcileState.manualGrandTotal !== undefined && !isNaN(pendingReconcileState.manualGrandTotal);
+  const grandTotalInputEl = document.getElementById('reconcile-grand-total-input');
+  if (hasManualGrand) {
+    grandTotal = Math.max(0, Number(Number(pendingReconcileState.manualGrandTotal).toFixed(2)));
+  } else if (grandTotalInputEl && grandTotalInputEl.value !== '' && Math.abs(parseFloat(grandTotalInputEl.value) - (subtotal + cleanTax)) > 0.005) {
+    grandTotal = Math.max(0, Number(parseFloat(grandTotalInputEl.value).toFixed(2)));
+  } else {
+    grandTotal = Number((subtotal + cleanTax).toFixed(2));
+    if (grandTotal === 0 && pendingReconcileState.parsedGrandTotal > 0) {
+      grandTotal = pendingReconcileState.parsedGrandTotal;
+    }
   }
 
   let finalPayType = paymentType;
@@ -18926,9 +18972,11 @@ function applyTextToPurchaseInvoice(rawText) {
       unitCost: unitCost,
       discount: discount,
       extraFee: extraFee,
+      targetId: '',
       total: Number((((qty * unitCost) - discount) + extraFee).toFixed(2)) || lt
     };
   });
+  window.poManualGrandTotal = null;
 
   const poSubSum = Number(poModalItems.reduce((s, r) => s + (((Number(r.qty) || 0) * (Number(r.unitCost) || 0)) - (Number(r.discount) || 0) + (Number(r.extraFee) || 0)), 0).toFixed(2));
   const poDiscInput = document.getElementById('new-po-discount-amount');
@@ -19000,12 +19048,16 @@ function openAddPurchaseModal(prefillDest) {
   window.editingPurchaseId = null;
   window.lastPoRawGeminiText = '';
   window.lastPoOriginalShape = null;
+  window.poManualGrandTotal = null;
+  window.poManualGrandTotal = null;
+  const resetTotalBtn = document.getElementById('btn-po-reset-total');
+  if (resetTotalBtn) resetTotalBtn.classList.add('hidden');
   const submitLbl = document.getElementById('po-submit-btn-label');
   if (submitLbl) submitLbl.textContent = 'حفظ الفاتورة وتوريد الكميات للمخزن فوراً 📦';
 
   // Start with 1 clean item row
   poModalItems = [
-    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, total: 0 }
+    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, targetId: '', total: 0 }
   ];
 
   populatePoDatalist();
@@ -19129,6 +19181,7 @@ function addPurchaseQuickPillItem(itemName) {
     poModalItems[emptyIdx].name = cleanName;
     poModalItems[emptyIdx].unit = unit;
     poModalItems[emptyIdx].unitCost = cost;
+    poModalItems[emptyIdx].targetId = matched ? matched.id : '';
     poModalItems[emptyIdx].total = Number(((Number(poModalItems[emptyIdx].qty) || 0) * cost).toFixed(2));
   } else {
     poModalItems.push({
@@ -19136,6 +19189,7 @@ function addPurchaseQuickPillItem(itemName) {
       qty: 25,
       unit: unit,
       unitCost: cost,
+      targetId: matched ? matched.id : '',
       total: Number((25 * cost).toFixed(2))
     });
   }
@@ -19163,26 +19217,40 @@ function renderPoItemRows() {
     const lineTotal = Number((((qty * unitCost) - discount) + extraFee).toFixed(2));
     item.total = lineTotal;
 
-    // Check if matched to show current stock helper badge & ERP code
+    // Check if explicitly routed or matched to show current stock helper badge & ERP code
     let matched = null;
     const destEl = document.getElementById('new-po-destination');
     const isShowroom = destEl && destEl.value === 'showroom';
+    const whInv = appState.inventory || [];
 
     if (isShowroom) {
       matched = (appState.showroomStock || []).find(s => s.name.trim().toLowerCase() === String(item.name).trim().toLowerCase() || s.name.includes(item.name) || item.name.includes(s.name));
-    } else {
-      matched = findMatchingInventoryItem(item.name);
+    } else if (item.targetId) {
+      matched = whInv.find(i => i.id === item.targetId) || null;
     }
 
     const erpCodePreview = matched ? (matched.code || matched.id || 'RM') : ('RM-' + String(baseCodeNum + (newCodeSeq++)).padStart(2, '0'));
     item.erpCode = erpCodePreview;
 
     let stockBadge = '';
-    if (matched && item.name) {
+    if (matched && (item.name || item.targetId)) {
       const curStock = isShowroom ? (matched.onHand || 0) : (matched.qty || 0);
       const curUnit = matched.unit || item.unit || 'كجم';
-      stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">📍 الرصيد بالمخزن: ' + curStock + ' ' + escapeHtmlSafe(curUnit) + '</span>';
+      stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">🎯 موجه لرصيد: ' + escapeHtmlSafe(matched.name) + ' (' + curStock + ' ' + escapeHtmlSafe(curUnit) + ')</span>';
+    } else if (!isShowroom) {
+      stockBadge = '<span class="text-[10px] text-indigo-700 font-bold bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 mt-1 inline-flex items-center gap-1">🆕 سينزل كصنف جديد مستقل بالمخزن</span>';
     }
+
+    const targetSelectHtml = !isShowroom
+      ? '<select onchange="onPoItemTargetChange(' + idx + ', this.value)" class="mt-1.5 w-full bg-slate-50 border border-indigo-200 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-800">' +
+          '<option value="">🆕 بند جديد مستقل (بدون توجيه لرصيد حالي)</option>' +
+          whInv.map(inv =>
+            '<option value="' + safeAttr(inv.id) + '" ' + (item.targetId === inv.id ? 'selected' : '') + '>' +
+              '🎯 توجيه إلى: ' + safeAttr(inv.code || 'RM') + ' | ' + safeAttr(inv.name) + ' (الرصيد: ' + (Number(inv.qty) || 0) + ' ' + safeAttr(inv.unit || 'كجم') + ')' +
+            '</option>'
+          ).join('') +
+        '</select>'
+      : '';
 
     return (
       '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
@@ -19197,6 +19265,7 @@ function renderPoItemRows() {
             'placeholder="اكتب أو اختر اسم الصنف *" ' +
             'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
           '<input type="text" value="' + safeAttr(item.englishName || '') + '" oninput="onPoItemEnglishNameChange(' + idx + ', this.value)" placeholder="الاسم الإنجليزي / وصف إضافي (اختياري)" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-600">' +
+          targetSelectHtml +
           stockBadge +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
@@ -19256,12 +19325,21 @@ function onPoItemNameChange(idx, val) {
     const matched = findMatchingInventoryItem(trimmed);
     if (matched) {
       poModalItems[idx].name = matched.name;
+      poModalItems[idx].targetId = matched.id;
       poModalItems[idx].unit = matched.unit || 'كجم';
       if (!poModalItems[idx].unitCost || poModalItems[idx].unitCost === 0) {
         poModalItems[idx].unitCost = matched.unitCost || 0;
       }
+    } else {
+      poModalItems[idx].targetId = '';
     }
   }
+  renderPoItemRows();
+}
+
+function onPoItemTargetChange(idx, targetId) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx].targetId = targetId || '';
   renderPoItemRows();
 }
 
@@ -19335,6 +19413,7 @@ function addPurchaseItemRow() {
     unitCost: 0,
     discount: 0,
     extraFee: 0,
+    targetId: '',
     total: 0
   });
   renderPoItemRows();
@@ -19365,17 +19444,35 @@ function recalcPoTotals() {
   subtotal = Math.max(0, Number((subtotal - invDisc + invFee).toFixed(2)));
   const taxInput = document.getElementById('new-po-tax-amount');
   const taxAmount = Math.max(0, Number((parseFloat(taxInput ? taxInput.value : 0) || 0).toFixed(2)));
-  const grandTotal = Number((subtotal + taxAmount).toFixed(2));
+  const hasManualTotal = window.poManualGrandTotal !== null && window.poManualGrandTotal !== undefined && !isNaN(window.poManualGrandTotal);
+  const grandTotal = hasManualTotal
+    ? Math.max(0, Number(Number(window.poManualGrandTotal).toFixed(2)))
+    : Number((subtotal + taxAmount).toFixed(2));
 
   const countEl = document.getElementById('po-items-count');
   const subEl = document.getElementById('po-subtotal-display');
   const totalEl = document.getElementById('po-grand-total-display');
+  const totalInput = document.getElementById('po-grand-total-input');
+  const resetBtn = document.getElementById('btn-po-reset-total');
   const hiddenInput = document.getElementById('new-po-amount');
 
   if (countEl) countEl.innerText = poModalItems.length;
   if (subEl) subEl.innerText = subtotal.toFixed(2) + ' ر.س';
   if (totalEl) totalEl.innerText = grandTotal.toFixed(2) + ' ر.س';
+  if (totalInput && document.activeElement !== totalInput) totalInput.value = grandTotal.toFixed(2);
+  if (resetBtn) resetBtn.classList.toggle('hidden', !hasManualTotal);
   if (hiddenInput) hiddenInput.value = grandTotal;
+}
+
+function onPoManualGrandTotalChange(val) {
+  const parsed = parseFloat(val);
+  window.poManualGrandTotal = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  recalcPoTotals();
+}
+
+function resetPoManualGrandTotal() {
+  window.poManualGrandTotal = null;
+  recalcPoTotals();
 }
 
 function autoCalcPoVat15() {
@@ -19463,18 +19560,34 @@ function openEditSavedPurchaseModal(purchaseId) {
   };
 
   if (Array.isArray(p.itemsDetail) && p.itemsDetail.length > 0) {
-    poModalItems = p.itemsDetail.map(it => ({
-      erpCode: it.erpCode || '',
-      supplierCode: it.supplierCode || '',
-      name: it.name || '',
-      englishName: it.englishName || '',
-      qty: parseFloat(it.qty) || 1,
-      unit: it.unit || 'كجم',
-      unitCost: parseFloat(it.unitCost) || 0,
-      discount: parseFloat(it.discount) || 0,
-      extraFee: parseFloat(it.extraFee) || 0,
-      total: parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total) || 0
-    }));
+    poModalItems = p.itemsDetail.map(it => {
+      const invMatch = (appState.inventory || []).find(i =>
+        (it.erpCode && (i.code === it.erpCode || i.id === it.erpCode)) ||
+        (it.name && i.name === it.name)
+      );
+      return {
+        erpCode: it.erpCode || '',
+        supplierCode: it.supplierCode || '',
+        name: it.name || '',
+        englishName: it.englishName || '',
+        qty: parseFloat(it.qty) || 1,
+        unit: it.unit || 'كجم',
+        unitCost: parseFloat(it.unitCost) || 0,
+        discount: parseFloat(it.discount) || 0,
+        extraFee: parseFloat(it.extraFee) || 0,
+        targetId: invMatch ? invMatch.id : '',
+        total: parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total) || 0
+      };
+    });
+  }
+  const calcSub = p.subtotal !== undefined ? Number(p.subtotal) : poModalItems.reduce((s, r) => s + (r.total || 0), 0);
+  const calcTax = Number(p.taxAmount || 0);
+  const calcSum = Number((calcSub + calcTax).toFixed(2));
+  const savedAmt = Number(p.amount || 0);
+  if (savedAmt > 0 && Math.abs(savedAmt - calcSum) > 0.01) {
+    window.poManualGrandTotal = savedAmt;
+  } else {
+    window.poManualGrandTotal = null;
   }
   populatePoDatalist();
   renderPoItemRows();
@@ -19579,15 +19692,22 @@ function handleSavePurchase(e) {
       const disc = Math.max(0, parseFloat(item.discount) || 0);
       const fee = Math.max(0, parseFloat(item.extraFee) || 0);
       grandTotal += (qty * cost) - disc + fee;
-      const matchedByCode = item.erpCode ? (appState.inventory || []).find(i => i.code === item.erpCode || i.id === item.erpCode) : null;
+      const explicitTarget = item.targetId
+        ? (appState.inventory || []).find(i => i.id === item.targetId)
+        : null;
+      const matchedByCode = (!explicitTarget && isEditingPo && item.erpCode && item.targetId !== '')
+        ? (appState.inventory || []).find(i => i.code === item.erpCode || i.id === item.erpCode)
+        : null;
+      const resolvedTarget = explicitTarget || matchedByCode;
       const res = upsertCentralWarehouseItem({
-        id: matchedByCode ? matchedByCode.id : undefined,
+        id: resolvedTarget ? resolvedTarget.id : undefined,
         name: item.name,
         qty: qty,
         unit: item.unit || 'كجم',
         unitCost: cost,
         supplier: supplier,
-        category: 'توريدات وخامات جديدة'
+        category: 'توريدات وخامات جديدة',
+        forceNew: (!resolvedTarget && item.targetId === '' && !isEditingPo) || (isEditingPo && item.targetId === '')
       });
       if (res && res.item) {
         if (isEditingPo && item.unit) res.item.unit = item.unit;
@@ -19609,7 +19729,15 @@ function handleSavePurchase(e) {
   const subtotal = Math.max(0, Number((grandTotal - cleanDisc + cleanFee).toFixed(2)));
   const taxInputEl = document.getElementById('new-po-tax-amount');
   const taxAmount = Math.max(0, Number((parseFloat(taxInputEl ? taxInputEl.value : 0) || 0).toFixed(2)));
-  grandTotal = Number((subtotal + taxAmount).toFixed(2));
+  const hasManualTotal = window.poManualGrandTotal !== null && window.poManualGrandTotal !== undefined && !isNaN(window.poManualGrandTotal);
+  const grandTotalInputEl = document.getElementById('po-grand-total-input');
+  if (hasManualTotal) {
+    grandTotal = Math.max(0, Number(Number(window.poManualGrandTotal).toFixed(2)));
+  } else if (grandTotalInputEl && grandTotalInputEl.value !== '' && Math.abs(parseFloat(grandTotalInputEl.value) - (subtotal + taxAmount)) > 0.005) {
+    grandTotal = Math.max(0, Number(parseFloat(grandTotalInputEl.value).toFixed(2)));
+  } else {
+    grandTotal = Number((subtotal + taxAmount).toFixed(2));
+  }
 
   let finalType = type;
   let paidCashAtPurchase = 0;
@@ -19675,6 +19803,7 @@ function handleSavePurchase(e) {
   window.editingPurchaseId = null;
   window.lastPoRawGeminiText = '';
   window.lastPoOriginalShape = null;
+  window.poManualGrandTotal = null;
 
   if (paidCashAtPurchase > 0) {
     appState.cashBalance = Math.max(0, Number(((appState.cashBalance || 0) - paidCashAtPurchase).toFixed(2)));
@@ -22469,14 +22598,19 @@ function renderWarehouseTable() {
     const engSub = i.englishName ? '<div class="text-[10px] font-normal text-slate-500 mt-0.5">' + escapeHtmlSafe(i.englishName) + '</div>' : '';
     const supCodeSub = i.supplierCode ? '<div class="text-[10px] text-indigo-700 font-mono mt-0.5">' + escapeHtmlSafe(i.supplierCode) + '</div>' : '';
     const editBtnHtml = canEditWh
-      ? '<button type="button" onclick="openEditWarehouseItemModal(\'' + safeAttr(i.id || i.code) + '\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-black transition cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i><span>تعديل</span></button>'
+      ? '<div class="inline-flex items-center justify-center gap-1 flex-wrap">' +
+          '<button type="button" onclick="openEditWarehouseItemModal(\'' + safeAttr(i.id || i.code) + '\')" class="px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-black transition cursor-pointer inline-flex items-center gap-1" title="تعديل الرصيد والسعر والوحدة"><i class="fa-solid fa-pen-to-square"></i><span>تعديل</span></button>' +
+          '<button type="button" onclick="openTransferWarehouseStockModal(\'' + safeAttr(i.id || i.code) + '\')" class="px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-black transition cursor-pointer inline-flex items-center gap-1" title="تحويل هذا الرصيد لخامة أخرى"><i class="fa-solid fa-right-left"></i><span>تحويل</span></button>' +
+        '</div>'
       : '<span class="text-slate-300 text-[11px]">للقراءة فقط</span>';
+    const clickEditAttr = canEditWh ? ' onclick="openEditWarehouseItemModal(\'' + safeAttr(i.id || i.code) + '\')" title="اضغط لفتح التعديل أو تحويل الرصيد"' : '';
+    const clickCursor = canEditWh ? ' cursor-pointer hover:text-indigo-700' : '';
     return (
       '<tr class="' + (hasGeminiUpdate ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-slate-50') + ' transition border-b border-slate-100">' +
         '<td class="py-3 px-3 font-mono text-slate-500 font-bold">' + escapeHtmlSafe(i.code || 'RM') + supCodeSub + '</td>' +
-        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm">' + escapeHtmlSafe(i.name || '') + engSub + geminiBadge + '</td>' +
+        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm' + clickCursor + '"' + clickEditAttr + '>' + escapeHtmlSafe(i.name || '') + engSub + geminiBadge + '</td>' +
         '<td class="py-3 px-3 text-slate-500">' + escapeHtmlSafe(i.category || 'خامات') + '</td>' +
-        '<td class="py-3 px-3 text-center font-mono font-black text-sm ' + (isLow ? 'text-rose-600 bg-rose-50/50 rounded-lg' : 'text-emerald-700') + '">' + qty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
+        '<td class="py-3 px-3 text-center font-mono font-black text-sm ' + (isLow ? 'text-rose-600 bg-rose-50/50 rounded-lg' : 'text-emerald-700') + clickCursor + '"' + clickEditAttr + '>' + qty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono text-slate-400">' + minQty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono font-bold">' + unitCost.toFixed(2) + ' ر.س</td>' +
         '<td class="py-3 px-3 text-center font-mono font-black text-amber-800">' + totalVal.toFixed(2) + ' ر.س</td>' +
@@ -22577,6 +22711,129 @@ function deleteWarehouseItemFromModal() {
   updateAllUI();
   closeEditWarehouseItemModal();
   showSuccessNotice('🗑️ تم حذف الصنف من المخزن الرئيسي', item.name);
+}
+
+function openTransferWarehouseStockFromEditModal() {
+  const idOrCode = document.getElementById('edit-wh-item-id')?.value;
+  if (!idOrCode) return;
+  closeEditWarehouseItemModal();
+  openTransferWarehouseStockModal(idOrCode);
+}
+
+function openTransferWarehouseStockModal(idOrCode) {
+  if (!requireWriteAccess()) return;
+  const source = findWarehouseItemByIdOrCode(idOrCode);
+  if (!source) {
+    alert('لم يتم العثور على الخامة المصدر.');
+    return;
+  }
+  const srcIdEl = document.getElementById('transfer-wh-source-id');
+  const srcNameEl = document.getElementById('transfer-wh-source-name');
+  const srcBalEl = document.getElementById('transfer-wh-source-balance');
+  const searchEl = document.getElementById('transfer-wh-search');
+  const qtyEl = document.getElementById('transfer-wh-qty');
+  const wacEl = document.getElementById('transfer-wh-update-wac');
+  const delEl = document.getElementById('transfer-wh-delete-source');
+
+  if (srcIdEl) srcIdEl.value = source.id || source.code;
+  if (srcNameEl) srcNameEl.textContent = (source.code || 'RM') + ' | ' + source.name;
+  if (srcBalEl) srcBalEl.textContent = (Number(source.qty) || 0) + ' ' + (source.unit || 'كجم');
+  if (searchEl) searchEl.value = '';
+  if (qtyEl) qtyEl.value = Number(source.qty || 0);
+  if (wacEl) wacEl.checked = true;
+  if (delEl) delEl.checked = false;
+
+  populateTransferWarehouseTargets();
+
+  const modal = document.getElementById('modal-transfer-warehouse-stock');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeTransferWarehouseStockModal() {
+  const modal = document.getElementById('modal-transfer-warehouse-stock');
+  if (modal) modal.classList.add('hidden');
+}
+
+function populateTransferWarehouseTargets() {
+  const sel = document.getElementById('transfer-wh-target-id');
+  if (!sel) return;
+  const srcId = document.getElementById('transfer-wh-source-id')?.value || '';
+  const q = cleanArabicItemText(document.getElementById('transfer-wh-search')?.value || '');
+  const targets = (appState.inventory || []).filter(i => {
+    if (!i || i.id === srcId || i.code === srcId) return false;
+    if (!q) return true;
+    return cleanArabicItemText((i.code || '') + ' ' + (i.name || '') + ' ' + (i.englishName || '')).includes(q);
+  });
+  sel.innerHTML = targets.length > 0
+    ? targets.map(t =>
+        '<option value="' + safeAttr(t.id || t.code) + '">' +
+          safeAttr(t.code || 'RM') + ' | ' + safeAttr(t.name) + ' (الرصيد الحالي: ' + (Number(t.qty) || 0) + ' ' + safeAttr(t.unit || 'كجم') + ')' +
+        '</option>'
+      ).join('')
+    : '<option value="">لا توجد خامات مطابقة</option>';
+}
+
+function fillFullTransferWarehouseQty() {
+  const srcId = document.getElementById('transfer-wh-source-id')?.value || '';
+  const source = findWarehouseItemByIdOrCode(srcId);
+  const qtyEl = document.getElementById('transfer-wh-qty');
+  if (source && qtyEl) qtyEl.value = Number(source.qty || 0);
+}
+
+function handleTransferWarehouseStock(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (!requireWriteAccess()) return;
+  const srcId = document.getElementById('transfer-wh-source-id')?.value || '';
+  const targetId = document.getElementById('transfer-wh-target-id')?.value || '';
+  const qtyInput = parseFloat(document.getElementById('transfer-wh-qty')?.value || 0) || 0;
+  const updateWac = !!(document.getElementById('transfer-wh-update-wac')?.checked);
+  const deleteSourceIfZero = !!(document.getElementById('transfer-wh-delete-source')?.checked);
+
+  const source = findWarehouseItemByIdOrCode(srcId);
+  const target = findWarehouseItemByIdOrCode(targetId);
+  if (!source || !target) {
+    alert('يرجى اختيار الخامة المستهدفة للتحويل.');
+    return;
+  }
+  if (source.id === target.id) {
+    alert('لا يمكن تحويل الرصيد إلى نفس الخامة.');
+    return;
+  }
+  const srcQty = Number(source.qty) || 0;
+  const transferQty = Number(qtyInput.toFixed(3));
+  if (transferQty <= 0 || transferQty > srcQty + 0.0001) {
+    alert('الكمية المطلوب تحويلها غير صالحة (المتاح بالمصدر: ' + srcQty + ').');
+    return;
+  }
+
+  const tgtOldQty = Number(target.qty) || 0;
+  const tgtOldCost = Number(target.unitCost) || 0;
+  const srcCost = Number(source.unitCost) || 0;
+  const tgtNewQty = Number((tgtOldQty + transferQty).toFixed(3));
+
+  source.qty = Math.max(0, Number((srcQty - transferQty).toFixed(3)));
+  target.qty = tgtNewQty;
+
+  if (updateWac && srcCost > 0 && tgtNewQty > 0) {
+    if (tgtOldQty > 0 && tgtOldCost > 0) {
+      target.unitCost = Number((((tgtOldQty * tgtOldCost) + (transferQty * srcCost)) / tgtNewQty).toFixed(2));
+    } else {
+      target.unitCost = Number(srcCost.toFixed(2));
+    }
+  }
+
+  if (deleteSourceIfZero && source.qty <= 0.0001) {
+    const sIdx = (appState.inventory || []).findIndex(i => i.id === source.id);
+    if (sIdx !== -1) appState.inventory.splice(sIdx, 1);
+  }
+
+  saveState();
+  updateAllUI();
+  closeTransferWarehouseStockModal();
+  showSuccessNotice(
+    '🔀 تم تحويل الرصيد بنجاح!',
+    `تم نقل ${transferQty} من (${source.name}) إلى (${target.name} ⬅️ الرصيد الجديد: ${target.qty} ${target.unit || 'كجم'}).`
+  );
 }
 
 function renderSivTable() {
@@ -22965,12 +23222,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V415')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V415', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V416')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V416', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=415').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=416').catch(() => {});
     } catch (e) {}
   });
 }
