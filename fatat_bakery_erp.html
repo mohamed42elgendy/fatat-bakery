@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.18 (فاتورة ضريبية 15% + مبسطة + تحرير شامل)
+              V4.19 (فاتورة ضريبية 15% + مبسطة + ربط كامل للأقسام)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.18 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.19 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -16697,8 +16697,10 @@ function getDepartmentAllowedInventoryItems(deptId) {
     ings.forEach(ing => {
       if (!ing || !ing.name || isWaterIngredientName(ing.name)) return;
       if (ing.unit === 'وحدة' && (!ing.amount || ing.amount === 1) && String(ing.name).split(/\s+/).length > 3) return;
-      const inv = findMatchingInventoryItem(ing.name);
-      if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+      const matches = findAllMatchingInventoryItems(allInv, ing.name);
+      matches.forEach(inv => {
+        if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+      });
     });
   });
 
@@ -16706,24 +16708,27 @@ function getDepartmentAllowedInventoryItems(deptId) {
   const deptStockList = getDeptInventoryList(targetDeptId);
   deptStockList.forEach(di => {
     if (!di || !di.name) return;
-    const inv = findMatchingInventoryItem(di.name);
-    if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+    const matches = findAllMatchingInventoryItems(allInv, di.name);
+    matches.forEach(inv => {
+      if (inv) allowedKeys.add(inv.id || cleanArabicItemText(inv.name));
+    });
   });
 
   // Always share packaging / wrapping materials across ALL departments so chefs can request bags, boxes, stickers, etc. from Central Warehouse
-  const sharedPackagingItems = allInv.filter(i => i && isSharedPackagingInventoryItem(i));
+  const sortStockFirst = (arr) => arr.slice().sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0) || (Number(b.qty) || 0) - (Number(a.qty) || 0));
+  const sharedPackagingItems = sortStockFirst(allInv.filter(i => i && isSharedPackagingInventoryItem(i)));
   sharedPackagingItems.forEach(i => {
     allowedKeys.add(i.id || cleanArabicItemText(i.name));
   });
 
   if (allowedKeys.size === 0) {
-    return { items: allInv, sharedPackagingItems, isFallbackAll: true, deptName: deptObj.name || targetDeptId };
+    return { items: sortStockFirst(allInv), sharedPackagingItems, isFallbackAll: true, deptName: deptObj.name || targetDeptId };
   }
 
-  const recipeItems = allInv.filter(i => i && allowedKeys.has(i.id || cleanArabicItemText(i.name)) && !isSharedPackagingInventoryItem(i));
+  const recipeItems = sortStockFirst(allInv.filter(i => i && allowedKeys.has(i.id || cleanArabicItemText(i.name)) && !isSharedPackagingInventoryItem(i)));
   const merged = [...recipeItems, ...sharedPackagingItems];
   return {
-    items: merged.length > 0 ? merged : allInv,
+    items: merged.length > 0 ? merged : sortStockFirst(allInv),
     recipeItems,
     sharedPackagingItems,
     isFallbackAll: merged.length === 0,
@@ -16814,11 +16819,16 @@ function populateSivDatalist(deptIdOverride) {
     }
   }
   if (pillsEl) {
-    const recipePills = (forceShowAll ? items : recipeOnlyItems).slice(0, 36).map(i =>
-      '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-teal-600 hover:text-white text-teal-900 border border-teal-300 text-[10px] font-bold transition cursor-pointer">' +
-        '+ ' + escapeHtmlSafe(i.name) +
-      '</button>'
-    ).join('');
+    const pillSource = forceShowAll ? items : recipeOnlyItems;
+    const recipePills = pillSource.map(i => {
+      const q = Number(i.qty) || 0;
+      const cls = q > 0
+        ? 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-400 font-black'
+        : 'bg-white hover:bg-teal-600 hover:text-white text-slate-600 border-slate-300 font-bold';
+      return '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg border text-[10px] transition cursor-pointer ' + cls + '">' +
+        '+ ' + escapeHtmlSafe(i.name) + ' <span class="font-mono opacity-80">(' + q + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')</span>' +
+      '</button>';
+    }).join('');
     const pkgPills = (!forceShowAll && pkgItems.length > 0)
       ? '<div class="w-full flex flex-wrap items-center gap-1.5 mt-1.5 pt-1.5 border-t border-teal-200/70">' +
           '<span class="text-[10px] font-black text-indigo-800 ml-1">📦 الباكينج والتغليف (لكل الأقسام):</span>' +
@@ -17061,6 +17071,7 @@ function handleSaveManualSiv(event) {
     } else if (reqQty > inv.qty) {
       stockErrors.push('• الخامة (' + inv.name + '): الكمية المطلوبة (' + reqQty + ' ' + (inv.unit || 'كجم') + ') أكبر من المتوفر بالمستودع الرئيسي (' + inv.qty + ' ' + (inv.unit || 'كجم') + ')!');
     } else {
+      it.invId = inv.id || '';
       it.name = inv.name;
       it.unit = inv.unit || 'كجم';
       it.unitCost = inv.unitCost || 0;
@@ -17086,6 +17097,7 @@ function handleSaveManualSiv(event) {
     deptName: deptName,
     chefName: recipient,
     items: validItems.map(it => ({
+      invId: it.invId || '',
       name: it.name,
       qty: it.qty,
       unit: it.unit || 'كجم',
@@ -17362,7 +17374,7 @@ function confirmChefSivReceipt(sivId) {
   // Stock check before deduction (with unit conversion!)
   const insufficientItems = [];
   (siv.items || []).forEach(it => {
-    const inv = findMatchingInventoryItem(it.name);
+    const inv = (it.invId && (appState.inventory || []).find(x => x.id === it.invId)) || findMatchingInventoryItem(it.name);
     const need = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
     if (!inv || (Number(inv.qty || 0) < need)) {
       insufficientItems.push('• ' + it.name + ': المطلوب (' + need + ') والمتاح حالياً بالمستودع (' + (inv ? inv.qty : 0) + ')');
@@ -17384,7 +17396,7 @@ function confirmChefSivReceipt(sivId) {
   const todayStr = new Date().toISOString().split('T')[0];
   const stockLog = [];
   (siv.items || []).forEach((it, idx) => {
-    const inv = findMatchingInventoryItem(it.name);
+    const inv = (it.invId && (appState.inventory || []).find(x => x.id === it.invId)) || findMatchingInventoryItem(it.name);
     if (inv) {
       const deductAmt = toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم');
       inv.qty = Number(Math.max(0, Number(inv.qty || 0) - deductAmt).toFixed(4));
@@ -18036,24 +18048,71 @@ function cleanArabicItemText(str) {
     .replace(/ى(?=\s|$)/g, 'ي');
 }
 
-function findMatchingItemInList(list, name) {
-  if (!name || !Array.isArray(list) || list.length === 0) return null;
+function isBlockedRetailPackageForIngredient(itemCleanName, queryClean) {
+  if (!itemCleanName) return false;
+  const retailPat = /(?:سردين|فيليه|سلمون|مخمر\s*ملفوف|معكرون[ةه]|باستا|كوكيز|فلاب\s*جاك|فشار|جرانولا|رقائق\s*(?:ال)?(?:ذر[ةه]|بالعسل)|بار\s*(?:ال)?(?:شوفان|شوكولات|مكسرات|فلاب)|سبريد|طحين[ةه]\s*(?:ال)?(?:كازو|لوز|فستق)|بودينغ|شيبس)/i;
+  if (!retailPat.test(itemCleanName)) return false;
+  const queryCommercialPat = /(?:سردين|فيليه|سلمون|مخمر|معكرون|كوكيز|فلاب|فشار|جرانولا|رقائق\s*(?:ال)?ذر|بار\s|سبريد|طحين[ةه]\s*(?:ال)?(?:كازو|لوز|فستق)|شيبس)/i;
+  return !queryCommercialPat.test(queryClean || '');
+}
+
+function _matchInventoryItems(list, name, returnAll) {
+  if (!name || !Array.isArray(list) || list.length === 0) return returnAll ? [] : null;
   const raw = String(name).trim();
   const n = cleanArabicItemText(raw);
   const nNoAl = n.replace(/^(ال|وال|فال|بال)/, '');
+  const results = [];
+  const seen = new Set();
+  const addResult = (it) => {
+    if (!it) return;
+    const key = it.id || cleanArabicItemText(it.name);
+    if (!seen.has(key)) { seen.add(key); results.push(it); }
+  };
 
-  // 1. Direct ID match or exact cleaned name match
-  let match = list.find(i => i.id === raw || cleanArabicItemText(i.name) === n || cleanArabicItemText(i.name) === nNoAl);
-  if (match) return match;
+  // 1. Direct ID, exact cleaned name, or alias match
+  list.forEach(i => {
+    if (!i) return;
+    const ci = cleanArabicItemText(i.name || '');
+    const ciNoAl = ci.replace(/^(ال|وال|فال|بال)/, '');
+    const exactAlias = Array.isArray(i.aliases) && i.aliases.some(al => {
+      const ca = cleanArabicItemText(al);
+      return ca === n || ca.replace(/^(ال|وال|فال|بال)/, '') === nNoAl;
+    });
+    if (i.id === raw || ci === n || ciNoAl === nNoAl || exactAlias) addResult(i);
+  });
+  if (!returnAll && results.length > 0) return results[0];
 
-  // 2. Canonical bakery ingredient mapping (prevents false collisions like بر -> حبة البركة or زيت -> زيتون)
-  const findByTargets = (targets) => {
-    for (const t of targets) {
+  const eligible = list.filter(i => i && !isBlockedRetailPackageForIngredient(cleanArabicItemText(i.name), n));
+
+  // 2. Canonical bakery ingredient mapping (supports both catalog SKUs and supplier-branded invoice SKUs!)
+  const findByTargets = (targets, filterFn) => {
+    const matchedAll = [];
+    const seenSub = new Set();
+    targets.forEach((t, ti) => {
       const ct = cleanArabicItemText(t);
-      const found = list.find(i => cleanArabicItemText(i.name).includes(ct));
-      if (found) return found;
+      eligible.forEach(i => {
+        const ci = cleanArabicItemText(i.name);
+        if (!ci.includes(ct)) return;
+        if (filterFn && !filterFn(ci, i)) return;
+        const k = i.id || ci;
+        if (!seenSub.has(k)) {
+          seenSub.add(k);
+          matchedAll.push({ item: i, tier: ti, hasStock: (Number(i.qty) || 0) > 0, isCore: /^ing-\d+$/i.test(String(i.id || '')) });
+        }
+      });
+    });
+    if (returnAll) {
+      matchedAll.forEach(m => addResult(m.item));
+      return results;
     }
-    return null;
+    if (matchedAll.length === 0) return null;
+    // Prefer stocked core or primary catalog tier first; when primary has 0 stock, prefer stocked supplier variant
+    matchedAll.sort((a, b) => {
+      if (a.hasStock !== b.hasStock) return a.hasStock ? -1 : 1;
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      return (a.isCore === b.isCore) ? 0 : (a.isCore ? -1 : 1);
+    });
+    return matchedAll[0].item;
   };
 
   if (n.includes('سم القصيم') || n.includes('صم القصيم')) return findByTargets(['صم القصيم']);
@@ -18070,23 +18129,24 @@ function findMatchingItemInList(list, name) {
   if (n.includes('دقيق الشوفان')) return findByTargets(['دقيق الشوفان']);
   if (n.includes('جلوتين')) return findByTargets(['جلوتين القمح']);
   if (n === 'بر' || n === 'دقيق بر') return findByTargets(['دقيق بر كامل']);
-  if (n === 'ابيض' || n === 'دقيق ابيض' || n === 'دقيق' || n.includes('دقيق فوم عادي') || n.includes('فوم عادي')) return findByTargets(['دقيق فوم عادي']);
+  if (n === 'ابيض' || n === 'دقيق ابيض' || n === 'دقيق' || n.includes('دقيق فوم عادي') || n.includes('فوم عادي') || n.includes('دقيق متعدد الاستخدام')) {
+    return findByTargets(['دقيق فوم عادي', 'دقيق متعدد الاستخدام', 'كابوتو'], ci => !/(?:بر\s|شعير|لوز|شوفان|فرنسي|t45|t55|t00|نخاله|صم القصيم|خلطه|فوم فاخر)/i.test(ci));
+  }
 
   if (n.includes('خميره طبيعيه') || n.includes('ساوردو') || n.includes('سوردو') || n.includes('بوليش') || n.includes('فيرمنت') || n.includes('عجينه مخمره')) {
     return findByTargets(['خميره طبيعيه']);
   }
-  if (n.includes('خميره')) return findByTargets(['خميره فوريه جافه']);
+  if (n.includes('خميره')) return findByTargets(['خميره فوريه جافه', 'خميره']);
   if (n.includes('مغمق')) return findByTargets(['مغمق خبز']);
-  if (n.includes('محسن')) return findByTargets(['محسن خبز']);
+  if (n.includes('محسن')) return findByTargets(['محسن خبز', 'محسن']);
   if (n.includes('بيكنج')) return findByTargets(['بيكنج بودر']);
 
-  if (n.includes('عسل')) return findByTargets(['عسل ابيض طبيعي']);
+  if (n.includes('عسل')) return findByTargets(['عسل ابيض طبيعي', 'عسل الشفاء', 'عسل']);
   if (n.includes('راس بيري') || n.includes('راسبيري') || n.includes('توت احمر')) return findByTargets(['راس بيري']);
   if (n.includes('سكر بني') || n.includes('سكربني')) return findByTargets(['سكر بني']);
   if (n.includes('اكسيليتول')) return findByTargets(['اكسيليتول']);
-  if (n.includes('سكر')) return findByTargets(['سكر ابيض ناعم']);
+  if (n.includes('سكر')) return findByTargets(['سكر ابيض ناعم', 'سكر سعودي', 'سكر ناعم', 'سكر'], ci => !ci.includes('بني') && !ci.includes('اكسيليتول') && !ci.includes('خلطه'));
 
-  // Specific compound names BEFORE generic single words (prevents زبدة غير مملحة -> ملح, شوكولاتة بالحليب -> حليب, مرتديلا بالفلفل -> فلفل)
   if (n.includes('مرتديلا')) {
     if (n.includes('دجاج')) return findByTargets(['مرتديلا دجاج ساده']);
     if (n.includes('فلفل')) return findByTargets(['مرتديلا لحم بالفلفل']);
@@ -18098,20 +18158,20 @@ function findMatchingItemInList(list, name) {
   if (n.includes('نوتيلا')) return findByTargets(['نوتيلا']);
 
   if (n.includes('زبده تبنيط') || n.includes('توريق')) return findByTargets(['زبده تبنيط وتوريق']);
-  if (n.includes('زبده') || n.includes('ذبده') || n.includes('لورباك')) return findByTargets(['زبده طبيعيه']);
+  if (n.includes('زبده') || n.includes('ذبده') || n.includes('لورباك')) return findByTargets(['زبده طبيعيه'], ci => !ci.includes('فول سوداني'));
 
   if (!n.includes('غير مملح') && !n.includes('مملح') && (n === 'ملح' || n.includes('ملح طعام') || /(?:^|\s)ملح(?:\s|$)/.test(n))) {
-    return findByTargets(['ملح طعام ناعم']);
+    return findByTargets(['ملح طعام ناعم', 'ملح ساسا', 'ملح'], ci => !ci.includes('غير مملح') && !ci.includes('مملح'));
   }
 
   if (n.includes('زيت مكدوس') || n.includes('زيتون مكدوس')) return findByTargets(['زيت مكدوس']);
   if (n.includes('مكدوس')) return findByTargets(['مكدوس باذنجان محشي']);
-  if (n.includes('زيت زيتون') || n.includes('زيت الزيتون') || n.includes('زيت زيتزن')) return findByTargets(['زيت زيتون بكر']);
+  if (n.includes('زيت زيتون') || n.includes('زيت الزيتون') || n.includes('زيت زيتزن')) return findByTargets(['زيت زيتون بكر', 'زيت زيتون القريه', 'زيت زيتون']);
   if (n.includes('زيتون مشوي')) return findByTargets(['زيتون مشوي']);
   if (n.includes('زيتون') && n.includes('اخضر')) return findByTargets(['زيتون شرائح اخضر']);
   if (n.includes('زيتون')) return findByTargets(['زيتون مفروم / شرائح اسود', 'زيتون مفروم']);
   if (n.includes('لب دوار الشمس') || n.includes('بذور دوار الشمس')) return findByTargets(['لب دوار الشمس']);
-  if (n.includes('زيت') || n.includes('نباتي')) return findByTargets(['زيت نباتي']);
+  if (n.includes('زيت') || n.includes('نباتي')) return findByTargets(['زيت نباتي'], ci => !ci.includes('زيتون'));
 
   if (n.includes('حليب بودر') || n.includes('بودره الحليب')) return findByTargets(['حليب بودره']);
   if (n.includes('ويبد كريم') || n.includes('ويبيد كريم')) return findByTargets(['كريمه خفق']);
@@ -18120,22 +18180,21 @@ function findMatchingItemInList(list, name) {
   if (n.includes('بياض بيض')) return findByTargets(['بياض بيض']);
   if (/(?:^|\s)(?:بيض|البيض|بيضه)(?:\s|$)/.test(n)) return findByTargets(['بيض طازج']);
 
-  if (n.includes('لبنه') || n.includes('لبنا')) return findByTargets(['لبنه طازجه']);
-  if (n.includes('قشطه')) return findByTargets(['قشطه طازجه']);
+  if (n.includes('لبنه') || n.includes('لبنا')) return findByTargets(['لبنه طازجه', 'لبنه بريزيدن', 'لبنه']);
+  if (n.includes('قشطه')) return findByTargets(['قشطه طازجه', 'قشطه']);
   if (n.includes('بذور الكتان') || n.includes('كتان')) return findByTargets(['بذور الكتان']);
   if (n.includes('شوفان') && !n.includes('دقيق الشوفان')) {
-    return list.find(i => {
-      const c = cleanArabicItemText(i.name);
-      return c.includes('رقائق شوفان') || (c.includes('شوفان') && !c.includes('دقيق'));
-    }) || null;
+    return findByTargets(['رقائق شوفان', 'شوفان سريع', 'شوفان'], ci => !ci.includes('دقيق'));
   }
-  if (n.includes('حلوم')) return findByTargets(['جبنه حلوم']);
+  if (n.includes('حلوم')) return findByTargets(['جبنه حلوم', 'حلوم']);
   if (n.includes('فيتا')) return findByTargets(['جبنه فيتا']);
   if (n.includes('دنماركي')) return findByTargets(['جبنه دنماركي بيضاء', 'دنماركي']);
-  if (n.includes('شيدر')) return findByTargets(['جبنه شيدر مبشوره', 'شيدر']);
+  if (n.includes('شيدر')) return findByTargets(['جبنه شيدر مبشوره', 'شيدر'], ci => returnAll || !ci.includes('صلصه'));
   if (n.includes('قريش')) return findByTargets(['جبنه قريش طازجه', 'قريش']);
-  if (n.includes('موتزاريلا') || n.includes('موتزليلا')) return findByTargets(['جبنه موتزاريلا']);
-  if (n.includes('كريمي') || n.includes('جبنه كريم')) return findByTargets(['جبنه كريمي']);
+  if (n.includes('موتزاريلا') || n.includes('موتزليلا') || n.includes('موزريلا') || n.includes('موزاريلا')) {
+    return findByTargets(['جبنه موتزاريلا', 'موزريلا', 'موتزاريلا', 'موزاريلا']);
+  }
+  if (n.includes('كريمي') || n.includes('جبنه كريم')) return findByTargets(['جبنه كريمي', 'كيري']);
   if (n.includes('قشقوان')) return findByTargets(['جبنه قشقوان']);
   if (n.includes('عكاوي')) return findByTargets(['جبنه عكاوي']);
   if (n === 'جبن' || n === 'جبنه') return findByTargets(['جبنه فيتا', 'جبنه دنماركي']);
@@ -18145,19 +18204,19 @@ function findMatchingItemInList(list, name) {
   if (n.includes('شمندر') || n.includes('بنجر')) return findByTargets(['شمندر']);
   if (n.includes('افوكادو')) return findByTargets(['افوكادو طازج']);
   if (n.includes('فلفل رومي')) return findByTargets(['فلفل رومي ملون واخضر']);
-  if (n.includes('فلفل اسود')) return findByTargets(['فلفل اسود مطحون']);
-  if (n.includes('بابريكا')) return findByTargets(['فلفل بابريكا']);
+  if (n.includes('فلفل اسود')) return findByTargets(['فلفل اسود مطحون', 'فلفل اسود']);
+  if (n.includes('بابريكا') || n.includes('ببريكا')) return findByTargets(['فلفل بابريكا', 'بابريكا', 'ببريكا']);
   if (n.includes('شطه') || n.includes('هريسه')) return findByTargets(['شطه هريسه']);
   if (n.includes('جزر')) return findByTargets(['جزر طازج']);
   if (n.includes('خيار')) return findByTargets(['خيار طازج']);
   if (n.includes('شبت')) return findByTargets(['شبت طازج']);
   if (n.includes('نعناع')) return findByTargets(['نعناع طازج']);
   if (n.includes('بقدونس')) return findByTargets(['بقدونس طازج']);
-  if (n.includes('كزبره مطحون') || (n.includes('بهار') && n.includes('كزبره'))) return findByTargets(['كزبره مطحونه']);
-  if (n.includes('كزبره')) return findByTargets(['كزبره خضراء طازجه', 'كزبره مطحونه']);
+  if (n.includes('كزبره مطحون') || (n.includes('بهار') && n.includes('كزبره'))) return findByTargets(['كزبره مطحونه', 'كزبره'], ci => !ci.includes('خضراء'));
+  if (n.includes('كزبره')) return findByTargets(['كزبره خضراء طازجه', 'كزبره مطحونه', 'كزبره']);
   if (n.includes('بهار كبسه') || n.includes('كبسه')) return findByTargets(['بهار كبسه مشكل']);
   if (n.includes('كركم') || n.includes('صبغه')) return findByTargets(['كركم مطحون']);
-  if (n.includes('سمسم')) return findByTargets(['سمسم محمص']);
+  if (n.includes('سمسم')) return findByTargets(['سمسم محمص', 'سمسم'], ci => !ci.includes('زعتر'));
   if (n.includes('تونه')) return findByTargets(['تونه معلبه']);
   if (/(?:^|\s)(?:حمص|الحمص)(?:\s|$)/.test(n)) return findByTargets(['حمص حب مسلوق']);
   if (n.includes('خضار')) return findByTargets(['خضار سلطه مشكله طازجه']);
@@ -18165,38 +18224,44 @@ function findMatchingItemInList(list, name) {
   if (n.includes('كراميل')) return findByTargets(['كراميل صوص']);
   if (n.includes('بلوبيري') || n.includes('بلو بيري')) return findByTargets(['بلوبيري']);
   if (n.includes('بيستو')) return findByTargets(['صوص البيستو']);
-  if (n.includes('طحينه')) return findByTargets(['طحينه']);
-  if (n.includes('بيستاشيو') || n.includes('بيستسيو') || n.includes('فستق')) return findByTargets(['بيستاشيو']);
+  if (n.includes('طحينه')) return findByTargets(['طحينه سائله الجميل', 'طحينه'], ci => !ci.includes('كازو') && !ci.includes('لوز'));
+  if (n.includes('بيستاشيو') || n.includes('بيستسيو') || n.includes('فستق')) return findByTargets(['بيستاشيو', 'فستق'], ci => !ci.includes('كوكيز') && !ci.includes('فلاب'));
   if (n.includes('جوز هند')) return findByTargets(['جوز هند']);
   if (n.includes('زانثان')) return findByTargets(['صمغ الزانثان']);
-  if (n.includes('طماطم')) return findByTargets(['طماطم شيري']);
+  if (n.includes('طماطم')) return findByTargets(['طماطم شيري', 'طماطم مقشر']);
   if (n.includes('تمر') || n.includes('تامر')) return findByTargets(['تمر معجون']);
-  if (n.includes('زعتر') || n.includes('زهتر')) return findByTargets(['زعتر بلدي']);
-  if (n.includes('سمسم')) return findByTargets(['سمسم محمص']);
+  if (n.includes('زعتر') || n.includes('زهتر')) return findByTargets(['زعتر بلدي', 'زعتر']);
   if (n.includes('شمر')) return findByTargets(['شمر']);
   if (n.includes('كمون')) return findByTargets(['كمون']);
-  if (n.includes('هيل')) return findByTargets(['هيل مطحون']);
+  if (n.includes('هيل')) return findByTargets(['هيل مطحون', 'هيل']);
   if (n.includes('فانيليا')) return findByTargets(['فانيليا']);
   if (n.includes('حبه البركه') || n.includes('بركه')) return findByTargets(['حبه البركه']);
 
   // 3. Starts with / strict word-bounded prefix fallback
-  match = list.find(i => {
+  eligible.forEach(i => {
     const iname = cleanArabicItemText(i.name);
     const inameNoAl = iname.replace(/^(ال|وال|فال|بال)/, '');
-    return iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl);
+    if (iname.startsWith(n) || iname.startsWith(nNoAl) || inameNoAl.startsWith(nNoAl)) addResult(i);
   });
-  if (match) return match;
+  if (!returnAll && results.length > 0) return results[0];
 
   // 4. Whole-phrase containment fallback (minimum length 3 chars to avoid noise)
   if (nNoAl.length >= 3) {
-    match = list.find(i => {
+    eligible.forEach(i => {
       const iname = cleanArabicItemText(i.name);
-      return iname.includes(nNoAl) || nNoAl.includes(iname);
+      if (iname.includes(nNoAl) || nNoAl.includes(iname)) addResult(i);
     });
-    if (match) return match;
   }
 
-  return null;
+  return returnAll ? results : (results[0] || null);
+}
+
+function findMatchingItemInList(list, name) {
+  return _matchInventoryItems(list, name, false);
+}
+
+function findAllMatchingInventoryItems(list, name) {
+  return _matchInventoryItems(list, name, true);
 }
 
 function findMatchingInventoryItem(name) {
@@ -23838,12 +23903,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V418')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V418', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V419')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V419', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=418').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=419').catch(() => {});
     } catch (e) {}
   });
 }
