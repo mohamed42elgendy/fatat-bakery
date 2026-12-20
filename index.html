@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.17 (تحرير شامل للفاتورة وسعر كل خامة)
+              V4.18 (فاتورة ضريبية 15% + مبسطة + تحرير شامل)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.17 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.18 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -3081,6 +3081,18 @@
         </button>
       </div>
 
+      <!-- Invoice Page Mode Switcher: Tax Invoice (15% VAT before/after per row) vs Simplified Invoice -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs">
+        <button type="button" id="btn-reconcile-mode-tax" onclick="setReconcileInvoiceTaxMode('tax_invoice')" class="px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-600 text-white shadow-sm">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>🧾 صفحة فاتورة ضريبية (السعر قبل الضريبة + 15% + بعد الضريبة)</span>
+        </button>
+        <button type="button" id="btn-reconcile-mode-simplified" onclick="setReconcileInvoiceTaxMode('simplified')" class="px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-slate-700 hover:bg-slate-50">
+          <i class="fa-solid fa-receipt"></i>
+          <span>📄 صفحة فاتورة مبسطة (الخامة والكمية والسعر فقط)</span>
+        </button>
+      </div>
+
       <!-- Alert Banner if pending similarity decisions exist -->
       <div id="reconcile-alert-banner" class="hidden rounded-2xl p-3 text-xs font-black flex items-center gap-2.5"></div>
 
@@ -3147,7 +3159,7 @@
               <label for="reconcile-extra-fees" class="text-[10px] font-bold text-cyan-300">➕ رسوم إضافية:</label>
               <input type="number" step="0.01" min="0" id="reconcile-extra-fees" value="0" oninput="updateReconcileExtras()" class="w-20 bg-slate-950 border border-cyan-500/50 rounded-lg px-1.5 py-0.5 text-cyan-300 font-mono font-black text-center focus:outline-none">
             </div>
-            <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
+            <div id="reconcile-vat-controls-box" class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
               <label for="reconcile-tax-amount" class="text-[11px] font-bold text-amber-300">🧾 الضريبة المضافة (ر.س):</label>
               <input type="number" step="0.01" min="0" id="reconcile-tax-amount" oninput="updateReconcileTaxAmount(this.value)" class="w-24 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-amber-300 font-mono font-black text-center focus:outline-none focus:border-amber-400">
               <button type="button" onclick="autoCalcReconcileVat15()" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 border border-amber-500/40 text-[10px] font-black cursor-pointer" title="احتساب 15% ضريبة تلقائياً">15%⚡</button>
@@ -3981,6 +3993,18 @@
           </div>
         </div>
 
+        <!-- PO Page Mode Switcher: Tax Invoice vs Simplified Invoice -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs">
+          <button type="button" id="btn-po-mode-tax" onclick="setPoInvoiceTaxMode('tax_invoice')" class="px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-600 text-white shadow-sm">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>🧾 فاتورة ضريبية (قبل الضريبة + ضريبة 15% + بعد الضريبة)</span>
+          </button>
+          <button type="button" id="btn-po-mode-simplified" onclick="setPoInvoiceTaxMode('simplified')" class="px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-slate-700 hover:bg-slate-50">
+            <i class="fa-solid fa-receipt"></i>
+            <span>📄 فاتورة مبسطة (الخامة والكمية والسعر فقط)</span>
+          </button>
+        </div>
+
         <!-- Top Info Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
           <div>
@@ -4056,17 +4080,17 @@
 
           <div class="overflow-x-auto">
             <table class="w-full text-right text-xs">
-              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <thead id="po-items-thead" class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
                   <th class="py-2 px-2 text-center min-w-[115px]">كود النظام / كود الفاتورة</th>
                   <th class="py-2 px-3 min-w-[200px]">اسم الخامة / الصنف * (+ الوصف)</th>
-                  <th class="py-2 px-2 text-center min-w-[85px]">الكمية الواردة</th>
-                  <th class="py-2 px-2 text-center min-w-[80px]">الوحدة</th>
+                  <th class="py-2 px-2 text-center min-w-[85px]">الكمية / العدد *</th>
+                  <th class="py-2 px-2 text-center min-w-[80px]">اسم الوحدة / العبوة</th>
                   <th class="py-2 px-2 text-center min-w-[95px]">سعر الوحدة (ر.س)</th>
                   <th class="py-2 px-2 text-center min-w-[80px]">خصم (-)</th>
                   <th class="py-2 px-2 text-center min-w-[85px]">رسوم إضافية (+)</th>
-                  <th class="py-2 px-3 text-center min-w-[115px]">السعر الإجمالي للخامة (تعديل يدوي)</th>
-                  <th class="py-2 px-2 text-center w-10">حذف</th>
+                  <th class="py-2 px-3 text-center min-w-[115px]">السعر الإجمالي للخامة</th>
+                  <th class="py-2 px-2 text-center min-w-[72px]">إعادة / حذف</th>
                 </tr>
               </thead>
               <tbody id="po-items-tbody" class="divide-y divide-slate-100">
@@ -4091,7 +4115,7 @@
                   <label for="new-po-extra-fees" class="text-[11px] font-bold text-cyan-900">➕ رسوم إضافية / شحن:</label>
                   <input type="number" step="0.01" min="0" id="new-po-extra-fees" value="0" oninput="recalcPoTotals()" class="w-20 bg-white border border-cyan-300 rounded-lg px-1.5 py-0.5 text-cyan-900 font-mono font-bold text-center focus:outline-none">
                 </div>
-                <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
+                <div id="po-vat-controls-box" class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
                   <label for="new-po-tax-amount" class="text-[11px] font-bold text-amber-900">🧾 الضريبة المضافة (ر.س):</label>
                   <input type="number" step="0.01" min="0" id="new-po-tax-amount" value="0" oninput="recalcPoTotals()" class="w-24 bg-white border border-amber-400 rounded-lg px-2 py-0.5 text-amber-950 font-mono font-black text-center focus:outline-none focus:border-amber-600">
                   <button type="button" onclick="autoCalcPoVat15()" class="px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-black cursor-pointer" title="احتساب 15% تلقائياً">15%⚡</button>
@@ -11514,6 +11538,7 @@ function processGeminiBridgeDirectToWarehouse() {
       discount,
       extraFee,
       rowTax,
+      manualLineTotal: null,
       taxIncludedInRow: !!item.taxIncludedInRow,
       status: 'new',
       resolution: 'new',
@@ -11535,6 +11560,18 @@ function processGeminiBridgeDirectToWarehouse() {
     taxToAdd = 0;
   }
 
+  const detectedTaxMode = (parsed.invoiceTaxMode === 'tax_invoice' || taxToAdd > 0 || Number(parsed.taxAmount || 0) > 0) ? 'tax_invoice' : 'simplified';
+  if (detectedTaxMode === 'tax_invoice' && taxToAdd > 0 && parsedSubSum > 0) {
+    reconcileItems.forEach(r => {
+      if ((Number(r.rowTax) || 0) <= 0) {
+        const pre = Math.max(0, ((Number(r.qty) || 0) * (Number(r.unitCost) || 0)) - (Number(r.discount) || 0) + (Number(r.extraFee) || 0));
+        r.rowTax = Number((pre * (taxToAdd / parsedSubSum)).toFixed(2));
+      }
+    });
+  } else if (taxToAdd === 0) {
+    reconcileItems.forEach(r => { r.rowTax = 0; });
+  }
+
   pendingReconcileState = {
     rawText,
     imageAttachment: currentGeminiBridgeImageData || '',
@@ -11543,10 +11580,12 @@ function processGeminiBridgeDirectToWarehouse() {
     invoiceNumber: String(parsed.invoiceNumber || '').trim(),
     originalHeaders: Array.isArray(parsed.originalHeaders) ? parsed.originalHeaders : [],
     originalRows: Array.isArray(parsed.originalRows) ? parsed.originalRows : [],
+    invoiceTaxMode: detectedTaxMode,
     paymentType: 'credit',
     discountAmount: Math.max(0, Number(parsed.discountTotal || 0)),
     extraFees: Math.max(0, Number(parsed.extraFeesTotal || 0)),
     taxAmount: Math.max(0, Number(taxToAdd.toFixed(2))),
+    manualTaxTotal: false,
     embeddedTaxNote: (taxToAdd === 0 && Number(parsed.taxAmount || 0) > 0) ? Number(parsed.taxAmount || 0) : 0,
     manualGrandTotal: null,
     parsedGrandTotal: parsedTotal > 0 ? parsedTotal : Number((parsedSubSum + taxToAdd).toFixed(2)),
@@ -11555,6 +11594,84 @@ function processGeminiBridgeDirectToWarehouse() {
 
   closeGeminiDirectChatBridge();
   openGeminiReconcileModal();
+}
+
+function syncReconcileTaxModeUI() {
+  const mode = (pendingReconcileState && pendingReconcileState.invoiceTaxMode === 'simplified') ? 'simplified' : 'tax_invoice';
+  const btnTax = document.getElementById('btn-reconcile-mode-tax');
+  const btnSim = document.getElementById('btn-reconcile-mode-simplified');
+  const vatBox = document.getElementById('reconcile-vat-controls-box');
+  if (btnTax) {
+    btnTax.className = 'px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer ' +
+      (mode === 'tax_invoice' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-slate-50');
+  }
+  if (btnSim) {
+    btnSim.className = 'px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer ' +
+      (mode === 'simplified' ? 'bg-cyan-600 text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-slate-50');
+  }
+  if (vatBox) vatBox.classList.toggle('hidden', mode === 'simplified');
+}
+
+function setReconcileInvoiceTaxMode(mode) {
+  if (!pendingReconcileState) return;
+  const targetMode = mode === 'simplified' ? 'simplified' : 'tax_invoice';
+  pendingReconcileState.invoiceTaxMode = targetMode;
+  if (targetMode === 'simplified') {
+    pendingReconcileState.taxAmount = 0;
+    pendingReconcileState.manualTaxTotal = false;
+    pendingReconcileState.items.forEach(r => { r.rowTax = 0; });
+    const taxInput = document.getElementById('reconcile-tax-amount');
+    if (taxInput) taxInput.value = '0.00';
+  } else {
+    if (!pendingReconcileState.embeddedTaxNote) {
+      let sumVat = 0;
+      pendingReconcileState.items.forEach(r => {
+        if ((Number(r.rowTax) || 0) <= 0) {
+          r.rowTax = Number((getReconcileRowTotal(r) * 0.15).toFixed(2));
+        }
+        sumVat += Number(r.rowTax || 0);
+      });
+      if ((Number(pendingReconcileState.taxAmount) || 0) <= 0 && sumVat > 0) {
+        pendingReconcileState.taxAmount = Number(sumVat.toFixed(2));
+      }
+      const taxInput = document.getElementById('reconcile-tax-amount');
+      if (taxInput) taxInput.value = Number(pendingReconcileState.taxAmount || 0).toFixed(2);
+    }
+  }
+  syncReconcileTaxModeUI();
+  renderGeminiReconcileItems();
+}
+
+function resetReconcileItemRow(idx) {
+  if (!pendingReconcileState || !pendingReconcileState.items[idx]) return;
+  pendingReconcileState.items[idx] = {
+    idx,
+    supplierCode: '',
+    invoiceName: '',
+    finalNewName: '',
+    englishName: '',
+    qty: 1,
+    unit: 'كجم',
+    unitCost: 0,
+    discount: 0,
+    extraFee: 0,
+    rowTax: 0,
+    manualLineTotal: null,
+    taxIncludedInRow: false,
+    status: 'new',
+    resolution: 'new',
+    targetId: '',
+    suggestedStatus: 'new',
+    suggestedTargetId: '',
+    suggestedName: '',
+    candidates: []
+  };
+  if (pendingReconcileState.invoiceTaxMode === 'tax_invoice' && !pendingReconcileState.manualTaxTotal && !pendingReconcileState.embeddedTaxNote) {
+    pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+  }
+  renderGeminiReconcileItems();
+  const nameInput = document.getElementById('reconcile-row-name-' + idx);
+  if (nameInput) nameInput.focus();
 }
 
 function openGeminiReconcileModal() {
@@ -11578,6 +11695,7 @@ function openGeminiReconcileModal() {
   if (taxInput) taxInput.value = Number(pendingReconcileState.taxAmount || 0).toFixed(2);
   const resetBtn = document.getElementById('btn-reconcile-reset-total');
   if (resetBtn) resetBtn.classList.toggle('hidden', pendingReconcileState.manualGrandTotal === null || pendingReconcileState.manualGrandTotal === undefined);
+  syncReconcileTaxModeUI();
   onReconcilePaymentTypeChange();
 
   renderGeminiReconcileItems();
@@ -11647,18 +11765,45 @@ function getReconcileNetSubtotal() {
   return Math.max(0, Number((totalAmount - invDiscAmt + invFeeAmt).toFixed(2)));
 }
 
+function getReconcileRowTax(row) {
+  if (!row || (pendingReconcileState && pendingReconcileState.invoiceTaxMode === 'simplified')) return 0;
+  return Math.max(0, Number(Number(row.rowTax || 0).toFixed(2)));
+}
+
+function getReconcileRowAfterTaxTotal(row) {
+  return Number((getReconcileRowTotal(row) + getReconcileRowTax(row)).toFixed(2));
+}
+
 function refreshReconcileSummaryDom(changedIdx) {
   if (!pendingReconcileState) return;
   const inv = appState.inventory || [];
+  const isTaxMode = pendingReconcileState.invoiceTaxMode !== 'simplified';
   if (typeof changedIdx === 'number' && pendingReconcileState.items[changedIdx]) {
     const row = pendingReconcileState.items[changedIdx];
     const lineTot = getReconcileRowTotal(row);
+    const rowTax = getReconcileRowTax(row);
+    const afterTaxTot = getReconcileRowAfterTaxTotal(row);
+    const qtyNum = Number(row.qty) || 0;
+    const unitAfterTax = qtyNum > 0 ? Number((afterTaxTot / qtyNum).toFixed(4)) : Number(((Number(row.unitCost) || 0) * (isTaxMode ? 1.15 : 1)).toFixed(4));
+
     const totEl = document.getElementById('reconcile-row-total-' + changedIdx);
     if (totEl) totEl.textContent = 'إجمالي البند: ' + lineTot.toFixed(2) + ' ر.س';
     const totInput = document.getElementById('reconcile-row-total-input-' + changedIdx);
     if (totInput && document.activeElement !== totInput) totInput.value = lineTot.toFixed(2);
     const costInput = document.getElementById('reconcile-row-cost-input-' + changedIdx);
     if (costInput && document.activeElement !== costInput) costInput.value = Number(Number(row.unitCost || 0).toFixed(4));
+    const taxRowInput = document.getElementById('reconcile-row-tax-input-' + changedIdx);
+    if (taxRowInput && document.activeElement !== taxRowInput) taxRowInput.value = rowTax.toFixed(2);
+    const unitAfterInput = document.getElementById('reconcile-row-unit-after-input-' + changedIdx);
+    if (unitAfterInput && document.activeElement !== unitAfterInput) unitAfterInput.value = Number(unitAfterTax.toFixed(2));
+    const afterInput = document.getElementById('reconcile-row-after-tax-input-' + changedIdx);
+    if (afterInput && document.activeElement !== afterInput) afterInput.value = afterTaxTot.toFixed(2);
+    const eqEl = document.getElementById('reconcile-row-equation-' + changedIdx);
+    if (eqEl) {
+      eqEl.innerHTML = isTaxMode
+        ? 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × قبل الضريبة (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono">' + lineTot.toFixed(2) + '</strong> + ضريبة (<strong class="font-mono text-amber-800">' + rowTax.toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + afterTaxTot.toFixed(2) + ' ر.س</strong>'
+        : 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × السعر (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + lineTot.toFixed(2) + ' ر.س</strong>';
+    }
     const mathEl = document.getElementById('reconcile-stock-math-' + changedIdx);
     if (mathEl) {
       const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
@@ -11758,30 +11903,65 @@ function removeReconcileItemRow(idx) {
 
 function autoCalcReconcileVat15() {
   if (!pendingReconcileState) return;
+  pendingReconcileState.invoiceTaxMode = 'tax_invoice';
+  pendingReconcileState.manualTaxTotal = false;
+  pendingReconcileState.embeddedTaxNote = 0;
+  pendingReconcileState.items.forEach((row, idx) => {
+    row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+    const taxRowInput = document.getElementById('reconcile-row-tax-input-' + idx);
+    if (taxRowInput) taxRowInput.value = row.rowTax.toFixed(2);
+  });
   const sub = getReconcileNetSubtotal();
   const vat = Number((sub * 0.15).toFixed(2));
   pendingReconcileState.taxAmount = vat;
-  pendingReconcileState.embeddedTaxNote = 0;
   const taxInput = document.getElementById('reconcile-tax-amount');
   if (taxInput) taxInput.value = vat.toFixed(2);
+  syncReconcileTaxModeUI();
   refreshReconcileSummaryDom();
 }
 
 function updateReconcileItemField(idx, field, val, liveInputOnly) {
   if (!pendingReconcileState || !pendingReconcileState.items[idx]) return;
   const row = pendingReconcileState.items[idx];
+  const isTaxMode = pendingReconcileState.invoiceTaxMode !== 'simplified';
+  const canAutoRowVat = isTaxMode && !(pendingReconcileState.embeddedTaxNote > 0 && Number(pendingReconcileState.taxAmount || 0) === 0);
+
   if (field === 'qty') {
     row.qty = Math.max(0, Number((parseFloat(val) || 0).toFixed(3)));
     row.manualLineTotal = null;
+    if (canAutoRowVat) {
+      row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+      if (!pendingReconcileState.manualTaxTotal) {
+        pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+      }
+    }
   } else if (field === 'unitCost') {
     row.unitCost = Math.max(0, Number((parseFloat(val) || 0).toFixed(4)));
     row.manualLineTotal = null;
+    if (canAutoRowVat) {
+      row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+      if (!pendingReconcileState.manualTaxTotal) {
+        pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+      }
+    }
   } else if (field === 'discount') {
     row.discount = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
     row.manualLineTotal = null;
+    if (canAutoRowVat) {
+      row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+      if (!pendingReconcileState.manualTaxTotal) {
+        pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+      }
+    }
   } else if (field === 'extraFee') {
     row.extraFee = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
     row.manualLineTotal = null;
+    if (canAutoRowVat) {
+      row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+      if (!pendingReconcileState.manualTaxTotal) {
+        pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+      }
+    }
   } else if (field === 'lineTotal') {
     const parsedTot = parseFloat(val);
     const cleanTot = (!isNaN(parsedTot) && parsedTot >= 0) ? Number(parsedTot.toFixed(2)) : 0;
@@ -11791,6 +11971,42 @@ function updateReconcileItemField(idx, field, val, liveInputOnly) {
       const rowFee = Math.max(0, Number(row.extraFee || 0));
       row.unitCost = Math.max(0, Number(((cleanTot + rowDisc - rowFee) / Number(row.qty)).toFixed(4)));
     }
+    if (canAutoRowVat) {
+      row.rowTax = Number((cleanTot * 0.15).toFixed(2));
+      if (!pendingReconcileState.manualTaxTotal) {
+        pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+      }
+    }
+  } else if (field === 'rowTax') {
+    const parsedVat = parseFloat(val);
+    row.rowTax = (!isNaN(parsedVat) && parsedVat >= 0) ? Number(parsedVat.toFixed(2)) : 0;
+    pendingReconcileState.manualTaxTotal = false;
+    pendingReconcileState.embeddedTaxNote = 0;
+    pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+  } else if (field === 'unitCostAfterTax') {
+    const parsedAfterU = parseFloat(val);
+    const cleanAfterU = (!isNaN(parsedAfterU) && parsedAfterU >= 0) ? Number(parsedAfterU.toFixed(4)) : 0;
+    const preUnit = Number((cleanAfterU / 1.15).toFixed(4));
+    row.unitCost = preUnit;
+    row.manualLineTotal = null;
+    row.rowTax = Number((getReconcileRowTotal(row) * 0.15).toFixed(2));
+    pendingReconcileState.manualTaxTotal = false;
+    pendingReconcileState.embeddedTaxNote = 0;
+    pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
+  } else if (field === 'lineAfterTax') {
+    const parsedAfterT = parseFloat(val);
+    const cleanAfterT = (!isNaN(parsedAfterT) && parsedAfterT >= 0) ? Number(parsedAfterT.toFixed(2)) : 0;
+    const preTot = Number((cleanAfterT / 1.15).toFixed(2));
+    row.manualLineTotal = preTot;
+    row.rowTax = Number(Math.max(0, cleanAfterT - preTot).toFixed(2));
+    if ((Number(row.qty) || 0) > 0) {
+      const rowDisc = Math.max(0, Number(row.discount || 0));
+      const rowFee = Math.max(0, Number(row.extraFee || 0));
+      row.unitCost = Math.max(0, Number(((preTot + rowDisc - rowFee) / Number(row.qty)).toFixed(4)));
+    }
+    pendingReconcileState.manualTaxTotal = false;
+    pendingReconcileState.embeddedTaxNote = 0;
+    pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
   } else if (field === 'unit') row.unit = String(val || 'كجم').trim();
   else if (field === 'invoiceName') {
     const cleanV = String(val || '');
@@ -11819,6 +12035,7 @@ function updateReconcileTaxAmount(val) {
   if (!pendingReconcileState) return;
   const parsed = parseFloat(val);
   pendingReconcileState.taxAmount = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  pendingReconcileState.manualTaxTotal = true;
   pendingReconcileState.embeddedTaxNote = 0;
   refreshReconcileSummaryDom();
 }
@@ -11842,13 +12059,20 @@ function renderGeminiReconcileItems() {
   let routedCount = 0;
   let totalAmount = 0;
   let newSeqOffset = 0;
+  const isTaxMode = pendingReconcileState.invoiceTaxMode !== 'simplified';
   const baseNextCodeMatch = String(generateNextRawMaterialCode()).match(/(\d+)/);
   const baseNextCodeNum = baseNextCodeMatch ? Number(baseNextCodeMatch[1]) : (inv.length + 1);
+
+  syncReconcileTaxModeUI();
 
   container.innerHTML = pendingReconcileState.items.map((row, idx) => {
     const rowDisc = Math.max(0, Number(row.discount || 0));
     const rowFee = Math.max(0, Number(row.extraFee || 0));
     const lineTotal = getReconcileRowTotal(row);
+    const rowTax = getReconcileRowTax(row);
+    const afterTaxTotal = getReconcileRowAfterTaxTotal(row);
+    const qtyNum = Number(row.qty) || 0;
+    const unitCostAfterTax = qtyNum > 0 ? Number((afterTaxTotal / qtyNum).toFixed(2)) : Number(((Number(row.unitCost) || 0) * (isTaxMode ? 1.15 : 1)).toFixed(2));
     totalAmount += lineTotal;
 
     const targetItem = (row.resolution === 'merge' && row.targetId) ? inv.find(i => i.id === row.targetId) : null;
@@ -11877,22 +12101,36 @@ function renderGeminiReconcileItems() {
 
     const stockMathHtml = targetItem
       ? '<span class="text-emerald-900 font-bold">سيُضاف إلى رصيد (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>'
-      : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong> (ويمكنك تحويل رصيده لاحقاً من المخزن متى شئت)</span>';
+      : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong></span>';
 
-    return (
-      '<div id="reconcile-row-' + idx + '" class="' + cardClasses + '">' +
-        '<div class="flex items-center justify-between flex-wrap gap-2">' +
-          '<div class="flex items-center flex-wrap gap-2 flex-1 min-w-[200px]">' +
-            '<span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-[11px] font-mono font-black flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-black shrink-0">كود: ' + escapeHtmlSafe(previewErpCode) + '</span>' +
-            '<input type="text" value="' + safeAttr(row.finalNewName || row.invoiceName) + '" oninput="updateReconcileItemField(' + idx + ', \'invoiceName\', this.value, true)" placeholder="اسم الصنف في الفاتورة والمخزن *" class="flex-1 min-w-[160px] bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-black text-slate-900 focus:outline-none focus:border-indigo-500" />' +
+    const eqHtml = isTaxMode
+      ? 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × قبل الضريبة (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono">' + lineTotal.toFixed(2) + '</strong> + ضريبة (<strong class="font-mono text-amber-800">' + rowTax.toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + afterTaxTotal.toFixed(2) + ' ر.س</strong>'
+      : 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × السعر (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + lineTotal.toFixed(2) + ' ر.س</strong>';
+
+    const fieldsGridHtml = isTaxMode
+      ? ('<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs">' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية / العدد (× السعر):</label>' +
+            '<input type="number" step="any" min="0.001" value="' + row.qty + '" oninput="updateReconcileItemField(' + idx + ', \'qty\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
-          '<div class="flex items-center gap-1.5">' +
-            badgeHtml +
-            '<button type="button" onclick="removeReconcileItemRow(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer" title="حذف هذا البند">🗑️ حذف</button>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">اسم الوحدة / العبوة:</label>' +
+            '<input type="text" list="po-units-datalist" value="' + safeAttr(row.unit) + '" oninput="updateReconcileItemField(' + idx + ', \'unit\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-bold text-center" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-black text-indigo-800 mb-1">السعر قبل الضريبة (للوحدة):</label>' +
+            '<input type="number" step="any" min="0" id="reconcile-row-cost-input-' + idx + '" value="' + row.unitCost + '" oninput="updateReconcileItemField(' + idx + ', \'unitCost\', this.value, true)" class="w-full bg-white border border-indigo-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-indigo-950" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-black text-amber-800 mb-1">ضريبة الصنف 15% (ر.س):</label>' +
+            '<input type="number" step="0.01" min="0" id="reconcile-row-tax-input-' + idx + '" value="' + rowTax.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'rowTax\', this.value, true)" class="w-full bg-amber-50 border border-amber-300 rounded-xl px-2 py-1.5 font-mono font-black text-center text-amber-900" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-black text-emerald-800 mb-1">السعر بعد الضريبة (للوحدة):</label>' +
+            '<input type="number" step="any" min="0" id="reconcile-row-unit-after-input-' + idx + '" value="' + unitCostAfterTax.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'unitCostAfterTax\', this.value, true)" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-2 py-1.5 font-mono font-black text-center text-emerald-950" />' +
           '</div>' +
         '</div>' +
-        '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">كود المورد:</label>' +
             '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" oninput="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-mono font-bold text-slate-700" />' +
@@ -11902,11 +12140,29 @@ function renderGeminiReconcileItems() {
             '<input type="text" value="' + safeAttr(row.englishName || '') + '" oninput="updateReconcileItemField(' + idx + ', \'englishName\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] text-slate-700" />' +
           '</div>' +
           '<div>' +
-            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية:</label>' +
+            '<label class="block text-[10px] font-bold text-rose-600 mb-1">خصم البند (-):</label>' +
+            '<input type="number" step="any" min="0" value="' + rowDisc + '" oninput="updateReconcileItemField(' + idx + ', \'discount\', this.value, true)" class="w-full bg-rose-50/50 border border-rose-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-rose-800" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-cyan-700 mb-1">رسوم البند (+):</label>' +
+            '<input type="number" step="any" min="0" value="' + rowFee + '" oninput="updateReconcileItemField(' + idx + ', \'extraFee\', this.value, true)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
+          '</div>' +
+        '</div>')
+      : ('<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">كود المورد:</label>' +
+            '<input type="text" value="' + safeAttr(row.supplierCode || '') + '" oninput="updateReconcileItemField(' + idx + ', \'supplierCode\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-mono font-bold text-slate-700" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">وصف إضافي / EN:</label>' +
+            '<input type="text" value="' + safeAttr(row.englishName || '') + '" oninput="updateReconcileItemField(' + idx + ', \'englishName\', this.value, true)" placeholder="اختياري" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] text-slate-700" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الكمية / العدد (× السعر):</label>' +
             '<input type="number" step="any" min="0.001" value="' + row.qty + '" oninput="updateReconcileItemField(' + idx + ', \'qty\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
           '<div>' +
-            '<label class="block text-[10px] font-bold text-slate-500 mb-1">الوحدة:</label>' +
+            '<label class="block text-[10px] font-bold text-slate-500 mb-1">اسم الوحدة / العبوة:</label>' +
             '<input type="text" list="po-units-datalist" value="' + safeAttr(row.unit) + '" oninput="updateReconcileItemField(' + idx + ', \'unit\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-bold text-center" />' +
           '</div>' +
           '<div>' +
@@ -11921,7 +12177,37 @@ function renderGeminiReconcileItems() {
             '<label class="block text-[10px] font-bold text-cyan-700 mb-1">رسوم (+):</label>' +
             '<input type="number" step="any" min="0" value="' + rowFee + '" oninput="updateReconcileItemField(' + idx + ', \'extraFee\', this.value, true)" class="w-full bg-cyan-50/50 border border-cyan-200 rounded-xl px-2 py-1.5 font-mono font-bold text-center text-cyan-900" />' +
           '</div>' +
+        '</div>');
+
+    const footerTotalsHtml = isTaxMode
+      ? ('<div class="flex items-center gap-2 flex-wrap">' +
+          '<label for="reconcile-row-total-input-' + idx + '" class="text-[10px] font-black text-indigo-900">قبل الضريبة:</label>' +
+          '<input type="number" step="0.01" min="0" id="reconcile-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'lineTotal\', this.value, true)" class="w-24 bg-indigo-50 border border-indigo-300 rounded-lg px-2 py-1 font-mono font-black text-indigo-950 text-center focus:outline-none focus:border-indigo-500" />' +
+          '<label for="reconcile-row-after-tax-input-' + idx + '" class="text-[10px] font-black text-emerald-900">💰 الإجمالي بعد الضريبة:</label>' +
+          '<input type="number" step="0.01" min="0" id="reconcile-row-after-tax-input-' + idx + '" value="' + afterTaxTotal.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'lineAfterTax\', this.value, true)" class="w-24 bg-emerald-50 border-2 border-emerald-400 rounded-lg px-2 py-1 font-mono font-black text-emerald-950 text-center focus:outline-none focus:border-emerald-600" />' +
+          '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-600 text-[10px]">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+        '</div>')
+      : ('<div class="flex items-center gap-2 flex-wrap">' +
+          '<label for="reconcile-row-total-input-' + idx + '" class="text-[10px] font-black text-emerald-900">💰 السعر الإجمالي للخامة:</label>' +
+          '<input type="number" step="0.01" min="0" id="reconcile-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'lineTotal\', this.value, true)" class="w-24 bg-emerald-50 border-2 border-emerald-400 rounded-lg px-2 py-1 font-mono font-black text-emerald-950 text-center focus:outline-none focus:border-emerald-600" />' +
+          '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-700 text-[10px]">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+        '</div>');
+
+    return (
+      '<div id="reconcile-row-' + idx + '" class="' + cardClasses + '">' +
+        '<div class="flex items-center justify-between flex-wrap gap-2">' +
+          '<div class="flex items-center flex-wrap gap-2 flex-1 min-w-[200px]">' +
+            '<span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-[11px] font-mono font-black flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-black shrink-0">كود: ' + escapeHtmlSafe(previewErpCode) + '</span>' +
+            '<input type="text" id="reconcile-row-name-' + idx + '" value="' + safeAttr(row.finalNewName || row.invoiceName) + '" oninput="updateReconcileItemField(' + idx + ', \'invoiceName\', this.value, true)" placeholder="اسم الصنف في الفاتورة والمخزن *" class="flex-1 min-w-[160px] bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-black text-slate-900 focus:outline-none focus:border-indigo-500" />' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            badgeHtml +
+            '<button type="button" onclick="resetReconcileItemRow(' + idx + ')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold transition cursor-pointer" title="مسح السطر وإعادة كتابته من الأول">🔄 مسح السطر</button>' +
+            '<button type="button" onclick="removeReconcileItemRow(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition cursor-pointer" title="حذف هذا البند">🗑️ حذف</button>' +
+          '</div>' +
         '</div>' +
+        fieldsGridHtml +
         '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">' +
           '<div class="flex-1">' +
             '<label class="block text-[10px] font-black text-indigo-900 mb-1">🎯 توجيه هذا البند لرصيد خامة موجودة عندك (أو اتركه كصنف جديد بدون توجيه):</label>' +
@@ -11932,20 +12218,23 @@ function renderGeminiReconcileItems() {
           quickRouteBtn +
         '</div>' +
         '<div class="flex items-center justify-between flex-wrap gap-2 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">' +
-          '<div id="reconcile-stock-math-' + idx + '">' + stockMathHtml + '</div>' +
-          '<div class="flex items-center gap-2 flex-wrap">' +
-            '<label for="reconcile-row-total-input-' + idx + '" class="text-[10px] font-black text-emerald-900">💰 السعر الإجمالي للخامة:</label>' +
-            '<input type="number" step="0.01" min="0" id="reconcile-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'lineTotal\', this.value, true)" class="w-24 bg-emerald-50 border-2 border-emerald-400 rounded-lg px-2 py-1 font-mono font-black text-emerald-950 text-center focus:outline-none focus:border-emerald-600" />' +
-            '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-700 text-[10px]">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+          '<div class="flex flex-col gap-0.5">' +
+            '<div id="reconcile-stock-math-' + idx + '">' + stockMathHtml + '</div>' +
+            '<div id="reconcile-row-equation-' + idx + '" class="text-[10px] text-slate-600">' + eqHtml + '</div>' +
           '</div>' +
+          footerTotalsHtml +
         '</div>' +
       '</div>'
     );
   }).join('');
 
   if (alertBanner) {
-    alertBanner.className = 'rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5 bg-indigo-50 border border-indigo-200 text-indigo-950';
-    alertBanner.innerHTML = '<i class="fa-solid fa-sliders text-base text-indigo-600"></i><span>التحرير الحر مفعّل: عدّل أي بند أو سعر أو اسم مورد أو الرقم النهائي للفاتورة مباشرة، واختر تحت كل بند هل ينزل كصنف جديد أو يتوجه لرصيد خامة موجودة بدون أي قيود.</span>';
+    alertBanner.className = isTaxMode
+      ? 'rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5 bg-amber-50 border border-amber-300 text-amber-950'
+      : 'rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5 bg-cyan-50 border border-cyan-200 text-cyan-950';
+    alertBanner.innerHTML = isTaxMode
+      ? '<i class="fa-solid fa-file-invoice-dollar text-base text-amber-600"></i><span>وضع <strong>الفاتورة الضريبية (15%)</strong>: ظاهر أمامك السعر قبل الضريبة + الضريبة + السعر بعد الضريبة لكل خامة، ويمكنك تعديل أي خانة أو مسح السطر وإعادته أو التحويل لوضع الفاتورة المبسطة.</span>'
+      : '<i class="fa-solid fa-receipt text-base text-cyan-600"></i><span>وضع <strong>الفاتورة المبسطة</strong>: الخامة والكمية والوحدة والسعر النهائي بدون خانات الضريبة، ويمكنك التبديل لوضع الفاتورة الضريبية بأي ضغطة.</span>';
     alertBanner.classList.remove('hidden');
   }
 
@@ -12092,6 +12381,9 @@ function commitGeminiReconciledInvoice() {
           unitCost: cost,
           discount: rowDisc,
           extraFee: rowFee,
+          rowTax: getReconcileRowTax(row),
+          lineAfterTax: getReconcileRowAfterTaxTotal(row),
+          unitCostAfterTax: qty > 0 ? Number((getReconcileRowAfterTaxTotal(row) / qty).toFixed(4)) : 0,
           lineTotal: rowTotal
         });
         return;
@@ -12157,6 +12449,9 @@ function commitGeminiReconciledInvoice() {
       unitCost: cost,
       discount: rowDisc,
       extraFee: rowFee,
+      rowTax: getReconcileRowTax(row),
+      lineAfterTax: getReconcileRowAfterTaxTotal(row),
+      unitCostAfterTax: qty > 0 ? Number((getReconcileRowAfterTaxTotal(row) / qty).toFixed(4)) : 0,
       lineTotal: rowTotal
     });
   });
@@ -12230,6 +12525,7 @@ function commitGeminiReconciledInvoice() {
     discountAmount: cleanDisc,
     extraFees: cleanFee,
     taxAmount: cleanTax,
+    invoiceTaxMode: pendingReconcileState.invoiceTaxMode || 'tax_invoice',
     amount: grandTotal,
     type: finalPayType,
     paidCashAtPurchase: paidCashAtPurchase,
@@ -12247,6 +12543,7 @@ function commitGeminiReconciledInvoice() {
     discountAmount: cleanDisc,
     extraFees: cleanFee,
     taxAmount: cleanTax,
+    invoiceTaxMode: pendingReconcileState.invoiceTaxMode || 'tax_invoice',
     amount: grandTotal,
     itemsCount: itemsDetailForPo.length,
     items: itemsDetailForPo,
@@ -12840,7 +13137,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         const vatIdx = headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل/i.test(h));
         const inclIdx = headerCols.findIndex(h => !/غير\s*شامل|بدون\s*ضريب|قبل/i.test(h) && /شامل|بعد\s*(?:ال)?ضريب|بالضريب|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
         const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
-        const pIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && idx !== discIdx && idx !== feeIdx && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
+        const pPreIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && idx !== discIdx && idx !== feeIdx && /قبل|بدون|غير\s*شامل|excl|before/i.test(h) && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
+        const pIdx = pPreIdx !== -1 ? pPreIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && idx !== discIdx && idx !== feeIdx && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
         if (qIdx !== -1 && getMappedCell(qIdx) !== null && numParse(getMappedCell(qIdx)) !== null) {
           qty = numParse(getMappedCell(qIdx));
           usedHeaderNums = true;
@@ -13072,11 +13370,14 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
     detectedDept = preferredDept;
   }
 
+  const hasTaxSignal = (taxAmount > 0) || items.some(it => (it.taxAmount || 0) > 0) || /فاتور[ةه]\s*ضريبي[ةه](?!\s*مبسطة)|ضريب[ةه]\s*(?:ال)?قيم[ةه]\s*(?:ال)?مضاف[ةه]|المبلغ\s*الخاضع\s*للضريب|15\s*[%٪]|[%٪]\s*15|\bVAT\b/i.test(text);
+
   return {
     docType: defaultType,
     deptId: detectedDept,
     person: supplier,
     invoiceNumber: invoiceNumber,
+    invoiceTaxMode: hasTaxSignal ? 'tax_invoice' : 'simplified',
     taxAmount: taxAmount,
     discountTotal: discountTotal,
     extraFeesTotal: extraFeesTotal,
@@ -19030,6 +19331,17 @@ function applyTextToPurchaseInvoice(rawText) {
   } else if (poParsedTot > 0 && Math.abs(poSubSum - poParsedTot) <= 1) {
     poTaxToAdd = 0;
   }
+  window.poInvoiceTaxMode = (parsed.invoiceTaxMode === 'tax_invoice' || poTaxToAdd > 0) ? 'tax_invoice' : 'simplified';
+  window.poManualTaxTotal = false;
+  if (window.poInvoiceTaxMode === 'tax_invoice' && poTaxToAdd > 0 && poSubSum > 0) {
+    poModalItems.forEach((it, idx) => {
+      const pRowTax = Number((parsed.items[idx] && parsed.items[idx].taxAmount) || 0);
+      const pre = getPoItemLineTotal(it);
+      it.rowTax = pRowTax > 0 ? Number(pRowTax.toFixed(2)) : Number((pre * (poTaxToAdd / poSubSum)).toFixed(2));
+    });
+  } else {
+    poModalItems.forEach(it => { it.rowTax = 0; });
+  }
   const taxInput = document.getElementById('new-po-tax-amount');
   if (taxInput) taxInput.value = Math.max(0, poTaxToAdd).toFixed(2);
   window.lastPoRawGeminiText = rawText;
@@ -19088,7 +19400,8 @@ function openAddPurchaseModal(prefillDest) {
   window.lastPoRawGeminiText = '';
   window.lastPoOriginalShape = null;
   window.poManualGrandTotal = null;
-  window.poManualGrandTotal = null;
+  window.poManualTaxTotal = false;
+  window.poInvoiceTaxMode = 'tax_invoice';
   const resetTotalBtn = document.getElementById('btn-po-reset-total');
   if (resetTotalBtn) resetTotalBtn.classList.add('hidden');
   const submitLbl = document.getElementById('po-submit-btn-label');
@@ -19096,7 +19409,7 @@ function openAddPurchaseModal(prefillDest) {
 
   // Start with 1 clean item row
   poModalItems = [
-    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, targetId: '', total: 0 }
+    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, rowTax: 0, targetId: '', total: 0 }
   ];
 
   populatePoDatalist();
@@ -19241,9 +19554,115 @@ function onPurchaseDestinationChange(dest) {
   renderPoItemRows();
 }
 
+function syncPoTaxModeUI() {
+  const mode = window.poInvoiceTaxMode === 'simplified' ? 'simplified' : 'tax_invoice';
+  const btnTax = document.getElementById('btn-po-mode-tax');
+  const btnSim = document.getElementById('btn-po-mode-simplified');
+  const vatBox = document.getElementById('po-vat-controls-box');
+  if (btnTax) {
+    btnTax.className = 'px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer ' +
+      (mode === 'tax_invoice' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-slate-50');
+  }
+  if (btnSim) {
+    btnSim.className = 'px-3 py-2 rounded-xl font-black transition flex items-center justify-center gap-1.5 cursor-pointer ' +
+      (mode === 'simplified' ? 'bg-cyan-600 text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-slate-50');
+  }
+  if (vatBox) vatBox.classList.toggle('hidden', mode === 'simplified');
+}
+
+function setPoInvoiceTaxMode(mode) {
+  window.poInvoiceTaxMode = mode === 'simplified' ? 'simplified' : 'tax_invoice';
+  const taxEl = document.getElementById('new-po-tax-amount');
+  if (window.poInvoiceTaxMode === 'simplified') {
+    window.poManualTaxTotal = false;
+    poModalItems.forEach(it => { if (it) it.rowTax = 0; });
+    if (taxEl) taxEl.value = '0.00';
+  } else {
+    let sumVat = 0;
+    poModalItems.forEach(it => {
+      if (!it) return;
+      if ((Number(it.rowTax) || 0) <= 0) {
+        it.rowTax = Number((getPoItemLineTotal(it) * 0.15).toFixed(2));
+      }
+      sumVat += Number(it.rowTax || 0);
+    });
+    if (taxEl && (parseFloat(taxEl.value || 0) || 0) <= 0 && sumVat > 0) {
+      taxEl.value = sumVat.toFixed(2);
+    }
+  }
+  syncPoTaxModeUI();
+  renderPoItemRows();
+}
+
+function resetPoItemRow(idx) {
+  if (!poModalItems[idx]) return;
+  poModalItems[idx] = {
+    supplierCode: '',
+    name: '',
+    englishName: '',
+    qty: 1,
+    unit: 'كجم',
+    unitCost: 0,
+    discount: 0,
+    extraFee: 0,
+    rowTax: 0,
+    manualLineTotal: null,
+    targetId: '',
+    total: 0
+  };
+  if (window.poInvoiceTaxMode !== 'simplified' && !window.poManualTaxTotal) {
+    const taxEl = document.getElementById('new-po-tax-amount');
+    if (taxEl) taxEl.value = poModalItems.reduce((s, r) => s + getPoItemRowTax(r), 0).toFixed(2);
+  }
+  renderPoItemRows();
+  const tr = document.getElementById('po-items-tbody')?.children[idx];
+  const nameInput = tr ? tr.querySelector('input[list="po-raw-materials-datalist"]') : null;
+  if (nameInput) nameInput.focus();
+}
+
+function getPoItemRowTax(item) {
+  if (!item || window.poInvoiceTaxMode === 'simplified') return 0;
+  return Math.max(0, Number(Number(item.rowTax || 0).toFixed(2)));
+}
+
+function getPoItemAfterTaxTotal(item) {
+  return Number((getPoItemLineTotal(item) + getPoItemRowTax(item)).toFixed(2));
+}
+
 function renderPoItemRows() {
   const tbody = document.getElementById('po-items-tbody');
+  const thead = document.getElementById('po-items-thead');
   if (!tbody) return;
+  const isTaxMode = window.poInvoiceTaxMode !== 'simplified';
+  syncPoTaxModeUI();
+
+  if (thead) {
+    thead.innerHTML = isTaxMode
+      ? ('<tr>' +
+          '<th class="py-2 px-2 text-center min-w-[110px]">كود النظام / المورد</th>' +
+          '<th class="py-2 px-2.5 min-w-[195px]">اسم الخامة / الصنف * (+ توجيه)</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[75px]">الكمية / العدد *</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[75px]">الوحدة</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[85px]">قبل الضريبة (وحدة)</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[95px]">الإجمالي قبل الضريبة</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[80px]">ضريبة 15% (ر.س)</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[85px]">بعد الضريبة (وحدة)</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[100px]">الإجمالي بعد الضريبة</th>' +
+          '<th class="py-2 px-1.5 text-center min-w-[70px]">إعادة / حذف</th>' +
+        '</tr>')
+      : ('<tr>' +
+          '<th class="py-2 px-2 text-center min-w-[115px]">كود النظام / كود الفاتورة</th>' +
+          '<th class="py-2 px-3 min-w-[200px]">اسم الخامة / الصنف * (+ الوصف)</th>' +
+          '<th class="py-2 px-2 text-center min-w-[85px]">الكمية / العدد *</th>' +
+          '<th class="py-2 px-2 text-center min-w-[80px]">اسم الوحدة</th>' +
+          '<th class="py-2 px-2 text-center min-w-[95px]">سعر الوحدة (ر.س)</th>' +
+          '<th class="py-2 px-2 text-center min-w-[75px]">خصم (-)</th>' +
+          '<th class="py-2 px-2 text-center min-w-[80px]">رسوم (+)</th>' +
+          '<th class="py-2 px-3 text-center min-w-[115px]">السعر الإجمالي للخامة</th>' +
+          '<th class="py-2 px-2 text-center min-w-[70px]">إعادة / حذف</th>' +
+        '</tr>');
+  }
+
   let newCodeSeq = 0;
   const baseCodeMatch = String(generateNextRawMaterialCode()).match(/(\d+)/);
   const baseCodeNum = baseCodeMatch ? Number(baseCodeMatch[1]) : ((appState.inventory || []).length + 1);
@@ -19254,6 +19673,9 @@ function renderPoItemRows() {
     const discount = Math.max(0, parseFloat(item.discount) || 0);
     const extraFee = Math.max(0, parseFloat(item.extraFee) || 0);
     const lineTotal = getPoItemLineTotal(item);
+    const rowTax = getPoItemRowTax(item);
+    const afterTaxTotal = getPoItemAfterTaxTotal(item);
+    const unitCostAfterTax = qty > 0 ? Number((afterTaxTotal / qty).toFixed(2)) : Number((unitCost * (isTaxMode ? 1.15 : 1)).toFixed(2));
     item.total = lineTotal;
 
     // Check if explicitly routed or matched to show current stock helper badge & ERP code
@@ -19291,36 +19713,33 @@ function renderPoItemRows() {
         '</select>'
       : '';
 
-    return (
-      '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
-        '<td class="py-2 px-2 text-center">' +
-          '<div class="text-[10px] font-mono font-black text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-md px-1.5 py-0.5 mb-1">' + escapeHtmlSafe(erpCodePreview) + '</div>' +
-          '<input type="text" value="' + safeAttr(item.supplierCode || '') + '" oninput="onPoItemSupplierCodeChange(' + idx + ', this.value)" placeholder="كود المورد" class="w-24 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-[10px] text-center font-mono text-slate-700" />' +
+    const actionsCellHtml =
+      '<td class="py-2.5 px-1.5 text-center">' +
+        '<div class="inline-flex items-center gap-1">' +
+          '<button type="button" onclick="resetPoItemRow(' + idx + ')" class="text-amber-700 hover:bg-amber-50 border border-amber-200 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer" title="مسح السطر وإعادة كتابته من الأول"><i class="fa-solid fa-rotate-left text-xs"></i></button>' +
+          '<button type="button" onclick="removePoItemRow(' + idx + ')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer" title="حذف السطر"><i class="fa-solid fa-trash-can text-xs"></i></button>' +
+        '</div>' +
+      '</td>';
+
+    const priceColsHtml = isTaxMode
+      ? ('<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="any" min="0" id="po-row-cost-input-' + idx + '" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" oninput="onPoItemCostChange(' + idx + ', this.value)" placeholder="قبل الضريبة" class="w-20 bg-white border border-indigo-300 rounded-lg px-1.5 py-1.5 text-xs text-center text-indigo-950 font-bold font-mono focus:border-indigo-500">' +
         '</td>' +
-        '<td class="py-2.5 px-3">' +
-          '<input type="text" list="po-raw-materials-datalist" value="' + safeAttr(item.name) + '" ' +
-            'onchange="onPoItemNameChange(' + idx + ', this.value)" ' +
-            'oninput="onPoItemNameInput(' + idx + ', this.value)" ' +
-            'placeholder="اكتب أو اختر اسم الصنف *" ' +
-            'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
-          '<input type="text" value="' + safeAttr(item.englishName || '') + '" oninput="onPoItemEnglishNameChange(' + idx + ', this.value)" placeholder="الاسم الإنجليزي / وصف إضافي (اختياري)" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-600">' +
-          targetSelectHtml +
-          stockBadge +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="0.01" min="0" id="po-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="onPoItemLineTotalChange(' + idx + ', this.value)" class="w-22 bg-indigo-50 border border-indigo-300 rounded-lg px-1.5 py-1.5 text-xs text-center text-indigo-950 font-black font-mono">' +
+          '<div class="po-row-total font-bold font-mono text-indigo-800 text-[10px] mt-0.5">' + lineTotal.toFixed(2) + ' ر.س</div>' +
         '</td>' +
-        '<td class="py-2.5 px-2 text-center">' +
-          '<input type="number" step="any" min="0.01" value="' + (item.qty !== undefined ? item.qty : '') + '" ' +
-            'oninput="onPoItemQtyChange(' + idx + ', this.value)" ' +
-            'placeholder="الكمية" ' +
-            'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="0.01" min="0" id="po-row-tax-input-' + idx + '" value="' + rowTax.toFixed(2) + '" oninput="onPoItemRowTaxChange(' + idx + ', this.value)" class="w-20 bg-amber-50 border border-amber-300 rounded-lg px-1.5 py-1.5 text-xs text-center text-amber-900 font-black font-mono">' +
         '</td>' +
-        '<td class="py-2.5 px-2 text-center">' +
-          '<input type="text" list="po-units-datalist" value="' + safeAttr(item.unit || 'كجم') + '" oninput="onPoItemUnitChange(' + idx + ', this.value)" onchange="onPoItemUnitChange(' + idx + ', this.value)" placeholder="الوحدة" class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold text-slate-800 focus:border-cyan-500">' +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="any" min="0" id="po-row-unit-after-input-' + idx + '" value="' + unitCostAfterTax.toFixed(2) + '" oninput="onPoItemUnitAfterTaxChange(' + idx + ', this.value)" class="w-20 bg-emerald-50 border border-emerald-300 rounded-lg px-1.5 py-1.5 text-xs text-center text-emerald-950 font-bold font-mono">' +
         '</td>' +
-        '<td class="py-2.5 px-2 text-center">' +
-          '<input type="number" step="any" min="0" id="po-row-cost-input-' + idx + '" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
-            'oninput="onPoItemCostChange(' + idx + ', this.value)" ' +
-            'placeholder="السعر" ' +
-            'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="0.01" min="0" id="po-row-after-input-' + idx + '" value="' + afterTaxTotal.toFixed(2) + '" oninput="onPoItemAfterTaxTotalChange(' + idx + ', this.value)" class="w-24 bg-emerald-50 border-2 border-emerald-400 rounded-lg px-1.5 py-1.5 text-xs text-center text-emerald-950 font-black font-mono">' +
+        '</td>')
+      : ('<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="any" min="0" id="po-row-cost-input-' + idx + '" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" oninput="onPoItemCostChange(' + idx + ', this.value)" placeholder="السعر" class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
           '<input type="number" step="any" min="0" value="' + discount + '" oninput="onPoItemDiscountChange(' + idx + ', this.value)" class="w-16 bg-rose-50/50 border border-rose-200 rounded-lg px-1.5 py-1.5 text-[11px] text-center text-rose-800 font-bold font-mono">' +
@@ -19331,12 +19750,35 @@ function renderPoItemRows() {
         '<td class="py-2.5 px-2 text-center">' +
           '<input type="number" step="0.01" min="0" id="po-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="onPoItemLineTotalChange(' + idx + ', this.value)" class="w-24 bg-emerald-50 border-2 border-emerald-300 rounded-lg px-2 py-1.5 text-xs text-center text-emerald-950 font-black font-mono focus:border-emerald-500">' +
           '<div class="po-row-total font-bold font-mono text-cyan-800 text-[10px] mt-0.5">' + lineTotal.toFixed(2) + ' ر.س</div>' +
+        '</td>');
+
+    return (
+      '<tr class="hover:bg-slate-50 transition border-b border-slate-100">' +
+        '<td class="py-2 px-2 text-center">' +
+          '<div class="text-[10px] font-mono font-black text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-md px-1.5 py-0.5 mb-1">' + escapeHtmlSafe(erpCodePreview) + '</div>' +
+          '<input type="text" value="' + safeAttr(item.supplierCode || '') + '" oninput="onPoItemSupplierCodeChange(' + idx + ', this.value)" placeholder="كود المورد" class="w-24 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-[10px] text-center font-mono text-slate-700" />' +
         '</td>' +
-        '<td class="py-2.5 px-2 text-center">' +
-          '<button type="button" onclick="removePoItemRow(' + idx + ')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer mx-auto" title="حذف الخامة">' +
-            '<i class="fa-solid fa-trash-can text-xs"></i>' +
-          '</button>' +
+        '<td class="py-2.5 px-2.5">' +
+          '<input type="text" list="po-raw-materials-datalist" value="' + safeAttr(item.name) + '" ' +
+            'onchange="onPoItemNameChange(' + idx + ', this.value)" ' +
+            'oninput="onPoItemNameInput(' + idx + ', this.value)" ' +
+            'placeholder="اكتب أو اختر اسم الصنف *" ' +
+            'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
+          '<input type="text" value="' + safeAttr(item.englishName || '') + '" oninput="onPoItemEnglishNameChange(' + idx + ', this.value)" placeholder="الاسم الإنجليزي / وصف إضافي (اختياري)" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-600">' +
+          targetSelectHtml +
+          stockBadge +
         '</td>' +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="number" step="any" min="0.01" value="' + (item.qty !== undefined ? item.qty : '') + '" ' +
+            'oninput="onPoItemQtyChange(' + idx + ', this.value)" ' +
+            'placeholder="الكمية" ' +
+            'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
+        '</td>' +
+        '<td class="py-2.5 px-1.5 text-center">' +
+          '<input type="text" list="po-units-datalist" value="' + safeAttr(item.unit || 'كجم') + '" oninput="onPoItemUnitChange(' + idx + ', this.value)" onchange="onPoItemUnitChange(' + idx + ', this.value)" placeholder="الوحدة" class="w-20 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-xs text-center font-bold text-slate-800 focus:border-cyan-500">' +
+        '</td>' +
+        priceColsHtml +
+        actionsCellHtml +
       '</tr>'
     );
   }).join('');
@@ -19416,21 +19858,42 @@ function updatePoRowTotalDom(idx) {
   const tr = document.getElementById('po-items-tbody')?.children[idx];
   const lineTotNum = getPoItemLineTotal(item);
   const lineTot = lineTotNum.toFixed(2);
+  const rowTax = getPoItemRowTax(item);
+  const afterTot = getPoItemAfterTaxTotal(item);
+  const q = parseFloat(item.qty) || 0;
+  const unitAfter = q > 0 ? Number((afterTot / q).toFixed(2)) : Number(((parseFloat(item.unitCost) || 0) * (window.poInvoiceTaxMode !== 'simplified' ? 1.15 : 1)).toFixed(2));
   item.total = Number(lineTot);
   if (tr) {
-    const totalCell = tr.querySelector('.po-row-total') || tr.children[7] || tr.children[4];
+    const totalCell = tr.querySelector('.po-row-total');
     if (totalCell) totalCell.innerText = lineTot + ' ر.س';
   }
   const totInput = document.getElementById('po-row-total-input-' + idx);
   if (totInput && document.activeElement !== totInput) totInput.value = lineTot;
   const costInput = document.getElementById('po-row-cost-input-' + idx);
   if (costInput && document.activeElement !== costInput) costInput.value = Number(Number(item.unitCost || 0).toFixed(4));
+  const taxRowInput = document.getElementById('po-row-tax-input-' + idx);
+  if (taxRowInput && document.activeElement !== taxRowInput) taxRowInput.value = rowTax.toFixed(2);
+  const unitAfterInput = document.getElementById('po-row-unit-after-input-' + idx);
+  if (unitAfterInput && document.activeElement !== unitAfterInput) unitAfterInput.value = unitAfter.toFixed(2);
+  const afterInput = document.getElementById('po-row-after-input-' + idx);
+  if (afterInput && document.activeElement !== afterInput) afterInput.value = afterTot.toFixed(2);
+}
+
+function syncPoHeaderTaxFromRows() {
+  if (window.poInvoiceTaxMode === 'simplified' || window.poManualTaxTotal) return;
+  const taxEl = document.getElementById('new-po-tax-amount');
+  const sumVat = poModalItems.reduce((s, r) => s + getPoItemRowTax(r), 0);
+  if (taxEl && sumVat > 0) taxEl.value = sumVat.toFixed(2);
 }
 
 function onPoItemQtyChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].qty = parseFloat(val) || 0;
   poModalItems[idx].manualLineTotal = null;
+  if (window.poInvoiceTaxMode !== 'simplified' && (Number(poModalItems[idx].rowTax) > 0 || (parseFloat(document.getElementById('new-po-tax-amount')?.value || 0) || 0) > 0)) {
+    poModalItems[idx].rowTax = Number((getPoItemLineTotal(poModalItems[idx]) * 0.15).toFixed(2));
+    syncPoHeaderTaxFromRows();
+  }
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19444,6 +19907,10 @@ function onPoItemCostChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].unitCost = parseFloat(val) || 0;
   poModalItems[idx].manualLineTotal = null;
+  if (window.poInvoiceTaxMode !== 'simplified' && (Number(poModalItems[idx].rowTax) > 0 || (parseFloat(document.getElementById('new-po-tax-amount')?.value || 0) || 0) > 0)) {
+    poModalItems[idx].rowTax = Number((getPoItemLineTotal(poModalItems[idx]) * 0.15).toFixed(2));
+    syncPoHeaderTaxFromRows();
+  }
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19452,6 +19919,10 @@ function onPoItemDiscountChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].discount = Math.max(0, parseFloat(val) || 0);
   poModalItems[idx].manualLineTotal = null;
+  if (window.poInvoiceTaxMode !== 'simplified' && (Number(poModalItems[idx].rowTax) > 0 || (parseFloat(document.getElementById('new-po-tax-amount')?.value || 0) || 0) > 0)) {
+    poModalItems[idx].rowTax = Number((getPoItemLineTotal(poModalItems[idx]) * 0.15).toFixed(2));
+    syncPoHeaderTaxFromRows();
+  }
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19460,6 +19931,10 @@ function onPoItemExtraFeeChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].extraFee = Math.max(0, parseFloat(val) || 0);
   poModalItems[idx].manualLineTotal = null;
+  if (window.poInvoiceTaxMode !== 'simplified' && (Number(poModalItems[idx].rowTax) > 0 || (parseFloat(document.getElementById('new-po-tax-amount')?.value || 0) || 0) > 0)) {
+    poModalItems[idx].rowTax = Number((getPoItemLineTotal(poModalItems[idx]) * 0.15).toFixed(2));
+    syncPoHeaderTaxFromRows();
+  }
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19476,6 +19951,54 @@ function onPoItemLineTotalChange(idx, val) {
     const f = Math.max(0, parseFloat(item.extraFee) || 0);
     item.unitCost = Math.max(0, Number(((cleanTot + d - f) / q).toFixed(4)));
   }
+  if (window.poInvoiceTaxMode !== 'simplified' && (Number(item.rowTax) > 0 || (parseFloat(document.getElementById('new-po-tax-amount')?.value || 0) || 0) > 0)) {
+    item.rowTax = Number((cleanTot * 0.15).toFixed(2));
+    syncPoHeaderTaxFromRows();
+  }
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
+}
+
+function onPoItemRowTaxChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  const parsed = parseFloat(val);
+  poModalItems[idx].rowTax = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  window.poManualTaxTotal = false;
+  syncPoHeaderTaxFromRows();
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
+}
+
+function onPoItemUnitAfterTaxChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  const item = poModalItems[idx];
+  const parsed = parseFloat(val);
+  const cleanAfterU = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(4)) : 0;
+  item.unitCost = Number((cleanAfterU / 1.15).toFixed(4));
+  item.manualLineTotal = null;
+  item.rowTax = Number((getPoItemLineTotal(item) * 0.15).toFixed(2));
+  window.poManualTaxTotal = false;
+  syncPoHeaderTaxFromRows();
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
+}
+
+function onPoItemAfterTaxTotalChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  const item = poModalItems[idx];
+  const parsed = parseFloat(val);
+  const cleanAfterT = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  const preTot = Number((cleanAfterT / 1.15).toFixed(2));
+  item.manualLineTotal = preTot;
+  item.rowTax = Number(Math.max(0, cleanAfterT - preTot).toFixed(2));
+  const q = parseFloat(item.qty) || 0;
+  if (q > 0) {
+    const d = Math.max(0, parseFloat(item.discount) || 0);
+    const f = Math.max(0, parseFloat(item.extraFee) || 0);
+    item.unitCost = Math.max(0, Number(((preTot + d - f) / q).toFixed(4)));
+  }
+  window.poManualTaxTotal = false;
+  syncPoHeaderTaxFromRows();
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19549,16 +20072,24 @@ function resetPoManualGrandTotal() {
 }
 
 function autoCalcPoVat15() {
+  window.poInvoiceTaxMode = 'tax_invoice';
+  window.poManualTaxTotal = false;
   let subtotal = 0;
-  poModalItems.forEach(item => {
-    subtotal += getPoItemLineTotal(item);
+  poModalItems.forEach((item, idx) => {
+    const lt = getPoItemLineTotal(item);
+    subtotal += lt;
+    if (item) {
+      item.rowTax = Number((lt * 0.15).toFixed(2));
+      const taxRowInput = document.getElementById('po-row-tax-input-' + idx);
+      if (taxRowInput) taxRowInput.value = item.rowTax.toFixed(2);
+    }
   });
   const invDisc = Math.max(0, parseFloat(document.getElementById('new-po-discount-amount')?.value || 0) || 0);
   const invFee = Math.max(0, parseFloat(document.getElementById('new-po-extra-fees')?.value || 0) || 0);
   const net = Math.max(0, subtotal - invDisc + invFee);
   const taxEl = document.getElementById('new-po-tax-amount');
   if (taxEl) taxEl.value = (net * 0.15).toFixed(2);
-  recalcPoTotals();
+  renderPoItemRows();
 }
 
 function reversePurchaseStockAndCash(oldPurchase) {
@@ -19628,6 +20159,7 @@ function openEditSavedPurchaseModal(purchaseId) {
     originalRows: Array.isArray(p.originalRows) ? p.originalRows : []
   };
 
+  window.poInvoiceTaxMode = p.invoiceTaxMode || (Number(p.taxAmount || 0) > 0 ? 'tax_invoice' : 'simplified');
   if (Array.isArray(p.itemsDetail) && p.itemsDetail.length > 0) {
     poModalItems = p.itemsDetail.map(it => {
       const invMatch = (appState.inventory || []).find(i =>
@@ -19640,6 +20172,7 @@ function openEditSavedPurchaseModal(purchaseId) {
       const fee = parseFloat(it.extraFee) || 0;
       const rawLineTot = parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total);
       const calcLineTot = Number((((qty * unitCost) - disc) + fee).toFixed(2));
+      const itemRowTax = it.rowTax !== undefined ? Number(Number(it.rowTax).toFixed(2)) : (window.poInvoiceTaxMode === 'tax_invoice' ? Number(((!isNaN(rawLineTot) ? rawLineTot : calcLineTot) * 0.15).toFixed(2)) : 0);
       return {
         erpCode: it.erpCode || '',
         supplierCode: it.supplierCode || '',
@@ -19650,6 +20183,7 @@ function openEditSavedPurchaseModal(purchaseId) {
         unitCost: unitCost,
         discount: disc,
         extraFee: fee,
+        rowTax: itemRowTax,
         manualLineTotal: (!isNaN(rawLineTot) && Math.abs(rawLineTot - calcLineTot) > 0.02) ? Number(rawLineTot.toFixed(2)) : null,
         targetId: invMatch ? invMatch.id : '',
         total: !isNaN(rawLineTot) ? rawLineTot : calcLineTot
@@ -19766,6 +20300,10 @@ function handleSavePurchase(e) {
       const qty = parseFloat(item.qty) || 0;
       const cost = parseFloat(item.unitCost) || 0;
       const rowTotal = getPoItemLineTotal(item);
+      const rowTax = getPoItemRowTax(item);
+      item.rowTax = rowTax;
+      item.lineAfterTax = Number((rowTotal + rowTax).toFixed(2));
+      item.unitCostAfterTax = qty > 0 ? Number((item.lineAfterTax / qty).toFixed(4)) : 0;
       item.lineTotal = rowTotal;
       item.total = rowTotal;
       grandTotal += rowTotal;
@@ -19847,6 +20385,7 @@ function handleSavePurchase(e) {
     discountAmount: cleanDisc,
     extraFees: cleanFee,
     taxAmount: taxAmount,
+    invoiceTaxMode: window.poInvoiceTaxMode || (taxAmount > 0 ? 'tax_invoice' : 'simplified'),
     amount: grandTotal,
     rawGeminiText: window.lastPoRawGeminiText || '',
     type: finalType,
@@ -23299,12 +23838,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V417')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V417', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V418')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V418', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=417').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=418').catch(() => {});
     } catch (e) {}
   });
 }
