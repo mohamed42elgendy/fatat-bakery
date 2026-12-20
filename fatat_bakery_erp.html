@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.16 (تحرير فواتير شامل + توجيه المخزون)
+              V4.17 (تحرير شامل للفاتورة وسعر كل خامة)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.16 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.17 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -4065,7 +4065,7 @@
                   <th class="py-2 px-2 text-center min-w-[95px]">سعر الوحدة (ر.س)</th>
                   <th class="py-2 px-2 text-center min-w-[80px]">خصم (-)</th>
                   <th class="py-2 px-2 text-center min-w-[85px]">رسوم إضافية (+)</th>
-                  <th class="py-2 px-3 text-center min-w-[95px]">الإجمالي</th>
+                  <th class="py-2 px-3 text-center min-w-[115px]">السعر الإجمالي للخامة (تعديل يدوي)</th>
                   <th class="py-2 px-2 text-center w-10">حذف</th>
                 </tr>
               </thead>
@@ -11624,13 +11624,21 @@ function setReconcileItemDecision(idx, resolution, targetId) {
   renderGeminiReconcileItems();
 }
 
+function getReconcileRowTotal(row) {
+  if (!row) return 0;
+  if (row.manualLineTotal !== null && row.manualLineTotal !== undefined && !isNaN(row.manualLineTotal)) {
+    return Math.max(0, Number(Number(row.manualLineTotal).toFixed(2)));
+  }
+  const rowDisc = Math.max(0, Number(row.discount || 0));
+  const rowFee = Math.max(0, Number(row.extraFee || 0));
+  return Math.max(0, Number((((Number(row.qty) || 0) * (Number(row.unitCost) || 0)) - rowDisc + rowFee).toFixed(2)));
+}
+
 function getReconcileNetSubtotal() {
   if (!pendingReconcileState) return 0;
   let totalAmount = 0;
   pendingReconcileState.items.forEach(row => {
-    const rowDisc = Math.max(0, Number(row.discount || 0));
-    const rowFee = Math.max(0, Number(row.extraFee || 0));
-    totalAmount += (((Number(row.qty) || 0) * (Number(row.unitCost) || 0)) - rowDisc) + rowFee;
+    totalAmount += getReconcileRowTotal(row);
   });
   const invDiscEl = document.getElementById('reconcile-discount-amount');
   const invFeeEl = document.getElementById('reconcile-extra-fees');
@@ -11644,9 +11652,13 @@ function refreshReconcileSummaryDom(changedIdx) {
   const inv = appState.inventory || [];
   if (typeof changedIdx === 'number' && pendingReconcileState.items[changedIdx]) {
     const row = pendingReconcileState.items[changedIdx];
-    const lineTot = Number((((row.qty * row.unitCost) - Math.max(0, Number(row.discount || 0))) + Math.max(0, Number(row.extraFee || 0))).toFixed(2));
+    const lineTot = getReconcileRowTotal(row);
     const totEl = document.getElementById('reconcile-row-total-' + changedIdx);
     if (totEl) totEl.textContent = 'إجمالي البند: ' + lineTot.toFixed(2) + ' ر.س';
+    const totInput = document.getElementById('reconcile-row-total-input-' + changedIdx);
+    if (totInput && document.activeElement !== totInput) totInput.value = lineTot.toFixed(2);
+    const costInput = document.getElementById('reconcile-row-cost-input-' + changedIdx);
+    if (costInput && document.activeElement !== costInput) costInput.value = Number(Number(row.unitCost || 0).toFixed(4));
     const mathEl = document.getElementById('reconcile-stock-math-' + changedIdx);
     if (mathEl) {
       const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
@@ -11758,11 +11770,28 @@ function autoCalcReconcileVat15() {
 function updateReconcileItemField(idx, field, val, liveInputOnly) {
   if (!pendingReconcileState || !pendingReconcileState.items[idx]) return;
   const row = pendingReconcileState.items[idx];
-  if (field === 'qty') row.qty = Math.max(0, Number((parseFloat(val) || 0).toFixed(3)));
-  else if (field === 'unitCost') row.unitCost = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
-  else if (field === 'discount') row.discount = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
-  else if (field === 'extraFee') row.extraFee = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
-  else if (field === 'unit') row.unit = String(val || 'كجم').trim();
+  if (field === 'qty') {
+    row.qty = Math.max(0, Number((parseFloat(val) || 0).toFixed(3)));
+    row.manualLineTotal = null;
+  } else if (field === 'unitCost') {
+    row.unitCost = Math.max(0, Number((parseFloat(val) || 0).toFixed(4)));
+    row.manualLineTotal = null;
+  } else if (field === 'discount') {
+    row.discount = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
+    row.manualLineTotal = null;
+  } else if (field === 'extraFee') {
+    row.extraFee = Math.max(0, Number((parseFloat(val) || 0).toFixed(2)));
+    row.manualLineTotal = null;
+  } else if (field === 'lineTotal') {
+    const parsedTot = parseFloat(val);
+    const cleanTot = (!isNaN(parsedTot) && parsedTot >= 0) ? Number(parsedTot.toFixed(2)) : 0;
+    row.manualLineTotal = cleanTot;
+    if ((Number(row.qty) || 0) > 0) {
+      const rowDisc = Math.max(0, Number(row.discount || 0));
+      const rowFee = Math.max(0, Number(row.extraFee || 0));
+      row.unitCost = Math.max(0, Number(((cleanTot + rowDisc - rowFee) / Number(row.qty)).toFixed(4)));
+    }
+  } else if (field === 'unit') row.unit = String(val || 'كجم').trim();
   else if (field === 'invoiceName') {
     const cleanV = String(val || '');
     row.invoiceName = cleanV;
@@ -11819,7 +11848,7 @@ function renderGeminiReconcileItems() {
   container.innerHTML = pendingReconcileState.items.map((row, idx) => {
     const rowDisc = Math.max(0, Number(row.discount || 0));
     const rowFee = Math.max(0, Number(row.extraFee || 0));
-    const lineTotal = Number((((row.qty * row.unitCost) - rowDisc) + rowFee).toFixed(2));
+    const lineTotal = getReconcileRowTotal(row);
     totalAmount += lineTotal;
 
     const targetItem = (row.resolution === 'merge' && row.targetId) ? inv.find(i => i.id === row.targetId) : null;
@@ -11882,7 +11911,7 @@ function renderGeminiReconcileItems() {
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-slate-500 mb-1">سعر الوحدة:</label>' +
-            '<input type="number" step="any" min="0" value="' + row.unitCost + '" oninput="updateReconcileItemField(' + idx + ', \'unitCost\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
+            '<input type="number" step="any" min="0" id="reconcile-row-cost-input-' + idx + '" value="' + row.unitCost + '" oninput="updateReconcileItemField(' + idx + ', \'unitCost\', this.value, true)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center" />' +
           '</div>' +
           '<div>' +
             '<label class="block text-[10px] font-bold text-rose-600 mb-1">خصم (-):</label>' +
@@ -11904,7 +11933,11 @@ function renderGeminiReconcileItems() {
         '</div>' +
         '<div class="flex items-center justify-between flex-wrap gap-2 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">' +
           '<div id="reconcile-stock-math-' + idx + '">' + stockMathHtml + '</div>' +
-          '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-900">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<label for="reconcile-row-total-input-' + idx + '" class="text-[10px] font-black text-emerald-900">💰 السعر الإجمالي للخامة:</label>' +
+            '<input type="number" step="0.01" min="0" id="reconcile-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="updateReconcileItemField(' + idx + ', \'lineTotal\', this.value, true)" class="w-24 bg-emerald-50 border-2 border-emerald-400 rounded-lg px-2 py-1 font-mono font-black text-emerald-950 text-center focus:outline-none focus:border-emerald-600" />' +
+            '<span id="reconcile-row-total-' + idx + '" class="font-mono font-black text-slate-700 text-[10px]">إجمالي البند: ' + lineTotal.toFixed(2) + ' ر.س</span>' +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -11995,10 +12028,10 @@ function commitGeminiReconciledInvoice() {
 
   validRows.forEach(row => {
     const qty = Number((Number(row.qty) || 0).toFixed(3));
-    const cost = Number((Number(row.unitCost) || 0).toFixed(2));
+    const cost = Number((Number(row.unitCost) || 0).toFixed(4));
     const rowDisc = Math.max(0, Number((Number(row.discount) || 0).toFixed(2)));
     const rowFee = Math.max(0, Number((Number(row.extraFee) || 0).toFixed(2)));
-    const rowTotal = Number((((qty * cost) - rowDisc) + rowFee).toFixed(2));
+    const rowTotal = getReconcileRowTotal(row);
     grandTotal += rowTotal;
 
     if (row.resolution === 'merge' && row.targetId) {
@@ -12391,7 +12424,13 @@ function openGeminiArchiveViewer(recordId) {
     ? '<div class="text-[10px] text-amber-800 font-bold mt-0.5">قبل الضريبة: ' + Number(rec.subtotal || (totalAmt - Number(rec.taxAmount || 0))).toFixed(2) + ' + الضريبة: ' + Number(rec.taxAmount || 0).toFixed(2) + '</div>'
     : '';
 
+  const hasSavedPoForEdit = !isSalesRec && getActiveSessionRole() !== 'owner' && (appState.purchases || []).some(p => p.id === rec.id);
+  const editArchivePoBtn = hasSavedPoForEdit
+    ? '<div class="flex justify-end"><button type="button" onclick="closeGeminiArchiveViewer(); openEditSavedPurchaseModal(\'' + safeAttr(rec.id) + '\');" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-black flex items-center gap-1.5 transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i><span>✏️ تعديل هذه الفاتورة وأسعارها وكمياتها بالكامل</span></button></div>'
+    : '';
+
   bodyEl.innerHTML =
+    editArchivePoBtn +
     '<div class="grid grid-cols-3 gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">رقم السند</div><div class="font-mono font-black text-emerald-950">' + escapeHtmlSafe(rec.id) + '</div></div>' +
       '<div><div class="text-[10px] text-emerald-700 font-bold">عدد الأصناف</div><div class="font-mono font-black text-emerald-950">' + changes.length + '</div></div>' +
@@ -19214,7 +19253,7 @@ function renderPoItemRows() {
     const unitCost = parseFloat(item.unitCost) || 0;
     const discount = Math.max(0, parseFloat(item.discount) || 0);
     const extraFee = Math.max(0, parseFloat(item.extraFee) || 0);
-    const lineTotal = Number((((qty * unitCost) - discount) + extraFee).toFixed(2));
+    const lineTotal = getPoItemLineTotal(item);
     item.total = lineTotal;
 
     // Check if explicitly routed or matched to show current stock helper badge & ERP code
@@ -19278,7 +19317,7 @@ function renderPoItemRows() {
           '<input type="text" list="po-units-datalist" value="' + safeAttr(item.unit || 'كجم') + '" oninput="onPoItemUnitChange(' + idx + ', this.value)" onchange="onPoItemUnitChange(' + idx + ', this.value)" placeholder="الوحدة" class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold text-slate-800 focus:border-cyan-500">' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
-          '<input type="number" step="any" min="0" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
+          '<input type="number" step="any" min="0" id="po-row-cost-input-' + idx + '" value="' + (item.unitCost !== undefined ? item.unitCost : '') + '" ' +
             'oninput="onPoItemCostChange(' + idx + ', this.value)" ' +
             'placeholder="السعر" ' +
             'class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900 font-bold font-mono focus:border-cyan-500">' +
@@ -19289,8 +19328,9 @@ function renderPoItemRows() {
         '<td class="py-2.5 px-2 text-center">' +
           '<input type="number" step="any" min="0" value="' + extraFee + '" oninput="onPoItemExtraFeeChange(' + idx + ', this.value)" class="w-16 bg-cyan-50/50 border border-cyan-200 rounded-lg px-1.5 py-1.5 text-[11px] text-center text-cyan-900 font-bold font-mono">' +
         '</td>' +
-        '<td class="po-row-total py-2.5 px-3 text-center font-bold font-mono text-cyan-800 text-xs">' +
-          lineTotal.toFixed(2) + ' ر.س' +
+        '<td class="py-2.5 px-2 text-center">' +
+          '<input type="number" step="0.01" min="0" id="po-row-total-input-' + idx + '" value="' + lineTotal.toFixed(2) + '" oninput="onPoItemLineTotalChange(' + idx + ', this.value)" class="w-24 bg-emerald-50 border-2 border-emerald-300 rounded-lg px-2 py-1.5 text-xs text-center text-emerald-950 font-black font-mono focus:border-emerald-500">' +
+          '<div class="po-row-total font-bold font-mono text-cyan-800 text-[10px] mt-0.5">' + lineTotal.toFixed(2) + ' ر.س</div>' +
         '</td>' +
         '<td class="py-2.5 px-2 text-center">' +
           '<button type="button" onclick="removePoItemRow(' + idx + ')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer mx-auto" title="حذف الخامة">' +
@@ -19358,21 +19398,39 @@ function onPoItemEnglishNameChange(idx, val) {
   poModalItems[idx].englishName = String(val || '').trim();
 }
 
+function getPoItemLineTotal(item) {
+  if (!item) return 0;
+  if (item.manualLineTotal !== null && item.manualLineTotal !== undefined && !isNaN(item.manualLineTotal)) {
+    return Math.max(0, Number(Number(item.manualLineTotal).toFixed(2)));
+  }
+  const q = parseFloat(item.qty) || 0;
+  const c = parseFloat(item.unitCost) || 0;
+  const d = Math.max(0, parseFloat(item.discount) || 0);
+  const f = Math.max(0, parseFloat(item.extraFee) || 0);
+  return Math.max(0, Number(((q * c) - d + f).toFixed(2)));
+}
+
 function updatePoRowTotalDom(idx) {
   if (!poModalItems[idx]) return;
   const item = poModalItems[idx];
   const tr = document.getElementById('po-items-tbody')?.children[idx];
-  const lineTot = ((((parseFloat(item.qty) || 0) * (parseFloat(item.unitCost) || 0)) - (parseFloat(item.discount) || 0)) + (parseFloat(item.extraFee) || 0)).toFixed(2);
+  const lineTotNum = getPoItemLineTotal(item);
+  const lineTot = lineTotNum.toFixed(2);
   item.total = Number(lineTot);
   if (tr) {
     const totalCell = tr.querySelector('.po-row-total') || tr.children[7] || tr.children[4];
     if (totalCell) totalCell.innerText = lineTot + ' ر.س';
   }
+  const totInput = document.getElementById('po-row-total-input-' + idx);
+  if (totInput && document.activeElement !== totInput) totInput.value = lineTot;
+  const costInput = document.getElementById('po-row-cost-input-' + idx);
+  if (costInput && document.activeElement !== costInput) costInput.value = Number(Number(item.unitCost || 0).toFixed(4));
 }
 
 function onPoItemQtyChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].qty = parseFloat(val) || 0;
+  poModalItems[idx].manualLineTotal = null;
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19385,6 +19443,7 @@ function onPoItemUnitChange(idx, val) {
 function onPoItemCostChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].unitCost = parseFloat(val) || 0;
+  poModalItems[idx].manualLineTotal = null;
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19392,6 +19451,7 @@ function onPoItemCostChange(idx, val) {
 function onPoItemDiscountChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].discount = Math.max(0, parseFloat(val) || 0);
+  poModalItems[idx].manualLineTotal = null;
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19399,6 +19459,23 @@ function onPoItemDiscountChange(idx, val) {
 function onPoItemExtraFeeChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].extraFee = Math.max(0, parseFloat(val) || 0);
+  poModalItems[idx].manualLineTotal = null;
+  updatePoRowTotalDom(idx);
+  recalcPoTotals();
+}
+
+function onPoItemLineTotalChange(idx, val) {
+  if (!poModalItems[idx]) return;
+  const item = poModalItems[idx];
+  const parsed = parseFloat(val);
+  const cleanTot = (!isNaN(parsed) && parsed >= 0) ? Number(parsed.toFixed(2)) : 0;
+  item.manualLineTotal = cleanTot;
+  const q = parseFloat(item.qty) || 0;
+  if (q > 0) {
+    const d = Math.max(0, parseFloat(item.discount) || 0);
+    const f = Math.max(0, parseFloat(item.extraFee) || 0);
+    item.unitCost = Math.max(0, Number(((cleanTot + d - f) / q).toFixed(4)));
+  }
   updatePoRowTotalDom(idx);
   recalcPoTotals();
 }
@@ -19431,11 +19508,7 @@ function removePoItemRow(idx) {
 function recalcPoTotals() {
   let subtotal = 0;
   poModalItems.forEach(item => {
-    const q = parseFloat(item.qty) || 0;
-    const c = parseFloat(item.unitCost) || 0;
-    const d = Math.max(0, parseFloat(item.discount) || 0);
-    const f = Math.max(0, parseFloat(item.extraFee) || 0);
-    subtotal += (q * c) - d + f;
+    subtotal += getPoItemLineTotal(item);
   });
   const invDiscEl = document.getElementById('new-po-discount-amount');
   const invFeeEl = document.getElementById('new-po-extra-fees');
@@ -19478,11 +19551,7 @@ function resetPoManualGrandTotal() {
 function autoCalcPoVat15() {
   let subtotal = 0;
   poModalItems.forEach(item => {
-    const q = parseFloat(item.qty) || 0;
-    const c = parseFloat(item.unitCost) || 0;
-    const d = Math.max(0, parseFloat(item.discount) || 0);
-    const f = Math.max(0, parseFloat(item.extraFee) || 0);
-    subtotal += (q * c) - d + f;
+    subtotal += getPoItemLineTotal(item);
   });
   const invDisc = Math.max(0, parseFloat(document.getElementById('new-po-discount-amount')?.value || 0) || 0);
   const invFee = Math.max(0, parseFloat(document.getElementById('new-po-extra-fees')?.value || 0) || 0);
@@ -19565,18 +19634,25 @@ function openEditSavedPurchaseModal(purchaseId) {
         (it.erpCode && (i.code === it.erpCode || i.id === it.erpCode)) ||
         (it.name && i.name === it.name)
       );
+      const qty = parseFloat(it.qty) || 1;
+      const unitCost = parseFloat(it.unitCost) || 0;
+      const disc = parseFloat(it.discount) || 0;
+      const fee = parseFloat(it.extraFee) || 0;
+      const rawLineTot = parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total);
+      const calcLineTot = Number((((qty * unitCost) - disc) + fee).toFixed(2));
       return {
         erpCode: it.erpCode || '',
         supplierCode: it.supplierCode || '',
         name: it.name || '',
         englishName: it.englishName || '',
-        qty: parseFloat(it.qty) || 1,
+        qty: qty,
         unit: it.unit || 'كجم',
-        unitCost: parseFloat(it.unitCost) || 0,
-        discount: parseFloat(it.discount) || 0,
-        extraFee: parseFloat(it.extraFee) || 0,
+        unitCost: unitCost,
+        discount: disc,
+        extraFee: fee,
+        manualLineTotal: (!isNaN(rawLineTot) && Math.abs(rawLineTot - calcLineTot) > 0.02) ? Number(rawLineTot.toFixed(2)) : null,
         targetId: invMatch ? invMatch.id : '',
-        total: parseFloat(it.lineTotal !== undefined ? it.lineTotal : it.total) || 0
+        total: !isNaN(rawLineTot) ? rawLineTot : calcLineTot
       };
     });
   }
@@ -19689,9 +19765,10 @@ function handleSavePurchase(e) {
     validItems.forEach(item => {
       const qty = parseFloat(item.qty) || 0;
       const cost = parseFloat(item.unitCost) || 0;
-      const disc = Math.max(0, parseFloat(item.discount) || 0);
-      const fee = Math.max(0, parseFloat(item.extraFee) || 0);
-      grandTotal += (qty * cost) - disc + fee;
+      const rowTotal = getPoItemLineTotal(item);
+      item.lineTotal = rowTotal;
+      item.total = rowTotal;
+      grandTotal += rowTotal;
       const explicitTarget = item.targetId
         ? (appState.inventory || []).find(i => i.id === item.targetId)
         : null;
@@ -23222,12 +23299,12 @@ if ('serviceWorker' in navigator) {
       for (const r of regs) {
         try { await r.unregister(); } catch(_) {}
       }
-      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V416')) {
-        sessionStorage.setItem('FATAT_SW_RELOADED_V416', '1');
+      if (hadController && !sessionStorage.getItem('FATAT_SW_RELOADED_V417')) {
+        sessionStorage.setItem('FATAT_SW_RELOADED_V417', '1');
         window.location.reload();
         return;
       }
-      navigator.serviceWorker.register('./service-worker.js?v=416').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js?v=417').catch(() => {});
     } catch (e) {}
   });
 }
