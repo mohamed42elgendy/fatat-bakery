@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.19 (فاتورة ضريبية 15% + مبسطة + ربط كامل للأقسام)
+              V4.20 (توزيعة العبوة والكرتونة + الضريبية 15% والمبسطة)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.19 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.20 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -4163,6 +4163,7 @@
   <!-- Shared Units Datalist for Free-Form + Quick Pick -->
   <datalist id="po-units-datalist">
     <option value="كجم"></option>
+    <option value="صندوق"></option>
     <option value="كيس"></option>
     <option value="كيس 50 كجم"></option>
     <option value="كرتون"></option>
@@ -4170,6 +4171,9 @@
     <option value="حبة"></option>
     <option value="علبة"></option>
     <option value="باكت"></option>
+    <option value="شدة"></option>
+    <option value="سطل"></option>
+    <option value="جالون"></option>
     <option value="لتر"></option>
     <option value="جرام"></option>
     <option value="BOX6"></option>
@@ -4230,6 +4234,29 @@
           <div>
             <label class="block font-bold text-indigo-950 mb-1">حد الأمان:</label>
             <input type="number" step="any" min="0" id="edit-wh-minqty" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-mono font-bold text-slate-700 text-center focus:border-indigo-600">
+          </div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="text-[11px] font-black text-amber-950">📦 توزيعة العبوة / الكرتونة (اختياري — يُعرض في المستودع وفواتير التوريد):</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 mb-1">الحبات بالعبوة:</label>
+              <input type="number" step="any" min="1" id="edit-wh-pack-count" placeholder="12" class="w-full bg-white border border-amber-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 mb-1">وزن/سعة الحبة:</label>
+              <input type="number" step="any" min="0" id="edit-wh-pack-weight" placeholder="350" class="w-full bg-white border border-amber-300 rounded-xl px-2 py-1.5 font-mono font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 mb-1">وحدة الحبة:</label>
+              <select id="edit-wh-pack-unit" class="w-full bg-white border border-amber-300 rounded-xl px-2 py-1.5 font-bold text-center">
+                <option value="جم">جم</option>
+                <option value="كجم">كجم</option>
+                <option value="مل">مل</option>
+                <option value="لتر">لتر</option>
+                <option value="حبة">حبة</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
@@ -11526,6 +11553,11 @@ function processGeminiBridgeDirectToWarehouse() {
     }
     const analysis = analyzeInventoryItemMatch(item.name);
     const suggestedItem = analysis && analysis.targetId ? (appState.inventory || []).find(i => i.id === analysis.targetId) : null;
+    const ps = parseItemPackSpec(item.name, item.unit);
+    const pCount = Number(item.packCount) > 1 ? Number(item.packCount) : ps.packCount;
+    const pWVal = Number(item.packWeightVal) > 0 ? Number(item.packWeightVal) : ps.packWeightVal;
+    const pWUnit = item.packWeightUnit || ps.packWeightUnit || 'جم';
+    const scMode = item.stockConvertMode || defaultStockConvertModeForItem(item.unit, pCount, pWVal);
     return {
       idx,
       supplierCode: String(item.supplierCode || '').trim(),
@@ -11534,6 +11566,10 @@ function processGeminiBridgeDirectToWarehouse() {
       englishName: String(item.englishName || '').trim(),
       qty,
       unit: item.unit || 'كجم',
+      packCount: pCount,
+      packWeightVal: pWVal,
+      packWeightUnit: pWUnit,
+      stockConvertMode: scMode,
       unitCost,
       discount,
       extraFee,
@@ -11652,6 +11688,10 @@ function resetReconcileItemRow(idx) {
     englishName: '',
     qty: 1,
     unit: 'كجم',
+    packCount: 1,
+    packWeightVal: 0,
+    packWeightUnit: 'جم',
+    stockConvertMode: 'same',
     unitCost: 0,
     discount: 0,
     extraFee: 0,
@@ -11805,12 +11845,19 @@ function refreshReconcileSummaryDom(changedIdx) {
         : 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × السعر (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + lineTot.toFixed(2) + ' ر.س</strong>';
     }
     const mathEl = document.getElementById('reconcile-stock-math-' + changedIdx);
+    const pSum = computePackStockSummary(row);
+    const packPrevEl = document.getElementById('reconcile-pack-preview-' + changedIdx);
+    if (packPrevEl) {
+      packPrevEl.innerHTML = pSum.packDescAr
+        ? ('📦 التوزيعة: <strong class="font-mono">' + escapeHtmlSafe(pSum.packDescAr) + '</strong> ← المخزن: <strong class="font-mono text-emerald-800">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> (تكلفة الوحدة: <strong class="font-mono">' + pSum.stockUnitCost.toFixed(2) + ' ر.س</strong>)')
+        : ('يدخل للمخزن: <strong class="font-mono text-slate-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong>');
+    }
     if (mathEl) {
       const targetItem = row.resolution === 'merge' ? inv.find(i => i.id === row.targetId) : null;
       if (targetItem) {
-        mathEl.innerHTML = '<span class="text-emerald-900 font-bold">المخزن (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>';
+        mathEl.innerHTML = '<span class="text-emerald-900 font-bold">المخزن (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + pSum.stockQty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || pSum.stockUnit) + '</strong></span>';
       } else if (row.resolution !== 'pending') {
-        mathEl.innerHTML = '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong></span>';
+        mathEl.innerHTML = '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong></span>';
       }
     }
   }
@@ -11879,6 +11926,10 @@ function addReconcileItemRow() {
     englishName: '',
     qty: 1,
     unit: 'كجم',
+    packCount: 1,
+    packWeightVal: 0,
+    packWeightUnit: 'جم',
+    stockConvertMode: 'same',
     unitCost: 0,
     discount: 0,
     extraFee: 0,
@@ -12008,6 +12059,10 @@ function updateReconcileItemField(idx, field, val, liveInputOnly) {
     pendingReconcileState.embeddedTaxNote = 0;
     pendingReconcileState.taxAmount = Number(pendingReconcileState.items.reduce((s, r) => s + getReconcileRowTax(r), 0).toFixed(2));
   } else if (field === 'unit') row.unit = String(val || 'كجم').trim();
+  else if (field === 'packCount') row.packCount = Math.max(1, parseFloat(val) || 1);
+  else if (field === 'packWeightVal') row.packWeightVal = Math.max(0, parseFloat(val) || 0);
+  else if (field === 'packWeightUnit') row.packWeightUnit = String(val || 'جم').trim();
+  else if (field === 'stockConvertMode') row.stockConvertMode = String(val || 'same').trim();
   else if (field === 'invoiceName') {
     const cleanV = String(val || '');
     row.invoiceName = cleanV;
@@ -12099,9 +12154,52 @@ function renderGeminiReconcileItems() {
       ? '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'merge\', \'' + safeAttr(suggestedItem.id) + '\')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-[10px] font-black transition cursor-pointer shrink-0">🔗 توجيه سريع إلى: ' + escapeHtmlSafe(suggestedItem.code + ' ' + suggestedItem.name) + '</button>'
       : (targetItem ? '<button type="button" onclick="setReconcileItemDecision(' + idx + ', \'new\', \'\')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-bold transition cursor-pointer shrink-0">↩️ إلغاء التوجيه (جعله بند جديد)</button>' : '');
 
+    const pSum = computePackStockSummary(row);
     const stockMathHtml = targetItem
-      ? '<span class="text-emerald-900 font-bold">سيُضاف إلى رصيد (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + row.qty + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + row.qty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || 'كجم') + '</strong></span>'
-      : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + row.qty + ' ' + escapeHtmlSafe(row.unit) + '</strong></span>';
+      ? '<span class="text-emerald-900 font-bold">سيُضاف إلى رصيد (' + escapeHtmlSafe(targetItem.name) + '): قبل <strong class="font-mono">' + (Number(targetItem.qty) || 0) + '</strong> + المضاف <strong class="font-mono text-emerald-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> = بعد <strong class="font-mono text-indigo-700">' + Number(((Number(targetItem.qty) || 0) + pSum.stockQty).toFixed(3)) + ' ' + escapeHtmlSafe(targetItem.unit || pSum.stockUnit) + '</strong></span>'
+      : '<span class="text-indigo-900 font-bold">سيُنشأ صنف جديد: <strong>' + escapeHtmlSafe(row.finalNewName || row.invoiceName) + '</strong> برصيد <strong>' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong></span>';
+
+    const modeBtnCls = (m) => pSum.mode === m
+      ? 'px-2 py-1 rounded-lg bg-amber-600 text-white font-black shadow-2xs cursor-pointer'
+      : 'px-2 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-amber-50 font-bold cursor-pointer';
+
+    const packBreakdownHtml =
+      '<div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 flex flex-col gap-2 text-[11px]">' +
+        '<div class="flex items-center justify-between flex-wrap gap-2">' +
+          '<span class="font-black text-amber-950">📦 توزيعة العبوة / الكرتونة والتحويل للمخزن:</span>' +
+          '<div class="flex items-center gap-1 flex-wrap">' +
+            '<span class="text-[10px] font-bold text-slate-600 ml-1">اعتماد الرصيد بـ:</span>' +
+            '<button type="button" onclick="updateReconcileItemField(' + idx + ', \'stockConvertMode\', \'kg\')" class="' + modeBtnCls('kg') + '" ' + (pSum.totalWeightKg <= 0 ? 'disabled title="أدخل وزن الحبة أولاً"' : '') + '>⚖️ كجم / لتر (' + pSum.totalWeightKg + ')</button>' +
+            '<button type="button" onclick="updateReconcileItemField(' + idx + ', \'stockConvertMode\', \'pieces\')" class="' + modeBtnCls('pieces') + '">🔢 حبة (' + pSum.totalPieces + ')</button>' +
+            '<button type="button" onclick="updateReconcileItemField(' + idx + ', \'stockConvertMode\', \'same\')" class="' + modeBtnCls('same') + '">📦 نفس الفاتورة (' + pSum.invQty + ' ' + escapeHtmlSafe(pSum.invUnit) + ')</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-3 sm:grid-cols-6 gap-2 items-center">' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-amber-900 mb-0.5">حبات بالعبوة:</label>' +
+            '<input type="number" step="any" min="1" value="' + pSum.pCount + '" oninput="updateReconcileItemField(' + idx + ', \'packCount\', this.value, true)" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1 font-mono font-bold text-center text-slate-900" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-amber-900 mb-0.5">وزن/سعة الحبة:</label>' +
+            '<input type="number" step="any" min="0" value="' + pSum.pWVal + '" oninput="updateReconcileItemField(' + idx + ', \'packWeightVal\', this.value, true)" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1 font-mono font-bold text-center text-slate-900" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-amber-900 mb-0.5">وحدة الحبة:</label>' +
+            '<select onchange="updateReconcileItemField(' + idx + ', \'packWeightUnit\', this.value)" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1 font-bold text-center text-slate-900">' +
+              '<option value="جم" ' + (pSum.pWUnit === 'جم' ? 'selected' : '') + '>جم</option>' +
+              '<option value="كجم" ' + (pSum.pWUnit === 'كجم' ? 'selected' : '') + '>كجم</option>' +
+              '<option value="مل" ' + (pSum.pWUnit === 'مل' ? 'selected' : '') + '>مل</option>' +
+              '<option value="لتر" ' + (pSum.pWUnit === 'لتر' ? 'selected' : '') + '>لتر</option>' +
+              '<option value="حبة" ' + (pSum.pWUnit === 'حبة' ? 'selected' : '') + '>حبة</option>' +
+            '</select>' +
+          '</div>' +
+          '<div id="reconcile-pack-preview-' + idx + '" class="col-span-3 bg-white/90 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[10px] text-amber-950 font-bold">' +
+            (pSum.packDescAr
+              ? ('📦 التوزيعة: <strong class="font-mono">' + escapeHtmlSafe(pSum.packDescAr) + '</strong> ← المخزن: <strong class="font-mono text-emerald-800">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> (تكلفة الوحدة: <strong class="font-mono">' + pSum.stockUnitCost.toFixed(2) + ' ر.س</strong>)')
+              : ('يدخل للمخزن: <strong class="font-mono text-slate-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong>')) +
+          '</div>' +
+        '</div>' +
+      '</div>';
 
     const eqHtml = isTaxMode
       ? 'العدد (<strong class="font-mono">' + qtyNum + '</strong>) × قبل الضريبة (<strong class="font-mono">' + Number(row.unitCost || 0).toFixed(2) + '</strong>) = <strong class="font-mono">' + lineTotal.toFixed(2) + '</strong> + ضريبة (<strong class="font-mono text-amber-800">' + rowTax.toFixed(2) + '</strong>) = <strong class="font-mono text-emerald-800">' + afterTaxTotal.toFixed(2) + ' ر.س</strong>'
@@ -12208,6 +12306,7 @@ function renderGeminiReconcileItems() {
           '</div>' +
         '</div>' +
         fieldsGridHtml +
+        packBreakdownHtml +
         '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">' +
           '<div class="flex-1">' +
             '<label class="block text-[10px] font-black text-indigo-900 mb-1">🎯 توجيه هذا البند لرصيد خامة موجودة عندك (أو اتركه كصنف جديد بدون توجيه):</label>' +
@@ -12321,6 +12420,10 @@ function commitGeminiReconciledInvoice() {
     const rowDisc = Math.max(0, Number((Number(row.discount) || 0).toFixed(2)));
     const rowFee = Math.max(0, Number((Number(row.extraFee) || 0).toFixed(2)));
     const rowTotal = getReconcileRowTotal(row);
+    const pSum = computePackStockSummary(row);
+    const stockQtyAdded = pSum.stockQty;
+    const stockUnitAdded = pSum.stockUnit || row.unit || 'كجم';
+    const stockCost = Number((pSum.stockUnitCost || cost || 0).toFixed(4));
     grandTotal += rowTotal;
 
     if (row.resolution === 'merge' && row.targetId) {
@@ -12328,16 +12431,22 @@ function commitGeminiReconciledInvoice() {
       if (invItem) {
         const oldQty = Number(invItem.qty) || 0;
         const oldCost = Number(invItem.unitCost) || 0;
-        const newQty = Number((oldQty + qty).toFixed(3));
+        const newQty = Number((oldQty + stockQtyAdded).toFixed(3));
         invItem.qty = newQty;
 
         // Institutional Weighted Average Cost (WAC)
-        if (cost > 0) {
+        if (stockCost > 0) {
           if (oldQty > 0 && oldCost > 0) {
-            invItem.unitCost = Number((((oldQty * oldCost) + (qty * cost)) / newQty).toFixed(2));
+            invItem.unitCost = Number((((oldQty * oldCost) + (stockQtyAdded * stockCost)) / newQty).toFixed(2));
           } else {
-            invItem.unitCost = cost;
+            invItem.unitCost = Number(stockCost.toFixed(2));
           }
+        }
+
+        if (pSum.pCount > 1) invItem.packCount = pSum.pCount;
+        if (pSum.pWVal > 0) {
+          invItem.packWeightVal = pSum.pWVal;
+          invItem.packWeightUnit = pSum.pWUnit;
         }
 
         // Remember approved alias & optional supplier code/english name
@@ -12351,7 +12460,7 @@ function commitGeminiReconciledInvoice() {
         if (row.englishName && !invItem.englishName) invItem.englishName = row.englishName;
 
         invItem.lastGeminiAddedAt = savedAt;
-        invItem.lastAddedQty = qty;
+        invItem.lastAddedQty = stockQtyAdded;
         invItem.lastInvoiceId = grnId;
         processedInvIds.push(invItem.id);
 
@@ -12360,9 +12469,17 @@ function commitGeminiReconciledInvoice() {
           supplierCode: row.supplierCode || invItem.supplierCode || '',
           name: invItem.name,
           englishName: row.englishName || invItem.englishName || '',
-          unit: invItem.unit || row.unit || 'كجم',
-          qtyAdded: qty,
-          unitCost: cost || invItem.unitCost || 0,
+          invoiceQty: qty,
+          invoiceUnit: row.unit || 'كجم',
+          packCount: pSum.pCount,
+          packWeightVal: pSum.pWVal,
+          packWeightUnit: pSum.pWUnit,
+          totalPieces: pSum.totalPieces,
+          totalWeightKg: pSum.totalWeightKg,
+          packDesc: pSum.packDescAr,
+          unit: invItem.unit || stockUnitAdded,
+          qtyAdded: stockQtyAdded,
+          unitCost: stockCost || invItem.unitCost || 0,
           discount: rowDisc,
           extraFee: rowFee,
           rowTotal: rowTotal,
@@ -12377,7 +12494,19 @@ function commitGeminiReconciledInvoice() {
           name: invItem.name,
           englishName: row.englishName || invItem.englishName || '',
           qty: qty,
-          unit: invItem.unit || row.unit || 'كجم',
+          unit: row.unit || 'كجم',
+          invoiceQty: qty,
+          invoiceUnit: row.unit || 'كجم',
+          stockQtyAdded: stockQtyAdded,
+          stockUnitAdded: invItem.unit || stockUnitAdded,
+          stockUnitCost: stockCost,
+          packCount: pSum.pCount,
+          packWeightVal: pSum.pWVal,
+          packWeightUnit: pSum.pWUnit,
+          stockConvertMode: pSum.mode,
+          totalPieces: pSum.totalPieces,
+          totalWeightKg: pSum.totalWeightKg,
+          packDesc: pSum.packDescAr,
           unitCost: cost,
           discount: rowDisc,
           extraFee: rowFee,
@@ -12409,15 +12538,18 @@ function commitGeminiReconciledInvoice() {
       englishName: row.englishName || '',
       category: isPkgGemini ? 'باكينج وتغليف (مشترك لكل الأقسام)' : 'توريدات فواتير Gemini',
       sharedAllDepts: isPkgGemini,
-      unit: row.unit || 'كجم',
-      qty: qty,
+      unit: stockUnitAdded,
+      qty: stockQtyAdded,
+      packCount: pSum.pCount,
+      packWeightVal: pSum.pWVal,
+      packWeightUnit: pSum.pWUnit,
       minQty: 10,
-      unitCost: cost,
+      unitCost: Number(stockCost.toFixed(2)),
       supplier: supplier,
       aliases: [],
       notSameAs: (row.candidates || []).map(c => c.name),
       lastGeminiAddedAt: savedAt,
-      lastAddedQty: qty,
+      lastAddedQty: stockQtyAdded,
       lastInvoiceId: grnId
     };
     appState.inventory.unshift(newInv);
@@ -12428,14 +12560,22 @@ function commitGeminiReconciledInvoice() {
       supplierCode: newInv.supplierCode || '',
       name: newInv.name,
       englishName: newInv.englishName || '',
+      invoiceQty: qty,
+      invoiceUnit: row.unit || 'كجم',
+      packCount: pSum.pCount,
+      packWeightVal: pSum.pWVal,
+      packWeightUnit: pSum.pWUnit,
+      totalPieces: pSum.totalPieces,
+      totalWeightKg: pSum.totalWeightKg,
+      packDesc: pSum.packDescAr,
       unit: newInv.unit,
-      qtyAdded: qty,
+      qtyAdded: stockQtyAdded,
       unitCost: newInv.unitCost,
       discount: rowDisc,
       extraFee: rowFee,
       rowTotal: rowTotal,
       stockBefore: 0,
-      stockAfter: qty,
+      stockAfter: stockQtyAdded,
       action: 'إنشاء خامة جديدة'
     });
 
@@ -12445,7 +12585,19 @@ function commitGeminiReconciledInvoice() {
       name: newInv.name,
       englishName: newInv.englishName || '',
       qty: qty,
-      unit: newInv.unit,
+      unit: row.unit || 'كجم',
+      invoiceQty: qty,
+      invoiceUnit: row.unit || 'كجم',
+      stockQtyAdded: stockQtyAdded,
+      stockUnitAdded: newInv.unit,
+      stockUnitCost: stockCost,
+      packCount: pSum.pCount,
+      packWeightVal: pSum.pWVal,
+      packWeightUnit: pSum.pWUnit,
+      stockConvertMode: pSum.mode,
+      totalPieces: pSum.totalPieces,
+      totalWeightKg: pSum.totalWeightKg,
+      packDesc: pSum.packDescAr,
       unitCost: cost,
       discount: rowDisc,
       extraFee: rowFee,
@@ -12658,9 +12810,12 @@ function openGeminiArchiveViewer(recordId) {
     supplierCode: i.supplierCode || '',
     name: i.name,
     englishName: i.englishName || '',
-    unit: i.unit || 'كجم',
-    qtyAdded: isSalesRec ? -(Number(i.qty || 0)) : (i.qty || 0),
-    unitCost: i.unitCost || i.price || 0,
+    invoiceQty: i.invoiceQty || i.qty || 0,
+    invoiceUnit: i.invoiceUnit || i.unit || 'كجم',
+    packDesc: i.packDesc || '',
+    unit: i.stockUnitAdded || i.unit || 'كجم',
+    qtyAdded: isSalesRec ? -(Number(i.qty || 0)) : (i.stockQtyAdded !== undefined ? i.stockQtyAdded : (i.qty || 0)),
+    unitCost: i.stockUnitCost || i.unitCost || i.price || 0,
     discount: i.discount || 0,
     extraFee: i.extraFee || 0,
     rowTotal: i.lineTotal || i.total || ((i.qty || 0) * (i.unitCost || i.price || 0)),
@@ -12673,13 +12828,19 @@ function openGeminiArchiveViewer(recordId) {
     const numQty = Number(c.qtyAdded || 0);
     const qtyLabel = numQty < 0 ? String(numQty) : ('+' + numQty);
     const qtyColor = numQty < 0 ? 'text-rose-700' : 'text-emerald-700';
+    const packSub = c.packDesc
+      ? '<div class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-0.5 inline-block font-bold">📦 ' + escapeHtmlSafe(c.packDesc) + '</div>'
+      : '';
+    const invQtySub = (c.invoiceQty && c.invoiceUnit && (c.invoiceUnit !== c.unit || Number(c.invoiceQty) !== Math.abs(numQty)))
+      ? '<div class="text-[9px] text-slate-500 font-normal mt-0.5">بالفاتورة: ' + c.invoiceQty + ' ' + escapeHtmlSafe(c.invoiceUnit) + '</div>'
+      : '';
     return '<tr class="border-b border-slate-100">' +
       '<td class="py-2 px-2.5 text-center font-mono text-[10px]">' +
         (c.erpCode ? '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-black">' + escapeHtmlSafe(c.erpCode) + '</span>' : '-') +
         (c.supplierCode ? '<div class="text-slate-500 mt-0.5">' + escapeHtmlSafe(c.supplierCode) + '</div>' : '') +
       '</td>' +
-      '<td class="py-2 px-2.5 font-bold text-slate-900">' + escapeHtmlSafe(c.name) + (c.englishName ? '<div class="text-[10px] font-normal text-slate-500">' + escapeHtmlSafe(c.englishName) + '</div>' : '') + '</td>' +
-      '<td class="py-2 px-2.5 text-center font-mono ' + qtyColor + ' font-black">' + qtyLabel + ' ' + escapeHtmlSafe(c.unit) + '</td>' +
+      '<td class="py-2 px-2.5 font-bold text-slate-900">' + escapeHtmlSafe(c.name) + (c.englishName ? '<div class="text-[10px] font-normal text-slate-500">' + escapeHtmlSafe(c.englishName) + '</div>' : '') + packSub + '</td>' +
+      '<td class="py-2 px-2.5 text-center font-mono ' + qtyColor + ' font-black">' + qtyLabel + ' ' + escapeHtmlSafe(c.unit) + invQtySub + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono text-slate-500">' + c.stockBefore + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono font-bold text-indigo-700">' + c.stockAfter + '</td>' +
       '<td class="py-2 px-2.5 text-center font-mono">' + Number(c.unitCost || 0).toFixed(2) + '</td>' +
@@ -12804,9 +12965,119 @@ function isLooksLikeItemCodeValue(val) {
   if (!clean) return false;
   if (/[\u0600-\u06FF]/.test(clean)) return false;
   if (/^\d+(?:[\.,]\d+)?\s*(?:g|kg|gm|ml|l|ltr|pcs|box\d*|%)/i.test(clean)) return false;
+  if (/^[\d٠-٩]+[.,][\d٠-٩]{1,4}$/.test(clean)) return false;
   if (/^[\d٠-٩\-\/\.#]{2,}$/.test(clean)) return true;
   if (!/\s/.test(clean) && /^[A-Za-z0-9\-\/_\.#]{2,22}$/.test(clean) && /\d/.test(clean)) return true;
   return false;
+}
+
+function parseItemPackSpec(nameStr, unitStr) {
+  const txt = stripArabicDiacriticsAndEmojis(String(nameStr || ''))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/٬/g, ',')
+    .replace(/٫/g, '.');
+  const uTxt = String(unitStr || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const normWUnit = (w) => {
+    const lw = String(w || '').toLowerCase();
+    if (/^(?:غ|جم|جرام|g|gm|gram)$/.test(lw)) return 'جم';
+    if (/^(?:كجم|كيلو|kg)$/.test(lw)) return 'كجم';
+    if (/^(?:مل|ml)$/.test(lw)) return 'مل';
+    if (/^(?:لتر|l|ltr)$/.test(lw)) return 'لتر';
+    return 'جم';
+  };
+  const m1 = txt.match(/(\d+(?:\.\d+)?)\s*[xX×\*]\s*(\d+(?:\.\d+)?)\s*(غ|جم|جرام|g|gm|gram|كجم|كيلو|kg|مل|ml|لتر|l|ltr)(?![a-zA-Z\u0600-\u06FF])/i);
+  if (m1) {
+    return {
+      packCount: Math.max(1, parseFloat(m1[1]) || 1),
+      packWeightVal: Math.max(0, parseFloat(m1[2]) || 0),
+      packWeightUnit: normWUnit(m1[3])
+    };
+  }
+  const m2 = txt.match(/(\d+(?:\.\d+)?)\s*(غ|جم|جرام|g|gm|gram|كجم|كيلو|kg|مل|ml|لتر|l|ltr)\s*[xX×\*]\s*(\d+(?:\.\d+)?)(?![\.\d])/i);
+  if (m2) {
+    return {
+      packCount: Math.max(1, parseFloat(m2[3]) || 1),
+      packWeightVal: Math.max(0, parseFloat(m2[1]) || 0),
+      packWeightUnit: normWUnit(m2[2])
+    };
+  }
+  const uPackM = uTxt.match(/(?:box|case|ctn|pack|كيس|صندوق|كرتون|كرتونة)\s*\(?(\d+)\)?/i);
+  const packFromUnit = uPackM ? Math.max(1, parseFloat(uPackM[1]) || 1) : 1;
+  const wOnly = txt.match(/(\d+(?:\.\d+)?)\s*(غ|جم|جرام|g|gm|gram|كجم|كيلو|kg|مل|ml|لتر|l|ltr)(?![a-zA-Z\u0600-\u06FF])/i);
+  return {
+    packCount: packFromUnit,
+    packWeightVal: wOnly ? Math.max(0, parseFloat(wOnly[1]) || 0) : 0,
+    packWeightUnit: wOnly ? normWUnit(wOnly[2]) : 'جم'
+  };
+}
+
+function isBulkCartonPackUnit(unitStr) {
+  return /(?:صندوق|كرتون|كرتونة|بكت|باكت|شدة|ربطة|عبوة|طرد)/i.test(String(unitStr || '').trim());
+}
+
+function defaultStockConvertModeForItem(unitStr, packCount, packWeightVal) {
+  if (isBulkCartonPackUnit(unitStr) && Number(packCount || 1) > 1 && Number(packWeightVal || 0) > 0) {
+    return 'kg';
+  }
+  return 'same';
+}
+
+function computePackStockSummary(item) {
+  const invQty = Math.max(0, Number(item && item.qty) || 0);
+  const invUnit = String((item && (item.invoiceUnit || item.unit)) || 'كجم').trim() || 'كجم';
+  const pCount = Math.max(1, Number(item && item.packCount) || 1);
+  const pWVal = Math.max(0, Number(item && item.packWeightVal) || 0);
+  const pWUnit = String((item && item.packWeightUnit) || 'جم').trim() || 'جم';
+  const mode = String((item && item.stockConvertMode) || 'same').trim();
+  const pieceBaseKg = (pWUnit === 'كجم' || pWUnit === 'لتر')
+    ? pWVal
+    : ((pWUnit === 'جم' || pWUnit === 'مل' || pWUnit === 'غ') ? (pWVal / 1000) : 0);
+  const totalPieces = Number((invQty * pCount).toFixed(3));
+  const totalWeightKg = pieceBaseKg > 0 ? Number((totalPieces * pieceBaseKg).toFixed(3)) : 0;
+  const netTotal = Math.max(0, Number(
+    (item && item.manualLineTotal !== null && item.manualLineTotal !== undefined && !isNaN(item.manualLineTotal))
+      ? item.manualLineTotal
+      : ((invQty * (Number(item && item.unitCost) || 0)) - Math.max(0, Number(item && item.discount) || 0) + Math.max(0, Number(item && item.extraFee) || 0))
+  ));
+
+  let stockQty = invQty;
+  let stockUnit = invUnit;
+  if (mode === 'kg' && totalWeightKg > 0) {
+    stockQty = totalWeightKg;
+    stockUnit = (pWUnit === 'مل' || pWUnit === 'لتر') ? 'لتر' : 'كجم';
+  } else if (mode === 'pieces' && totalPieces > 0) {
+    stockQty = totalPieces;
+    stockUnit = 'حبة';
+  }
+  const stockUnitCost = (stockQty > 0 && netTotal > 0)
+    ? Number((netTotal / stockQty).toFixed(4))
+    : (Number(item && item.unitCost) || 0);
+  const hasPackDetails = (pCount > 1 || pWVal > 0 || isBulkCartonPackUnit(invUnit));
+  let packDescAr = '';
+  if (pCount > 1 || pWVal > 0) {
+    const pcsPart = pCount > 1 ? (' × ' + pCount + ' حبة') : '';
+    const wtPart = pWVal > 0 ? (' × ' + pWVal + ' ' + pWUnit) : '';
+    const outWtUnit = (pWUnit === 'مل' || pWUnit === 'لتر') ? 'لتر' : 'كجم';
+    const eqParts = [];
+    if (pCount > 1) eqParts.push(totalPieces + ' حبة');
+    if (totalWeightKg > 0) eqParts.push(totalWeightKg + ' ' + outWtUnit);
+    packDescAr = invQty + ' ' + invUnit + pcsPart + wtPart + (eqParts.length ? (' = ' + eqParts.join(' / ')) : '');
+  }
+  return {
+    invQty,
+    invUnit,
+    pCount,
+    pWVal,
+    pWUnit,
+    mode,
+    totalPieces,
+    totalWeightKg,
+    stockQty: Number(Number(stockQty).toFixed(3)),
+    stockUnit,
+    stockUnitCost,
+    hasPackDetails,
+    packDescAr
+  };
 }
 
 function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
@@ -12931,8 +13202,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       }
 
       // Detect metadata-only table header (only when NOT already inside an active item table and row has no numeric codes/amounts!)
-      const hasItemNameCol = /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|السلعة|التفاصيل|item|material|product|description|title|name/i.test(normTrimmed);
-      const hasNumericOrValCol = /السعر|سعر|الكمية|كمية|العدد|عدد|الوحدة|وحدة|الوزن|وزن|التكلفة|تكلفة|ثمن|الإجمالي|اجمالي|المجموع|الضريبة|ضريبة|المبلغ|مبلغ|القيمة|قيمة|التفاصيل|price|qty|quantity|weight|cost|rate|total|vat|tax|amount/i.test(normTrimmed);
+      const hasItemNameCol = /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|(?:ال)?سلع[ةه]?|(?:ال)?تفاصيل|(?:ال)?خدمات|item|material|product|description|title|name/i.test(normTrimmed);
+      const hasNumericOrValCol = /السعر|سعر|الكمية|كمية|العدد|عدد|الوحدة|وحدة|الوزن|وزن|التكلفة|تكلفة|ثمن|الإجمالي|اجمالي|المجموع|الضريبة|ضريبة|المبلغ|مبلغ|القيمة|قيمة|(?:ال)?تفاصيل|price|qty|quantity|weight|cost|rate|total|vat|tax|amount/i.test(normTrimmed);
       const hasMetaHdrCol = /(?:^|\|)\s*(?:رقم\s*(?:ال)?(?:فاتور[ةه]|مستند|مرجع|طلب|ضريبي)|السجل\s*التجاري|(?:ال)?تاريخ|المورد|العميل|طريق[ةه]\s*الدفع|invoice\s*(?:no|num|id|#)|supplier|vendor|date)\s*(?:\||$)/i.test(normTrimmed);
 
       if (!headerCols && hasMetaHdrCol && !hasItemNameCol && !/\d/.test(normTrimmed)) {
@@ -12990,7 +13261,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         }
         const nameCandidatesIdx = [];
         headerCols.forEach((h, hi) => {
-          if (!isCodeOrSkuCol(h) && /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|السلعة|التفاصيل|item|material|product|description|title|name/i.test(h)) {
+          if (!isCodeOrSkuCol(h) && /الصنف|الاسم|اسم|المنتج|البيان|المادة|الوصف|البند|(?:ال)?سلع[ةه]?|(?:ال)?تفاصيل|(?:ال)?خدمات|item|material|product|description|title|name/i.test(h)) {
             nameCandidatesIdx.push(hi);
           }
         });
@@ -13041,7 +13312,7 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         if (txtCell) nameCell = txtCell;
       }
       if (!supplierCode) {
-        const codeFallback = cells.find(c => c !== nameCell && isLooksLikeItemCodeValue(c) && !/^\d{1,2}\.?$/.test(c));
+        const codeFallback = cells.find(c => c !== nameCell && isLooksLikeItemCodeValue(c) && !/^\d{1,2}\.?$/.test(c) && !/^[\d٠-٩]+[.,][\d٠-٩]{1,4}$/.test(String(c || '').trim()));
         if (codeFallback) supplierCode = codeFallback.replace(/[\*\_]/g, '').trim();
       }
       nameCell = stripArabicDiacriticsAndEmojis(nameCell).replace(/^[\*\-\d\.\:\s\(\[\]\#]+/, '').replace(/[\*\_]/g, '').trim();
@@ -13107,10 +13378,17 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
           if (engUnitToken) {
             unit = engUnitToken[1];
             hasExplicitUnit = true;
-          } else if (/كيس|شوال/i.test(cell)) unit = 'كيس';
+          } else if (/صندوق|صناديق/i.test(cell)) unit = 'صندوق';
+          else if (/كيس|شوال/i.test(cell)) unit = 'كيس';
           else if (/كرتون/i.test(cell)) unit = 'كرتونة';
           else if (/حبة|قطعة/i.test(cell)) unit = 'حبة';
           else if (/علبة/i.test(cell)) unit = 'علبة';
+          else if (/شدة/i.test(cell)) unit = 'شدة';
+          else if (/ربطة/i.test(cell)) unit = 'ربطة';
+          else if (/عبوة/i.test(cell)) unit = 'عبوة';
+          else if (/سطل/i.test(cell)) unit = 'سطل';
+          else if (/جالون/i.test(cell)) unit = 'جالون';
+          else if (/تنك[ةه]?/i.test(cell)) unit = 'تنكة';
           else if (/لتر/i.test(cell)) unit = 'لتر';
           else if (/باكت|بكت/i.test(cell)) unit = 'باكت';
           else if (/جم|جرام/i.test(cell)) unit = 'جم';
@@ -13134,7 +13412,8 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
         const qIdx = headerCols.findIndex(h => /الكمية|كمية|العدد|عدد|الوزن|وزن|qty|quantity|weight/i.test(h));
         const discIdx = headerCols.findIndex(h => /(?:خصم|الخصم|حسم|discount|disc)/i.test(h));
         const feeIdx = headerCols.findIndex(h => /(?:رسوم|كليشيه|شحن|توصيل|إضاف|اضاف|fee|charge|cliche|shipping)/i.test(h) && !/مضاف[ةه]/i.test(h));
-        const vatIdx = headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل/i.test(h));
+        const vatIdxPref = headerCols.findIndex(h => !/خاضع|نسب[ةه]\s*(?:ال)?ضريب|معدل\s*(?:ال)?ضريب|شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل|taxable|rate|incl|before/i.test(h) && /(?:مبلغ|قيم[ةه])\s*(?:ال)?(?:ضريب[ةه]|مضاف[ةه])|(?:vat|tax)\s*(?:amount|amt|val)/i.test(h));
+        const vatIdx = vatIdxPref !== -1 ? vatIdxPref : headerCols.findIndex(h => /(?:ضريب[ةه]|مضاف[ةه]|ض\.?\s*ق\.?\s*م|\bvat\b|\btax\b)/i.test(h) && !/خاضع|نسب[ةه]\s*(?:ال)?ضريب|معدل\s*(?:ال)?ضريب|شامل|إجمالي|اجمالي|مجموع|total|سعر|قبل|taxable|rate|incl|before/i.test(h));
         const inclIdx = headerCols.findIndex(h => !/غير\s*شامل|بدون\s*ضريب|قبل/i.test(h) && /شامل|بعد\s*(?:ال)?ضريب|بالضريب|grand|incl/i.test(h) && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
         const tIdx = inclIdx !== -1 ? inclIdx : headerCols.findIndex((h, idx) => idx !== vatIdx && /إجمالي|اجمالي|مجموع|مبلغ|صافي|قيمة|total|amount/i.test(h));
         const pPreIdx = headerCols.findIndex((h, idx) => idx !== vatIdx && idx !== tIdx && idx !== discIdx && idx !== feeIdx && /قبل|بدون|غير\s*شامل|excl|before/i.test(h) && /(?:سعر|تكلفة|ثمن|price|rate|cost|unit\s*price|unit\s*cost)/i.test(h) && !/إجمالي|اجمالي|مجموع|total/i.test(h));
@@ -13214,7 +13493,21 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   }
 
   // Filter out any residual metadata-only rows before deciding whether Step 3 fallback must run
-  items = items.filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name));
+  items = items
+    .filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name))
+    .map(it => {
+      const ps = parseItemPackSpec(it.name, it.unit);
+      const packCount = Number(it.packCount) > 1 ? Number(it.packCount) : ps.packCount;
+      const packWeightVal = Number(it.packWeightVal) > 0 ? Number(it.packWeightVal) : ps.packWeightVal;
+      const packWeightUnit = it.packWeightUnit || ps.packWeightUnit || 'جم';
+      return {
+        ...it,
+        packCount,
+        packWeightVal,
+        packWeightUnit,
+        stockConvertMode: it.stockConvertMode || defaultStockConvertModeForItem(it.unit, packCount, packWeightVal)
+      };
+    });
 
   // 3. Fallback to 2-col Key-Value table, vertical HTML-table paste (cell per line), multi-line ChatGPT bullet blocks, or Universal Arabic Text Extractor
   if (items.length === 0 && kvTableLines.length >= 2) {
@@ -13222,12 +13515,12 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
   }
   if (items.length === 0) {
     const rawLinesV = text.split(/\r?\n/).map(l => stripArabicDiacriticsAndEmojis(l)).filter(Boolean);
-    const hdrIdx = rawLinesV.findIndex(l => l.length <= 36 && /^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|item|product|description)(?:\s*\/\s*\S+)?$/i.test(l));
+    const hdrIdx = rawLinesV.findIndex(l => l.length <= 36 && /^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|(?:ال)?تفاصيل|(?:ال)?سلع[ةه]?|item|product|description)(?:\s*\/\s*\S+)?$/i.test(l));
     if (hdrIdx !== -1) {
       let colCount = 0;
       const vHdrs = [];
       for (let k = hdrIdx; k < Math.min(rawLinesV.length, hdrIdx + 12); k++) {
-        if (/^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|التفاصيل|الكمية|كمية|العدد|الوزن|الوحدة|السعر.*|سعر.*|التكلفة.*|القيمة.*|الضريب.*|ض\.ق\.م|الإجمالي.*|اجمالي.*|المجموع.*|item|qty|quantity|weight|unit|price|cost|vat|tax|total|description)$/i.test(rawLinesV[k])) {
+        if (/^(?:م|#|رقم\s*(?:ال)?فاتور[ةه]|اسم\s*الصنف|الصنف|الاسم|المنتج|البيان|المادة|الوصف|البند|(?:ال)?تفاصيل|(?:ال)?سلع[ةه]?|(?:ال)?خدمات|الكمية|كمية|العدد|الوزن|الوحدة|السعر.*|سعر.*|التكلفة.*|القيمة.*|الضريب.*|ض\.ق\.م|الإجمالي.*|اجمالي.*|المجموع.*|item|qty|quantity|weight|unit|price|cost|vat|tax|total|description)$/i.test(rawLinesV[k])) {
           vHdrs.push(rawLinesV[k]);
           colCount++;
         } else break;
@@ -13254,7 +13547,21 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
       items = extractItemsFromRawText(text);
     }
   }
-  items = items.filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name));
+  items = items
+    .filter(it => it && it.name && !isInvoiceMetadataLabel(it.name) && !isInvoiceSummaryLabel(it.name) && !isInvoiceCodeToken(it.name))
+    .map(it => {
+      const ps = parseItemPackSpec(it.name, it.unit);
+      const packCount = Number(it.packCount) > 1 ? Number(it.packCount) : ps.packCount;
+      const packWeightVal = Number(it.packWeightVal) > 0 ? Number(it.packWeightVal) : ps.packWeightVal;
+      const packWeightUnit = it.packWeightUnit || ps.packWeightUnit || 'جم';
+      return {
+        ...it,
+        packCount,
+        packWeightVal,
+        packWeightUnit,
+        stockConvertMode: it.stockConvertMode || defaultStockConvertModeForItem(it.unit, packCount, packWeightVal)
+      };
+    });
 
   // 4. Extract VAT & Tax-Inclusive Grand Total across summary lines (never lose VAT or match 15% as 15 SAR or match 15-digit Tax ID!)
   const engText = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g, ',').replace(/٫/g, '.');
@@ -13327,9 +13634,14 @@ function parseGeminiChatInvoiceText(rawText, defaultType, preferredDept) {
 
   // 5. Extract Supplier Name & Supplier Invoice No
   if (!supplier) {
-    const supplierMatch = text.match(/(?:المورد|الشركة|المحل|السيد|اسم المورد|Supplier)[\s\:\=\|]*([^\r\n\,]+)/i);
-    if (supplierMatch && supplierMatch[1]) {
-      supplier = supplierMatch[1].replace(/^[\*\-\:\|\s]+/, '').replace(/[\*\|\s]+$/, '').trim();
+    const supRegex = /(?:اسم[ \t]+(?:ال)?(?:مورد|شرك[ةه])|المورد|الشركة|المحل|السيد|Supplier(?:[ \t]+Name)?|Vendor(?:[ \t]+Name)?)[ \t\:\=\|\*\_]*([^\r\n\,]*)/gi;
+    let mSup;
+    while ((mSup = supRegex.exec(text)) !== null) {
+      const cand = String(mSup[1] || '').replace(/^[\*\-\:\|\s_]+/, '').replace(/[\*\|\s_]+$/, '').trim();
+      if (cand && cand.length >= 2 && !/^(?:بيانات|معلومات|تفاصيل|المورد|الشركة|\-+)$/i.test(cand)) {
+        supplier = cand;
+        break;
+      }
     }
   }
   if (!invoiceNumber) {
@@ -19368,12 +19680,21 @@ function applyTextToPurchaseInvoice(rawText) {
     const extraFee = Math.max(0, parseFloat(item.extraFee) || 0);
     const lt = parseFloat(item.lineTotal) || 0;
     if (unitCost === 0 && lt > 0 && qty > 0) unitCost = Number((lt / qty).toFixed(2));
+    const ps = parseItemPackSpec(item.name, item.unit);
+    const pCount = Number(item.packCount) > 1 ? Number(item.packCount) : ps.packCount;
+    const pWVal = Number(item.packWeightVal) > 0 ? Number(item.packWeightVal) : ps.packWeightVal;
+    const pWUnit = item.packWeightUnit || ps.packWeightUnit || 'جم';
+    const scMode = item.stockConvertMode || defaultStockConvertModeForItem(item.unit, pCount, pWVal);
     return {
       supplierCode: String(item.supplierCode || '').trim(),
       name: item.name,
       englishName: String(item.englishName || '').trim(),
       qty: qty,
       unit: item.unit || 'كجم',
+      packCount: pCount,
+      packWeightVal: pWVal,
+      packWeightUnit: pWUnit,
+      stockConvertMode: scMode,
       unitCost: unitCost,
       discount: discount,
       extraFee: extraFee,
@@ -19474,7 +19795,7 @@ function openAddPurchaseModal(prefillDest) {
 
   // Start with 1 clean item row
   poModalItems = [
-    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', unitCost: 0, discount: 0, extraFee: 0, rowTax: 0, targetId: '', total: 0 }
+    { supplierCode: '', name: '', englishName: '', qty: 25, unit: 'كجم', packCount: 1, packWeightVal: 0, packWeightUnit: 'جم', stockConvertMode: 'same', unitCost: 0, discount: 0, extraFee: 0, rowTax: 0, targetId: '', total: 0 }
   ];
 
   populatePoDatalist();
@@ -19597,6 +19918,10 @@ function addPurchaseQuickPillItem(itemName) {
   if (emptyIdx !== -1) {
     poModalItems[emptyIdx].name = cleanName;
     poModalItems[emptyIdx].unit = unit;
+    poModalItems[emptyIdx].packCount = matched ? (matched.packCount || 1) : 1;
+    poModalItems[emptyIdx].packWeightVal = matched ? (matched.packWeightVal || 0) : 0;
+    poModalItems[emptyIdx].packWeightUnit = matched ? (matched.packWeightUnit || 'جم') : 'جم';
+    poModalItems[emptyIdx].stockConvertMode = 'same';
     poModalItems[emptyIdx].unitCost = cost;
     poModalItems[emptyIdx].targetId = matched ? matched.id : '';
     poModalItems[emptyIdx].total = Number(((Number(poModalItems[emptyIdx].qty) || 0) * cost).toFixed(2));
@@ -19605,6 +19930,10 @@ function addPurchaseQuickPillItem(itemName) {
       name: cleanName,
       qty: 25,
       unit: unit,
+      packCount: matched ? (matched.packCount || 1) : 1,
+      packWeightVal: matched ? (matched.packWeightVal || 0) : 0,
+      packWeightUnit: matched ? (matched.packWeightUnit || 'جم') : 'جم',
+      stockConvertMode: 'same',
       unitCost: cost,
       targetId: matched ? matched.id : '',
       total: Number((25 * cost).toFixed(2))
@@ -19667,6 +19996,10 @@ function resetPoItemRow(idx) {
     englishName: '',
     qty: 1,
     unit: 'كجم',
+    packCount: 1,
+    packWeightVal: 0,
+    packWeightUnit: 'جم',
+    stockConvertMode: 'same',
     unitCost: 0,
     discount: 0,
     extraFee: 0,
@@ -19757,15 +20090,44 @@ function renderPoItemRows() {
 
     const erpCodePreview = matched ? (matched.code || matched.id || 'RM') : ('RM-' + String(baseCodeNum + (newCodeSeq++)).padStart(2, '0'));
     item.erpCode = erpCodePreview;
+    const pSum = computePackStockSummary(item);
 
     let stockBadge = '';
     if (matched && (item.name || item.targetId)) {
       const curStock = isShowroom ? (matched.onHand || 0) : (matched.qty || 0);
-      const curUnit = matched.unit || item.unit || 'كجم';
+      const curUnit = matched.unit || pSum.stockUnit || item.unit || 'كجم';
       stockBadge = '<span class="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 mt-1 inline-flex items-center gap-1">🎯 موجه لرصيد: ' + escapeHtmlSafe(matched.name) + ' (' + curStock + ' ' + escapeHtmlSafe(curUnit) + ')</span>';
     } else if (!isShowroom) {
-      stockBadge = '<span class="text-[10px] text-indigo-700 font-bold bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 mt-1 inline-flex items-center gap-1">🆕 سينزل كصنف جديد مستقل بالمخزن</span>';
+      stockBadge = '<span class="text-[10px] text-indigo-700 font-bold bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 mt-1 inline-flex items-center gap-1">🆕 سينزل كصنف جديد برصيد: ' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</span>';
     }
+
+    const packStripHtml = !isShowroom
+      ? '<div class="mt-1.5 bg-amber-50/70 border border-amber-200 rounded-lg p-1.5 flex flex-col gap-1 text-[10px]">' +
+          '<div class="flex items-center gap-1 flex-wrap">' +
+            '<span class="font-black text-amber-950">📦 العبوة:</span>' +
+            '<input type="number" step="any" min="1" value="' + pSum.pCount + '" oninput="onPoItemPackChange(' + idx + ', \'packCount\', this.value)" title="عدد الحبات في الكرتونة/الصندوق" class="w-12 bg-white border border-amber-300 rounded px-1 py-0.5 text-center font-mono font-bold text-slate-900" />' +
+            '<span class="text-slate-600">حبة ×</span>' +
+            '<input type="number" step="any" min="0" value="' + pSum.pWVal + '" oninput="onPoItemPackChange(' + idx + ', \'packWeightVal\', this.value)" title="وزن أو سعة الحبة الواحدة" class="w-14 bg-white border border-amber-300 rounded px-1 py-0.5 text-center font-mono font-bold text-slate-900" />' +
+            '<select onchange="onPoItemPackChange(' + idx + ', \'packWeightUnit\', this.value, true)" class="bg-white border border-amber-300 rounded px-1 py-0.5 font-bold text-slate-900">' +
+              '<option value="جم" ' + (pSum.pWUnit === 'جم' ? 'selected' : '') + '>جم</option>' +
+              '<option value="كجم" ' + (pSum.pWUnit === 'كجم' ? 'selected' : '') + '>كجم</option>' +
+              '<option value="مل" ' + (pSum.pWUnit === 'مل' ? 'selected' : '') + '>مل</option>' +
+              '<option value="لتر" ' + (pSum.pWUnit === 'لتر' ? 'selected' : '') + '>لتر</option>' +
+              '<option value="حبة" ' + (pSum.pWUnit === 'حبة' ? 'selected' : '') + '>حبة</option>' +
+            '</select>' +
+            '<select onchange="onPoItemPackChange(' + idx + ', \'stockConvertMode\', this.value, true)" class="bg-amber-100 border border-amber-400 rounded px-1 py-0.5 font-black text-amber-950" title="طريقة قيد الرصيد في المستودع">' +
+              '<option value="same" ' + (pSum.mode === 'same' ? 'selected' : '') + '>نفس الوحدة (' + pSum.invQty + ' ' + escapeHtmlSafe(pSum.invUnit) + ')</option>' +
+              '<option value="kg" ' + (pSum.mode === 'kg' ? 'selected' : '') + ' ' + (pSum.totalWeightKg <= 0 ? 'disabled' : '') + '>تحويل لكجم/لتر (' + pSum.totalWeightKg + ')</option>' +
+              '<option value="pieces" ' + (pSum.mode === 'pieces' ? 'selected' : '') + '>تحويل لحبات (' + pSum.totalPieces + ')</option>' +
+            '</select>' +
+          '</div>' +
+          '<div id="po-pack-preview-' + idx + '" class="text-[10px] font-bold text-amber-950">' +
+            (pSum.packDescAr
+              ? ('← يدخل المخزن: <strong class="font-mono text-emerald-800">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> (' + escapeHtmlSafe(pSum.packDescAr) + ') | التكلفة: <strong class="font-mono">' + pSum.stockUnitCost.toFixed(2) + '</strong>')
+              : ('يدخل المخزن: <strong class="font-mono text-slate-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong>')) +
+          '</div>' +
+        '</div>'
+      : '';
 
     const targetSelectHtml = !isShowroom
       ? '<select onchange="onPoItemTargetChange(' + idx + ', this.value)" class="mt-1.5 w-full bg-slate-50 border border-indigo-200 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-800">' +
@@ -19830,6 +20192,7 @@ function renderPoItemRows() {
             'placeholder="اكتب أو اختر اسم الصنف *" ' +
             'class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:border-cyan-500">' +
           '<input type="text" value="' + safeAttr(item.englishName || '') + '" oninput="onPoItemEnglishNameChange(' + idx + ', this.value)" placeholder="الاسم الإنجليزي / وصف إضافي (اختياري)" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[10px] text-slate-600">' +
+          packStripHtml +
           targetSelectHtml +
           stockBadge +
         '</td>' +
@@ -19942,6 +20305,24 @@ function updatePoRowTotalDom(idx) {
   if (unitAfterInput && document.activeElement !== unitAfterInput) unitAfterInput.value = unitAfter.toFixed(2);
   const afterInput = document.getElementById('po-row-after-input-' + idx);
   if (afterInput && document.activeElement !== afterInput) afterInput.value = afterTot.toFixed(2);
+  const packPrev = document.getElementById('po-pack-preview-' + idx);
+  if (packPrev) {
+    const pSum = computePackStockSummary(item);
+    packPrev.innerHTML = pSum.packDescAr
+      ? ('← يدخل المخزن: <strong class="font-mono text-emerald-800">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong> (' + escapeHtmlSafe(pSum.packDescAr) + ') | التكلفة: <strong class="font-mono">' + pSum.stockUnitCost.toFixed(2) + '</strong>')
+      : ('يدخل المخزن: <strong class="font-mono text-slate-700">' + pSum.stockQty + ' ' + escapeHtmlSafe(pSum.stockUnit) + '</strong>');
+  }
+}
+
+function onPoItemPackChange(idx, field, val, reRender) {
+  if (!poModalItems[idx]) return;
+  const it = poModalItems[idx];
+  if (field === 'packCount') it.packCount = Math.max(1, parseFloat(val) || 1);
+  else if (field === 'packWeightVal') it.packWeightVal = Math.max(0, parseFloat(val) || 0);
+  else if (field === 'packWeightUnit') it.packWeightUnit = String(val || 'جم').trim();
+  else if (field === 'stockConvertMode') it.stockConvertMode = String(val || 'same').trim();
+  if (reRender) renderPoItemRows();
+  else updatePoRowTotalDom(idx);
 }
 
 function syncPoHeaderTaxFromRows() {
@@ -19966,6 +20347,7 @@ function onPoItemQtyChange(idx, val) {
 function onPoItemUnitChange(idx, val) {
   if (!poModalItems[idx]) return;
   poModalItems[idx].unit = val;
+  updatePoRowTotalDom(idx);
 }
 
 function onPoItemCostChange(idx, val) {
@@ -20075,6 +20457,10 @@ function addPurchaseItemRow() {
     englishName: '',
     qty: 25,
     unit: 'كجم',
+    packCount: 1,
+    packWeightVal: 0,
+    packWeightUnit: 'جم',
+    stockConvertMode: 'same',
     unitCost: 0,
     discount: 0,
     extraFee: 0,
@@ -20162,7 +20548,7 @@ function reversePurchaseStockAndCash(oldPurchase) {
   const isShowroom = oldPurchase.destination === 'showroom';
   const oldItems = Array.isArray(oldPurchase.itemsDetail) ? oldPurchase.itemsDetail : [];
   oldItems.forEach(it => {
-    const q = parseFloat(it.qty) || 0;
+    const q = parseFloat(it.stockQtyAdded !== undefined ? it.stockQtyAdded : it.qty) || 0;
     if (q <= 0) return;
     if (isShowroom) {
       const sh = (appState.showroomStock || []).find(s => s.name === it.name || (it.name && s.name && s.name.trim().toLowerCase() === it.name.trim().toLowerCase()));
@@ -20231,7 +20617,7 @@ function openEditSavedPurchaseModal(purchaseId) {
         (it.erpCode && (i.code === it.erpCode || i.id === it.erpCode)) ||
         (it.name && i.name === it.name)
       );
-      const qty = parseFloat(it.qty) || 1;
+      const qty = parseFloat(it.invoiceQty !== undefined ? it.invoiceQty : it.qty) || 1;
       const unitCost = parseFloat(it.unitCost) || 0;
       const disc = parseFloat(it.discount) || 0;
       const fee = parseFloat(it.extraFee) || 0;
@@ -20244,7 +20630,11 @@ function openEditSavedPurchaseModal(purchaseId) {
         name: it.name || '',
         englishName: it.englishName || '',
         qty: qty,
-        unit: it.unit || 'كجم',
+        unit: it.invoiceUnit || it.unit || 'كجم',
+        packCount: Number(it.packCount || 1),
+        packWeightVal: Number(it.packWeightVal || 0),
+        packWeightUnit: it.packWeightUnit || 'جم',
+        stockConvertMode: it.stockConvertMode || 'same',
         unitCost: unitCost,
         discount: disc,
         extraFee: fee,
@@ -20366,6 +20756,19 @@ function handleSavePurchase(e) {
       const cost = parseFloat(item.unitCost) || 0;
       const rowTotal = getPoItemLineTotal(item);
       const rowTax = getPoItemRowTax(item);
+      const pSum = computePackStockSummary(item);
+      item.invoiceQty = qty;
+      item.invoiceUnit = item.unit || 'كجم';
+      item.packCount = pSum.pCount;
+      item.packWeightVal = pSum.pWVal;
+      item.packWeightUnit = pSum.pWUnit;
+      item.stockConvertMode = pSum.mode;
+      item.totalPieces = pSum.totalPieces;
+      item.totalWeightKg = pSum.totalWeightKg;
+      item.packDesc = pSum.packDescAr;
+      item.stockQtyAdded = pSum.stockQty;
+      item.stockUnitAdded = pSum.stockUnit;
+      item.stockUnitCost = pSum.stockUnitCost;
       item.rowTax = rowTax;
       item.lineAfterTax = Number((rowTotal + rowTax).toFixed(2));
       item.unitCostAfterTax = qty > 0 ? Number((item.lineAfterTax / qty).toFixed(4)) : 0;
@@ -20382,15 +20785,20 @@ function handleSavePurchase(e) {
       const res = upsertCentralWarehouseItem({
         id: resolvedTarget ? resolvedTarget.id : undefined,
         name: item.name,
-        qty: qty,
-        unit: item.unit || 'كجم',
-        unitCost: cost,
+        qty: pSum.stockQty,
+        unit: pSum.stockUnit || item.unit || 'كجم',
+        unitCost: pSum.stockUnitCost || cost,
         supplier: supplier,
         category: 'توريدات وخامات جديدة',
         forceNew: (!resolvedTarget && item.targetId === '' && !isEditingPo) || (isEditingPo && item.targetId === '')
       });
       if (res && res.item) {
-        if (isEditingPo && item.unit) res.item.unit = item.unit;
+        if (isEditingPo && (pSum.stockUnit || item.unit)) res.item.unit = pSum.stockUnit || item.unit;
+        if (pSum.pCount > 1) res.item.packCount = pSum.pCount;
+        if (pSum.pWVal > 0) {
+          res.item.packWeightVal = pSum.pWVal;
+          res.item.packWeightUnit = pSum.pWUnit;
+        }
         if (item.supplierCode && !res.item.supplierCode) res.item.supplierCode = item.supplierCode;
         if (item.englishName && !res.item.englishName) res.item.englishName = item.englishName;
         item.erpCode = res.item.code || 'RM';
@@ -20436,6 +20844,32 @@ function handleSavePurchase(e) {
   const finalInvRef = supplierInvoiceNo || poOrig.supplierInvoiceNo || '';
   const finalPurchaseId = existingPoIdx !== -1 ? appState.purchases[existingPoIdx].id : purchaseId;
 
+  const updatedStockChanges = (destination === 'warehouse')
+    ? validItems.map(item => ({
+        erpCode: item.erpCode || 'RM',
+        supplierCode: item.supplierCode || '',
+        name: item.name,
+        englishName: item.englishName || '',
+        invoiceQty: item.invoiceQty || item.qty || 0,
+        invoiceUnit: item.invoiceUnit || item.unit || 'كجم',
+        packCount: item.packCount || 1,
+        packWeightVal: item.packWeightVal || 0,
+        packWeightUnit: item.packWeightUnit || 'جم',
+        totalPieces: item.totalPieces || 0,
+        totalWeightKg: item.totalWeightKg || 0,
+        packDesc: item.packDesc || '',
+        unit: item.stockUnitAdded || item.unit || 'كجم',
+        qtyAdded: item.stockQtyAdded !== undefined ? item.stockQtyAdded : (item.qty || 0),
+        unitCost: item.stockUnitCost || item.unitCost || 0,
+        discount: item.discount || 0,
+        extraFee: item.extraFee || 0,
+        rowTotal: item.lineTotal || item.total || 0,
+        stockBefore: '-',
+        stockAfter: '-',
+        action: isEditingPo ? 'تعديل فاتورة وتحديث المخزن' : 'توريد للمستودع'
+      }))
+    : [];
+
   const purchasePayload = {
     id: finalPurchaseId,
     supplierInvoiceNo: finalInvRef,
@@ -20444,6 +20878,7 @@ function handleSavePurchase(e) {
     notes: notes,
     desc: notes ? (notes + ' - ' + itemsDesc) : ((finalInvRef ? ('فاتورة ' + finalInvRef + ': ') : 'توريد: ') + itemsDesc),
     itemsDetail: validItems,
+    stockChanges: updatedStockChanges,
     originalHeaders: poOrig.originalHeaders || [],
     originalRows: poOrig.originalRows || [],
     subtotal: subtotal,
@@ -20474,7 +20909,8 @@ function handleSavePurchase(e) {
           taxAmount: taxAmount,
           amount: grandTotal,
           itemsCount: validItems.length,
-          items: validItems
+          items: validItems,
+          stockChanges: updatedStockChanges
         };
       }
     }
@@ -20501,7 +20937,7 @@ function handleSavePurchase(e) {
 
   alert(
     '🎉 تم تسجيل فاتورة المشتريات وتوريد الأصناف بنجاح!\n' +
-    'رقم الفاتورة: ' + purchaseId + ' | المورد: ' + supplier + '\n' +
+    'رقم الفاتورة: ' + finalPurchaseId + ' | المورد: ' + supplier + '\n' +
     'إجمالي المبلغ: ' + grandTotal.toFixed(2) + ' ر.س (' + (type === 'cash' ? 'نقداً من الخزينة' : 'آجل مديونية على الحساب') + ')\n\n' +
     '📦 بيان الأرصدة المحدثة فورياً:\n' +
     stockLog.join('\n')
@@ -23277,6 +23713,9 @@ function renderWarehouseTable() {
         '</div>'
       : '';
     const engSub = i.englishName ? '<div class="text-[10px] font-normal text-slate-500 mt-0.5">' + escapeHtmlSafe(i.englishName) + '</div>' : '';
+    const packSub = (Number(i.packCount || 1) > 1 || Number(i.packWeightVal || 0) > 0)
+      ? '<div class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-0.5 inline-block font-bold">📦 عبوة: ' + (Number(i.packCount || 1) > 1 ? (i.packCount + ' حبة') : '') + (Number(i.packWeightVal || 0) > 0 ? ((Number(i.packCount || 1) > 1 ? ' × ' : '') + i.packWeightVal + ' ' + escapeHtmlSafe(i.packWeightUnit || 'جم')) : '') + '</div>'
+      : '';
     const supCodeSub = i.supplierCode ? '<div class="text-[10px] text-indigo-700 font-mono mt-0.5">' + escapeHtmlSafe(i.supplierCode) + '</div>' : '';
     const editBtnHtml = canEditWh
       ? '<div class="inline-flex items-center justify-center gap-1 flex-wrap">' +
@@ -23289,7 +23728,7 @@ function renderWarehouseTable() {
     return (
       '<tr class="' + (hasGeminiUpdate ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-slate-50') + ' transition border-b border-slate-100">' +
         '<td class="py-3 px-3 font-mono text-slate-500 font-bold">' + escapeHtmlSafe(i.code || 'RM') + supCodeSub + '</td>' +
-        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm' + clickCursor + '"' + clickEditAttr + '>' + escapeHtmlSafe(i.name || '') + engSub + geminiBadge + '</td>' +
+        '<td class="py-3 px-3 font-bold text-slate-900 text-xs sm:text-sm' + clickCursor + '"' + clickEditAttr + '>' + escapeHtmlSafe(i.name || '') + engSub + packSub + geminiBadge + '</td>' +
         '<td class="py-3 px-3 text-slate-500">' + escapeHtmlSafe(i.category || 'خامات') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono font-black text-sm ' + (isLow ? 'text-rose-600 bg-rose-50/50 rounded-lg' : 'text-emerald-700') + clickCursor + '"' + clickEditAttr + '>' + qty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
         '<td class="py-3 px-3 text-center font-mono text-slate-400">' + minQty + ' ' + escapeHtmlSafe(i.unit || 'كجم') + '</td>' +
@@ -23337,6 +23776,9 @@ function openEditWarehouseItemModal(idOrCode) {
   setVal('edit-wh-unit', item.unit || 'كجم');
   setVal('edit-wh-cost', Number(item.unitCost || 0));
   setVal('edit-wh-minqty', Number(item.minQty || 10));
+  setVal('edit-wh-pack-count', Number(item.packCount || 1));
+  setVal('edit-wh-pack-weight', Number(item.packWeightVal || 0));
+  setVal('edit-wh-pack-unit', item.packWeightUnit || 'جم');
   setVal('edit-wh-supplier', item.supplier || '');
   const sharedEl = document.getElementById('edit-wh-shared-all');
   if (sharedEl) sharedEl.checked = !!(item.sharedAllDepts || isSharedPackagingInventoryItem(item));
@@ -23371,6 +23813,9 @@ function handleSaveEditWarehouseItem(e) {
   item.unit = (document.getElementById('edit-wh-unit')?.value || '').trim() || 'كجم';
   item.unitCost = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-cost')?.value || 0) || 0).toFixed(2)));
   item.minQty = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-minqty')?.value || 0) || 0).toFixed(2)));
+  item.packCount = Math.max(1, parseFloat(document.getElementById('edit-wh-pack-count')?.value || 1) || 1);
+  item.packWeightVal = Math.max(0, parseFloat(document.getElementById('edit-wh-pack-weight')?.value || 0) || 0);
+  item.packWeightUnit = (document.getElementById('edit-wh-pack-unit')?.value || 'جم').trim();
   item.supplier = (document.getElementById('edit-wh-supplier')?.value || '').trim() || '-';
   item.sharedAllDepts = !!(document.getElementById('edit-wh-shared-all')?.checked);
 
@@ -23661,14 +24106,18 @@ function renderPurchasesTable() {
       itemsHtml = '<div class="mb-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono text-[10px] font-black">🧾 فاتورة: ' + escapeHtmlSafe(p.supplierInvoiceNo) + '</span></div>' + itemsHtml;
     }
     if (p.itemsDetail && p.itemsDetail.length > 0) {
-      const pills = p.itemsDetail.map(i => 
-        '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 text-[10px] font-bold border border-cyan-200">' +
+      const pills = p.itemsDetail.map(i => {
+        const packBadge = (Number(i.packCount || 1) > 1 || Number(i.packWeightVal || 0) > 0)
+          ? ' <span class="text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 font-mono text-[9px]">📦 ' + (i.packCount || 1) + '×' + (i.packWeightVal || 0) + escapeHtmlSafe(i.packWeightUnit || 'جم') + (i.stockQtyAdded ? (' ← ' + i.stockQtyAdded + ' ' + escapeHtmlSafe(i.stockUnitAdded || 'كجم')) : '') + '</span>'
+          : '';
+        return '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 text-[10px] font-bold border border-cyan-200">' +
           (i.erpCode ? '<strong class="font-mono text-indigo-700">' + escapeHtmlSafe(i.erpCode) + '</strong> ' : '') +
           escapeHtmlSafe(i.name) +
           (i.supplierCode ? ' <span class="text-slate-500 font-mono">[' + escapeHtmlSafe(i.supplierCode) + ']</span>' : '') +
-          ' (' + (i.qty || 1) + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')' +
-        '</span>'
-      ).join(' ');
+          ' (' + (i.invoiceQty || i.qty || 1) + ' ' + escapeHtmlSafe(i.invoiceUnit || i.unit || 'كجم') + ')' +
+          packBadge +
+        '</span>';
+      }).join(' ');
       itemsHtml += '<div class="flex flex-wrap gap-1 mt-1">' + pills + '</div>';
     }
 
