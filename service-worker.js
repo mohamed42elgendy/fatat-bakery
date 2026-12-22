@@ -1,4 +1,4 @@
-// Fatat Bakery ERP Service Worker (V4.23 Cache Purge & Network Pass-Through)
+// Fatat Bakery ERP Service Worker (V4.24 Cache Purge & Network Pass-Through)
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
