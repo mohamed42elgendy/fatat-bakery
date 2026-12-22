@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.21 (خانة الوحدة قبل الرصيد المتاح + تفصيلة العبوة والكرتونة)
+              V4.22 (ترتيب الأرصدة المسمّعة أولاً + قائمة الوحدات الكاملة + تفصيل العبوات)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.21 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.22 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -4225,8 +4225,40 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-indigo-50/60 border border-indigo-200 rounded-2xl p-3">
           <div>
-            <label class="block font-bold text-indigo-950 mb-1">الوحدة (كرتونة/شيكارة/شوال) *:</label>
-            <input type="text" list="po-units-datalist" id="edit-wh-unit" required oninput="updateEditWhTotalPreview()" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 font-bold text-slate-900 text-center focus:border-indigo-600">
+            <label class="block font-bold text-indigo-950 mb-1">الوحدة (اختر من القائمة) *:</label>
+            <select id="edit-wh-unit" onchange="onEditWhUnitSelectChange()" class="w-full bg-white border border-indigo-300 rounded-xl px-2 py-2 font-bold text-slate-900 text-center focus:border-indigo-600 cursor-pointer">
+              <option value="كرتونة">كرتونة</option>
+              <option value="كرتون">كرتون</option>
+              <option value="شيكارة">شيكارة</option>
+              <option value="شوال">شوال</option>
+              <option value="سطل">سطل</option>
+              <option value="صندوق">صندوق</option>
+              <option value="كيس">كيس</option>
+              <option value="كيس 50 كجم">كيس 50 كجم</option>
+              <option value="عبوة">عبوة</option>
+              <option value="علبة">علبة</option>
+              <option value="باكت">باكت</option>
+              <option value="شدة">شدة</option>
+              <option value="تنكة">تنكة</option>
+              <option value="جالون">جالون</option>
+              <option value="حبة">حبة</option>
+              <option value="قطعة">قطعة</option>
+              <option value="كجم">كجم</option>
+              <option value="جرام">جرام</option>
+              <option value="لتر">لتر</option>
+              <option value="مل">مل</option>
+              <option value="BOX6">BOX6</option>
+              <option value="BOX12">BOX12</option>
+              <option value="BOX24">BOX24</option>
+              <option value="Case(5)">Case(5)</option>
+              <option value="Case(8)">Case(8)</option>
+              <option value="Case(12)">Case(12)</option>
+              <option value="Case(20)">Case(20)</option>
+              <option value="UNIT">UNIT</option>
+              <option value="PCS">PCS</option>
+              <option value="__custom__">✏️ كتابة وحدة أخرى...</option>
+            </select>
+            <input type="text" id="edit-wh-unit-custom" placeholder="اكتب اسم الوحدة..." oninput="updateEditWhTotalPreview()" class="hidden mt-1.5 w-full bg-white border border-amber-400 rounded-xl px-2 py-1.5 font-bold text-slate-900 text-center focus:border-indigo-600">
           </div>
           <div>
             <label class="block font-bold text-indigo-950 mb-1">عدد الوحدات (الرصيد) *:</label>
@@ -23707,8 +23739,20 @@ function renderWarehouseTable() {
     return;
   }
 
+  // Sort stocked items (qty > 0) at TOP sorted by newest RM code / addition, zero-stock items at BOTTOM
+  const parseRmNum = (c) => {
+    const m = String(c || '').match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : 0;
+  };
+  const stockedItems = items
+    .filter(i => (Number(i.qty) || 0) > 0)
+    .sort((a, b) => parseRmNum(b.code) - parseRmNum(a.code));
+  const zeroItems = items
+    .filter(i => (Number(i.qty) || 0) <= 0)
+    .sort((a, b) => parseRmNum(a.code) - parseRmNum(b.code));
+
   const canEditWh = getActiveSessionRole() !== 'owner';
-  tbody.innerHTML = items.map(i => {
+  const renderRowHtml = (i) => {
     const qty = Number(i.qty) || 0;
     const unitCost = Number(i.unitCost) || 0;
     const minQty = (i.minQty !== undefined && i.minQty !== null && i.minQty !== '') ? Number(i.minQty) : 30;
@@ -23779,15 +23823,37 @@ function renderWarehouseTable() {
         '<td class="py-3 px-3 text-center">' + editBtnHtml + '</td>' +
       '</tr>'
     );
-  }).join('');
+  };
+
+  let html = '';
+  if (stockedItems.length > 0) {
+    html += '<tr class="bg-emerald-50/80 border-b border-emerald-200"><td colspan="11" class="py-2 px-3 text-xs font-black text-emerald-950">✅ خامات ومواد مسمّعة ولها رصيد بالمستودع (' + stockedItems.length + ' صنف — مرتبة من الأحدث بالأعلى)</td></tr>';
+    html += stockedItems.map(renderRowHtml).join('');
+  }
+  if (zeroItems.length > 0) {
+    html += '<tr class="bg-slate-100 border-y border-slate-300"><td colspan="11" class="py-2 px-3 text-xs font-black text-slate-600">📋 خامات رصيدها صفر حالياً بالمستودع (' + zeroItems.length + ' صنف — في انتظار التوريد)</td></tr>';
+    html += zeroItems.map(renderRowHtml).join('');
+  }
+  tbody.innerHTML = html;
 }
 
 function getWarehouseInnerSummary(item) {
   const outerQty = Math.max(0, Number(item && item.qty) || 0);
   const outerUnit = String((item && item.unit) || 'كجم').trim() || 'كجم';
-  const pCount = Math.max(1, Number(item && item.packCount) || 1);
-  const pWVal = Math.max(0, Number(item && item.packWeightVal) || 0);
-  const pWUnit = String((item && item.packWeightUnit) || 'جم').trim() || 'جم';
+  const savedCount = Number(item && item.packCount);
+  const savedWVal = Number(item && item.packWeightVal);
+  let pCount = savedCount > 1 ? savedCount : 1;
+  let pWVal = savedWVal > 0 ? savedWVal : 0;
+  let pWUnit = String((item && item.packWeightUnit) || '').trim();
+  if ((!(savedCount > 1) || !(savedWVal > 0)) && typeof parseItemPackSpec === 'function') {
+    const autoSpec = parseItemPackSpec((item && (item.name || item.englishName)) || '', outerUnit);
+    if (!(savedCount > 1) && autoSpec.packCount > 1) pCount = autoSpec.packCount;
+    if (!(savedWVal > 0) && autoSpec.packWeightVal > 0) {
+      pWVal = autoSpec.packWeightVal;
+      if (!pWUnit) pWUnit = autoSpec.packWeightUnit;
+    }
+  }
+  if (!pWUnit) pWUnit = 'جم';
   const hasInnerPack = (pCount > 1 || pWVal > 0);
   const totalPieces = Number((outerQty * pCount).toFixed(3));
   const pieceKg = (pWUnit === 'كجم' || pWUnit === 'لتر')
@@ -23817,9 +23883,29 @@ function findWarehouseItemByIdOrCode(idOrCode) {
   return (appState.inventory || []).find(i => i.id === idOrCode || i.code === idOrCode) || null;
 }
 
+function getEditWhUnitValue() {
+  const sel = document.getElementById('edit-wh-unit');
+  if (!sel) return 'كجم';
+  if (sel.value === '__custom__') {
+    return (document.getElementById('edit-wh-unit-custom')?.value || '').trim() || 'كجم';
+  }
+  return (sel.value || '').trim() || 'كجم';
+}
+
+function onEditWhUnitSelectChange() {
+  const sel = document.getElementById('edit-wh-unit');
+  const cust = document.getElementById('edit-wh-unit-custom');
+  if (cust) {
+    const isCustom = !!(sel && sel.value === '__custom__');
+    cust.classList.toggle('hidden', !isCustom);
+    if (isCustom) cust.focus();
+  }
+  updateEditWhTotalPreview();
+}
+
 function updateEditWhTotalPreview() {
   const q = parseFloat(document.getElementById('edit-wh-qty')?.value || 0) || 0;
-  const u = (document.getElementById('edit-wh-unit')?.value || 'كجم').trim() || 'كجم';
+  const u = getEditWhUnitValue();
   const c = parseFloat(document.getElementById('edit-wh-cost')?.value || 0) || 0;
   const pCount = Math.max(1, parseFloat(document.getElementById('edit-wh-pack-count')?.value || 1) || 1);
   const pWeight = Math.max(0, parseFloat(document.getElementById('edit-wh-pack-weight')?.value || 0) || 0);
@@ -23856,12 +23942,31 @@ function openEditWarehouseItemModal(idOrCode) {
   setVal('edit-wh-english-name', item.englishName || '');
   setVal('edit-wh-category', item.category || 'خامات');
   setVal('edit-wh-qty', Number(item.qty || 0));
-  setVal('edit-wh-unit', item.unit || 'كجم');
+
+  const unitVal = String(item.unit || 'كجم').trim() || 'كجم';
+  const unitSel = document.getElementById('edit-wh-unit');
+  const unitCust = document.getElementById('edit-wh-unit-custom');
+  if (unitSel) {
+    const hasOpt = Array.from(unitSel.options).some(o => o.value === unitVal);
+    if (!hasOpt && unitVal !== '__custom__') {
+      const opt = document.createElement('option');
+      opt.value = unitVal;
+      opt.textContent = unitVal;
+      unitSel.insertBefore(opt, unitSel.options[0]);
+    }
+    unitSel.value = unitVal;
+  }
+  if (unitCust) {
+    unitCust.value = '';
+    unitCust.classList.add('hidden');
+  }
+
+  const innerAuto = getWarehouseInnerSummary(item);
   setVal('edit-wh-cost', Number(item.unitCost || 0));
   setVal('edit-wh-minqty', (item.minQty !== undefined && item.minQty !== null) ? Number(item.minQty) : 10);
-  setVal('edit-wh-pack-count', Number(item.packCount || 1));
-  setVal('edit-wh-pack-weight', Number(item.packWeightVal || 0));
-  setVal('edit-wh-pack-unit', item.packWeightUnit || 'جم');
+  setVal('edit-wh-pack-count', innerAuto.pCount);
+  setVal('edit-wh-pack-weight', innerAuto.pWVal);
+  setVal('edit-wh-pack-unit', innerAuto.pWUnit);
   setVal('edit-wh-supplier', item.supplier || '');
   const sharedEl = document.getElementById('edit-wh-shared-all');
   if (sharedEl) sharedEl.checked = !!(item.sharedAllDepts || isSharedPackagingInventoryItem(item));
@@ -23893,7 +23998,7 @@ function handleSaveEditWarehouseItem(e) {
   item.englishName = (document.getElementById('edit-wh-english-name')?.value || '').trim();
   item.category = (document.getElementById('edit-wh-category')?.value || '').trim() || 'خامات';
   item.qty = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-qty')?.value || 0) || 0).toFixed(3)));
-  item.unit = (document.getElementById('edit-wh-unit')?.value || '').trim() || 'كجم';
+  item.unit = getEditWhUnitValue();
   item.unitCost = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-cost')?.value || 0) || 0).toFixed(2)));
   item.minQty = Math.max(0, Number((parseFloat(document.getElementById('edit-wh-minqty')?.value || 0) || 0).toFixed(2)));
   item.packCount = Math.max(1, parseFloat(document.getElementById('edit-wh-pack-count')?.value || 1) || 1);
