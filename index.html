@@ -126,7 +126,7 @@
               مصنع مخبوزات فتات
             </h1>
             <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              V4.22 (ترتيب الأرصدة المسمّعة أولاً + قائمة الوحدات الكاملة + تفصيل العبوات)
+              V4.23 (وحدة العبوة + صرف جزئي بالكيلو والحبة من الشكائر والكراتين)
             </span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium">
@@ -255,7 +255,7 @@
 
     <!-- Active Period Banner -->
     <div class="bg-amber-100/60 border-b border-amber-200/60 px-4 py-1.5 text-center text-xs text-amber-900 font-semibold flex items-center justify-center gap-2 flex-wrap">
-      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.22 نشطة</span>
+      <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-xs">نسخة V4.23 نشطة</span>
       <i class="fa-solid fa-circle-info text-amber-600"></i>
       <span>أنت تستعرض الآن البيانات التشغيلية والمالية وقائمة الـ P&L الخاصة بشهر:</span>
       <span class="font-bold underline text-amber-950 font-mono" id="current-period-text">نوفمبر 2026</span>
@@ -17111,9 +17111,9 @@ function addSivQuickPillItem(itemName, customQty) {
       qty: qtyToUse,
       unit: inv.unit || 'كجم',
       unitCost: Number(inv.unitCost) || 0,
-      totalCost: Number((qtyToUse * (Number(inv.unitCost) || 0)).toFixed(2))
+      totalCost: 0
     });
-    renderSivItemRows();
+    onSivItemNameChange(sivModalItems.length - 1, inv.name);
   }
 }
 
@@ -17152,9 +17152,11 @@ function populateSivDatalist(deptIdOverride) {
   const items = forceShowAll ? (appState.inventory || []) : scope.items;
 
   dl.innerHTML = items.map(i => {
-    const qty = i.qty || 0;
-    const unit = i.unit || 'كجم';
-    return '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (المتاح بالمستودع: ' + qty + ' ' + unit + ')</option>';
+    const inner = getWarehouseInnerSummary(i);
+    const availTxt = (inner.hasInnerPack && inner.totalInnerWeight > 0)
+      ? (inner.totalInnerWeight + ' ' + inner.innerWeightUnit + ' [' + inner.outerQty + ' ' + inner.outerUnit + ']')
+      : ((i.qty || 0) + ' ' + (i.unit || 'كجم'));
+    return '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (المتاح بالمستودع: ' + availTxt + ')</option>';
   }).join('');
 
   const labelEl = document.getElementById('siv-dept-scope-label');
@@ -17175,11 +17177,15 @@ function populateSivDatalist(deptIdOverride) {
     const pillSource = forceShowAll ? items : recipeOnlyItems;
     const recipePills = pillSource.map(i => {
       const q = Number(i.qty) || 0;
+      const inner = getWarehouseInnerSummary(i);
+      const pillQtyTxt = (inner.hasInnerPack && inner.totalInnerWeight > 0)
+        ? (inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit))
+        : (q + ' ' + escapeHtmlSafe(i.unit || 'كجم'));
       const cls = q > 0
         ? 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-400 font-black'
         : 'bg-white hover:bg-teal-600 hover:text-white text-slate-600 border-slate-300 font-bold';
       return '<button type="button" onclick="addSivQuickPillItem(\'' + safeAttr(i.name) + '\')" class="px-2 py-0.5 rounded-lg border text-[10px] transition cursor-pointer ' + cls + '">' +
-        '+ ' + escapeHtmlSafe(i.name) + ' <span class="font-mono opacity-80">(' + q + ' ' + escapeHtmlSafe(i.unit || 'كجم') + ')</span>' +
+        '+ ' + escapeHtmlSafe(i.name) + ' <span class="font-mono opacity-80">(' + pillQtyTxt + ')</span>' +
       '</button>';
     }).join('');
     const pkgPills = (!forceShowAll && pkgItems.length > 0)
@@ -17234,6 +17240,21 @@ function renderSivItemRows() {
       'w-20 bg-rose-50 border-2 border-rose-500 rounded-xl px-2 py-1 text-xs text-rose-900 font-mono font-bold text-center' :
       'w-20 bg-white border border-slate-300 rounded-xl px-2 py-1 text-xs text-slate-800 font-mono font-bold text-center focus:border-teal-500';
 
+    const unitHtml = (() => {
+      const invM = item.name ? findMatchingInventoryItem(item.name) : null;
+      const inner = invM ? getWarehouseInnerSummary(invM) : null;
+      if (inner && inner.hasInnerPack && (inner.totalInnerWeight > 0 || inner.pCount > 1)) {
+        const opts = [];
+        if (inner.totalInnerWeight > 0) opts.push(inner.innerWeightUnit);
+        if (inner.pCount > 1) opts.push('حبة');
+        if (!opts.includes(inner.outerUnit)) opts.push(inner.outerUnit);
+        return '<select onchange="onSivItemUnitChange(' + index + ', this.value)" class="bg-white border border-teal-300 rounded-lg px-1.5 py-1 text-xs font-bold text-teal-900">' +
+          opts.map(u => '<option value="' + safeAttr(u) + '" ' + ((item.unit || inner.outerUnit) === u ? 'selected' : '') + '>' + escapeHtmlSafe(u) + '</option>').join('') +
+        '</select>';
+      }
+      return escapeHtmlSafe(item.unit || 'كجم');
+    })();
+
     return (
       '<tr class="hover:bg-slate-100/70 transition">' +
         '<td class="py-2 px-1">' +
@@ -17257,7 +17278,7 @@ function renderSivItemRows() {
                  'class="' + qtyInputClass + '">' +
         '</td>' +
         '<td class="py-2 px-1 text-center text-slate-600 font-bold text-xs">' +
-          (item.unit || 'كجم') +
+          unitHtml +
         '</td>' +
         '<td class="py-2 px-1 text-center font-mono text-slate-700 text-xs">' +
           (item.unitCost || 0).toFixed(2) + ' ر.س' +
@@ -17286,10 +17307,18 @@ function onSivItemNameChange(index, val) {
     const inv = findMatchingInventoryItem(trimmed);
     if (inv) {
       sivModalItems[index].name = inv.name;
-      sivModalItems[index].availableQty = Number(inv.qty) || 0;
-      sivModalItems[index].unit = inv.unit || 'كجم';
-      sivModalItems[index].unitCost = Number(inv.unitCost) || 0;
-      sivModalItems[index].totalCost = (Number(sivModalItems[index].qty) || 0) * sivModalItems[index].unitCost;
+      const inner = getWarehouseInnerSummary(inv);
+      let pickUnit = inv.unit || 'كجم';
+      if (inner.hasInnerPack && inner.totalInnerWeight > 0) {
+        pickUnit = inner.innerWeightUnit;
+      } else if (inner.hasInnerPack && inner.pCount > 1) {
+        pickUnit = 'حبة';
+      }
+      const conv = computeSivUnitConversion(inv, sivModalItems[index].qty || 0, pickUnit);
+      sivModalItems[index].unit = pickUnit;
+      sivModalItems[index].availableQty = conv.availableInReqUnit;
+      sivModalItems[index].unitCost = conv.unitCostInReqUnit;
+      sivModalItems[index].totalCost = Number(((Number(sivModalItems[index].qty) || 0) * conv.unitCostInReqUnit).toFixed(2));
     } else {
       sivModalItems[index].availableQty = 0;
       sivModalItems[index].totalCost = 0;
@@ -17300,6 +17329,20 @@ function onSivItemNameChange(index, val) {
     sivModalItems[index].totalCost = 0;
   }
 
+  renderSivItemRows();
+}
+
+function onSivItemUnitChange(index, newUnit) {
+  if (!sivModalItems[index]) return;
+  const item = sivModalItems[index];
+  const inv = findMatchingInventoryItem(item.name);
+  item.unit = newUnit || 'كجم';
+  if (inv) {
+    const conv = computeSivUnitConversion(inv, item.qty || 0, item.unit);
+    item.availableQty = conv.availableInReqUnit;
+    item.unitCost = conv.unitCostInReqUnit;
+    item.totalCost = Number(((Number(item.qty) || 0) * conv.unitCostInReqUnit).toFixed(2));
+  }
   renderSivItemRows();
 }
 
@@ -17421,14 +17464,18 @@ function handleSaveManualSiv(event) {
       stockErrors.push('• الخامة (' + inv.name + '): غير مخصصة لوصفات (' + deptName + ')! مسموح فقط بطلب الخامات المستخدمة في وصفات هذا القسم.');
     } else if (inv.qty <= 0) {
       stockErrors.push('• الخامة (' + inv.name + '): رصيدها الحالي في المستودع الرئيسي هو (0 ' + (inv.unit || 'كجم') + ')!');
-    } else if (reqQty > inv.qty) {
-      stockErrors.push('• الخامة (' + inv.name + '): الكمية المطلوبة (' + reqQty + ' ' + (inv.unit || 'كجم') + ') أكبر من المتوفر بالمستودع الرئيسي (' + inv.qty + ' ' + (inv.unit || 'كجم') + ')!');
     } else {
-      it.invId = inv.id || '';
-      it.name = inv.name;
-      it.unit = inv.unit || 'كجم';
-      it.unitCost = inv.unitCost || 0;
-      it.cost = reqQty * it.unitCost;
+      const reqUnit = it.unit || inv.unit || 'كجم';
+      const conv = computeSivUnitConversion(inv, reqQty, reqUnit);
+      if (conv.outerNeeded > Number(inv.qty || 0) + 0.0001) {
+        stockErrors.push('• الخامة (' + inv.name + '): الكمية المطلوبة (' + reqQty + ' ' + reqUnit + ') أكبر من المتوفر بالمستودع الرئيسي (' + conv.availableInReqUnit + ' ' + reqUnit + ')!');
+      } else {
+        it.invId = inv.id || '';
+        it.name = inv.name;
+        it.unit = reqUnit;
+        it.unitCost = conv.unitCostInReqUnit;
+        it.cost = Number((reqQty * conv.unitCostInReqUnit).toFixed(2));
+      }
     }
   });
 
@@ -17724,12 +17771,13 @@ function confirmChefSivReceipt(sivId) {
     return;
   }
 
-  // Stock check before deduction (with unit conversion!)
+  // Stock check before deduction (with unit conversion + pack inner breakdown!)
   const insufficientItems = [];
   (siv.items || []).forEach(it => {
     const inv = (it.invId && (appState.inventory || []).find(x => x.id === it.invId)) || findMatchingInventoryItem(it.name);
-    const need = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
-    if (!inv || (Number(inv.qty || 0) < need)) {
+    const conv = inv ? computeSivUnitConversion(inv, it.qty, it.unit || inv.unit || 'كجم') : null;
+    const need = conv ? conv.outerNeeded : (Number(it.qty) || 0);
+    if (!inv || (Number(inv.qty || 0) + 0.0001 < need)) {
       insufficientItems.push('• ' + it.name + ': المطلوب (' + need + ') والمتاح حالياً بالمستودع (' + (inv ? inv.qty : 0) + ')');
     }
   });
@@ -17751,7 +17799,8 @@ function confirmChefSivReceipt(sivId) {
   (siv.items || []).forEach((it, idx) => {
     const inv = (it.invId && (appState.inventory || []).find(x => x.id === it.invId)) || findMatchingInventoryItem(it.name);
     if (inv) {
-      const deductAmt = toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم');
+      const conv = computeSivUnitConversion(inv, it.qty, it.unit || inv.unit || 'كجم');
+      const deductAmt = conv.outerNeeded;
       inv.qty = Number(Math.max(0, Number(inv.qty || 0) - deductAmt).toFixed(4));
       const uCost = Number(inv.unitCost || it.unitCost || 0);
 
@@ -17823,8 +17872,8 @@ function confirmChefSivReceipt(sivId) {
 
         stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ⬅️ أُضيف للمنتجات التامة ورصيد المعرض بنجاح.');
       } else {
-        const deptItem = addStockToDeptInventory(targetDeptId, inv.name, deductAmt, inv.unit || it.unit || 'كجم', uCost);
-        stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ' + (inv.unit || 'كجم') + ' (متبقي بالمستودع: ' + inv.qty + ') ⬅️ أُضيف لمخزون ' + (siv.deptName || targetDeptId) + ' (رصيد القسم الآن: ' + deptItem.qty + ' ' + deptItem.unit + ')');
+        const deptItem = addStockToDeptInventory(targetDeptId, inv.name, conv.deptQty, conv.deptUnit, conv.deptCost);
+        stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ' + (inv.unit || 'كجم') + ' (متبقي بالمستودع: ' + inv.qty + ') ⬅️ أُضيف لمخزون ' + (siv.deptName || targetDeptId) + ' (' + conv.deptQty + ' ' + conv.deptUnit + ' — رصيد القسم الآن: ' + deptItem.qty + ' ' + deptItem.unit + ')');
       }
     }
   });
@@ -18211,6 +18260,86 @@ function getProducePieceWeightKg(itemName) {
   if (n.includes('فلفل رومي')) return 0.15;
   if (n.includes('جزر') || n.includes('خيار')) return 0.1;
   return 0.05;
+}
+
+function computeSivUnitConversion(inv, reqQty, reqUnit) {
+  const q = Math.max(0, Number(reqQty) || 0);
+  if (!inv) {
+    return {
+      outerNeeded: q,
+      availableInReqUnit: 0,
+      unitCostInReqUnit: 0,
+      deptQty: q,
+      deptUnit: reqUnit || 'كجم',
+      deptCost: 0
+    };
+  }
+  const inner = getWarehouseInnerSummary(inv);
+  const rUnit = String(reqUnit || inner.outerUnit).trim() || inner.outerUnit;
+  const invCost = Math.max(0, Number(inv.unitCost) || 0);
+
+  if (inner.hasInnerPack && inner.outerQty > 0) {
+    if (inner.totalInnerWeight > 0 && (rUnit === inner.innerWeightUnit || (rUnit === 'كيلو' && inner.innerWeightUnit === 'كجم'))) {
+      const weightPerOuter = inner.totalInnerWeight / inner.outerQty;
+      const outerNeeded = Number((q / weightPerOuter).toFixed(4));
+      const unitCostInReq = invCost > 0 ? Number((invCost / weightPerOuter).toFixed(4)) : 0;
+      return {
+        outerNeeded,
+        availableInReqUnit: inner.totalInnerWeight,
+        unitCostInReqUnit: unitCostInReq,
+        deptQty: q,
+        deptUnit: inner.innerWeightUnit,
+        deptCost: unitCostInReq
+      };
+    }
+    if ((rUnit === 'جم' || rUnit === 'جرام' || rUnit === 'مل') && inner.totalInnerWeight > 0 && inner.innerWeightUnit === (rUnit === 'مل' ? 'لتر' : 'كجم')) {
+      const weightPerOuterGrams = (inner.totalInnerWeight / inner.outerQty) * 1000;
+      const outerNeeded = Number((q / weightPerOuterGrams).toFixed(6));
+      const unitCostInReq = invCost > 0 ? Number((invCost / weightPerOuterGrams).toFixed(6)) : 0;
+      return {
+        outerNeeded,
+        availableInReqUnit: Number((inner.totalInnerWeight * 1000).toFixed(2)),
+        unitCostInReqUnit: unitCostInReq,
+        deptQty: Number((q / 1000).toFixed(4)),
+        deptUnit: inner.innerWeightUnit,
+        deptCost: invCost > 0 ? Number((invCost / (inner.totalInnerWeight / inner.outerQty)).toFixed(4)) : 0
+      };
+    }
+    if ((rUnit === 'حبة' || rUnit === 'قطعة') && inner.pCount > 1) {
+      const outerNeeded = Number((q / inner.pCount).toFixed(4));
+      const unitCostInReq = invCost > 0 ? Number((invCost / inner.pCount).toFixed(4)) : 0;
+      return {
+        outerNeeded,
+        availableInReqUnit: inner.totalPieces,
+        unitCostInReqUnit: unitCostInReq,
+        deptQty: q,
+        deptUnit: 'حبة',
+        deptCost: unitCostInReq
+      };
+    }
+    if (rUnit === inner.outerUnit && inner.totalInnerWeight > 0) {
+      const weightPerOuter = inner.totalInnerWeight / inner.outerQty;
+      const deptCostKg = invCost > 0 ? Number((invCost / weightPerOuter).toFixed(4)) : 0;
+      return {
+        outerNeeded: q,
+        availableInReqUnit: inner.outerQty,
+        unitCostInReqUnit: invCost,
+        deptQty: Number((q * weightPerOuter).toFixed(3)),
+        deptUnit: inner.innerWeightUnit,
+        deptCost: deptCostKg
+      };
+    }
+  }
+
+  const outerNeeded = toInventoryUnitQty(q, rUnit, inner.outerUnit, inv.name);
+  return {
+    outerNeeded,
+    availableInReqUnit: Number(inv.qty) || 0,
+    unitCostInReqUnit: invCost,
+    deptQty: outerNeeded,
+    deptUnit: inner.outerUnit,
+    deptCost: invCost
+  };
 }
 
 function toInventoryUnitQty(amount, recipeUnit, invUnit, itemName) {
@@ -23848,7 +23977,8 @@ function getWarehouseInnerSummary(item) {
   if ((!(savedCount > 1) || !(savedWVal > 0)) && typeof parseItemPackSpec === 'function') {
     const autoSpec = parseItemPackSpec((item && (item.name || item.englishName)) || '', outerUnit);
     if (!(savedCount > 1) && autoSpec.packCount > 1) pCount = autoSpec.packCount;
-    if (!(savedWVal > 0) && autoSpec.packWeightVal > 0) {
+    // Only apply single-unit inner weight from item name when unit itself is a container/sack/box (NEVER multiply a 'كجم' item!)
+    if (!(savedWVal > 0) && autoSpec.packWeightVal > 0 && (autoSpec.packCount > 1 || isBulkCartonPackUnit(outerUnit))) {
       pWVal = autoSpec.packWeightVal;
       if (!pWUnit) pWUnit = autoSpec.packWeightUnit;
     }
