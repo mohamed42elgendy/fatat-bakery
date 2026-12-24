@@ -1291,9 +1291,9 @@ window.ERP_MASTER_DATA = {
   "departments": [
     {
       "id": "showroom",
-      "name": "قسم موظفين المعرض",
-      "nameEn": "Showroom Staff",
-      "headName": "",
+      "name": "قسم المعرض",
+      "nameEn": "Showroom Section",
+      "headName": "إدارة المعرض",
       "headEmpId": null
     },
     {

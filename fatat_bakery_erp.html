@@ -6789,9 +6789,9 @@ window.ERP_MASTER_DATA = {
   "departments": [
     {
       "id": "showroom",
-      "name": "قسم موظفين المعرض",
-      "nameEn": "Showroom Staff",
-      "headName": "",
+      "name": "قسم المعرض",
+      "nameEn": "Showroom Section",
+      "headName": "إدارة المعرض",
       "headEmpId": null
     },
     {
@@ -8421,7 +8421,7 @@ function ensureAppStateArrays(s) {
   return s;
 }
 
-const MASTER_CATALOG_VERSION = 20261224;
+const MASTER_CATALOG_VERSION = 20261225;
 
 function isApprovedProductionRecipe(r) {
   if (!r || !r.name) return false;
@@ -8454,7 +8454,7 @@ function syncMasterCatalogIntoAppState() {
   // 1. Sync departments & chef names non-destructively
   if (Array.isArray(master.departments) && master.departments.length > 0) {
     if (!Array.isArray(appState.departments)) appState.departments = [];
-    const chefDeptIds = new Set(['lebanese', 'european', 'london', 'french', 'cheese', 'italian', 'pastry']);
+    const chefDeptIds = new Set(['showroom', 'lebanese', 'european', 'london', 'french', 'cheese', 'italian', 'pastry']);
     master.departments.forEach(md => {
       if (!md || !md.id) return;
       const existing = appState.departments.find(d => d && d.id === md.id);
@@ -8798,7 +8798,10 @@ function getActiveSessionRole() {
 }
 
 function getActiveSessionDeptId() {
-  return getActiveSessionRole() === 'dept_head' ? (activeSessionState.deptId || '') : '';
+  const role = getActiveSessionRole();
+  if (role === 'dept_head') return activeSessionState.deptId || '';
+  if (role === 'showroom') return 'showroom';
+  return '';
 }
 
 function isReadOnlyOwner() {
@@ -15866,6 +15869,7 @@ function resolveDeptId(deptIdOrName) {
   if (cr.includes('ايطال')) return 'italian';
   if (cr.includes('اجبان') || cr.includes('جبن')) return 'cheese';
   if (cr.includes('بيستر') || cr.includes('باستر')) return 'pastry';
+  if (cr.includes('معرض')) return 'showroom';
   return raw;
 }
 
@@ -16771,7 +16775,7 @@ function renderDepartmentStations() {
   const curRole = getActiveSessionRole();
   const canSeeSubInv = (curRole === 'director' || curRole === 'owner');
   const sessionDeptId = getActiveSessionDeptId();
-  const prodDepts = depts.filter(d => d.id !== 'showroom' && (!sessionDeptId || d.id === sessionDeptId));
+  const prodDepts = depts.filter(d => !sessionDeptId || d.id === sessionDeptId);
 
   const countBadge = document.getElementById('active-depts-count-badge');
   if (countBadge) {
@@ -16846,15 +16850,21 @@ function renderDepartmentStations() {
           ((pendingDirectorSivs.length + pendingWarehouseSivs.length) > 0 ?
             '<div class="text-[10px] text-center py-1 rounded-lg bg-indigo-950/70 border border-indigo-500/40 text-indigo-200 font-bold">⏳ ' + (pendingDirectorSivs.length + pendingWarehouseSivs.length) + ' طلب قيد الاعتماد/التجهيز</div>' : ''
           ) +
-          (canSeeSubInv ?
-            '<button type="button" onclick="openDeptWorkspaceModal(\'' + safeAttr(d.id) + '\')" class="w-full py-1.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-xs transition cursor-pointer">' +
-              '<i class="fa-solid fa-warehouse"></i>' +
-              '<span>📦 محطة ومخزون القسم</span>' +
-            '</button>' : ''
+          (d.id === 'showroom'
+            ? '<button type="button" onclick="switchTab(\'tab-showroom\')" class="w-full py-1.5 bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-xs transition cursor-pointer">' +
+                '<i class="fa-solid fa-store"></i>' +
+                '<span>🏪 فتح صالة المعرض والمنتجات التامة</span>' +
+              '</button>'
+            : (canSeeSubInv ?
+                '<button type="button" onclick="openDeptWorkspaceModal(\'' + safeAttr(d.id) + '\')" class="w-full py-1.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-xs transition cursor-pointer">' +
+                  '<i class="fa-solid fa-warehouse"></i>' +
+                  '<span>📦 محطة ومخزون القسم</span>' +
+                '</button>' : ''
+              )
           ) +
           '<button type="button" onclick="openDepartmentManualSiv(\'' + d.id + '\')" class="w-full py-1 bg-slate-700/80 hover:bg-slate-600 text-slate-200 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">' +
             '<i class="fa-solid fa-clipboard-list"></i>' +
-            '<span>+ طلب خامات (' + chefName + ')</span>' +
+            '<span>' + (d.id === 'showroom' ? '+ طلب معلبات وبضاعة للمعرض' : ('+ طلب خامات (' + chefName + ')')) + '</span>' +
           '</button>' +
         '</div>' +
       '</div>'
@@ -17137,7 +17147,7 @@ function openAddSivModal(prefillDeptId, prefillItems) {
     }));
   } else {
     sivModalItems = [
-      { name: '', availableQty: 0, qty: 10, unit: 'كجم', unitCost: 0, totalCost: 0 }
+      { name: '', availableQty: 0, qty: (resolveDeptId(targetDeptAuto) === 'showroom' ? 1 : 10), unit: 'كجم', unitCost: 0, totalCost: 0 }
     ];
   }
 
@@ -17187,6 +17197,36 @@ function getDepartmentAllowedInventoryItems(deptId) {
   if (!targetDeptId) return { items: allInv, sharedPackagingItems: allInv.filter(isSharedPackagingInventoryItem), isFallbackAll: true, deptName: 'كل الأقسام' };
 
   const deptObj = getDeptObj(targetDeptId);
+  const sortStockFirst = (arr) => arr.slice().sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0) || (Number(b.qty) || 0) - (Number(a.qty) || 0));
+
+  // Showroom Partition (قسم المعرض): can request ALL stocked canned/commercial goods & warehouse products (+ shared packaging)
+  if (targetDeptId === 'showroom') {
+    const isCommercialGoods = (i) => {
+      const sup = String((i && i.supplier) || '');
+      const cat = String((i && i.category) || '');
+      const u = String((i && i.unit) || '');
+      return sup.includes('دار المأمون') || sup.includes('أرض الطبيعة') || sup.includes('Natureland') || cat.includes('Natureland') || /Case|BOX/i.test(u);
+    };
+    const sharedPackagingItems = sortStockFirst(allInv.filter(i => i && isSharedPackagingInventoryItem(i)));
+    const showroomGoods = allInv.filter(i => i && !isSharedPackagingInventoryItem(i)).slice().sort((a, b) => {
+      const aPos = (Number(a.qty) || 0) > 0 ? 1 : 0;
+      const bPos = (Number(b.qty) || 0) > 0 ? 1 : 0;
+      if (aPos !== bPos) return bPos - aPos;
+      const aCom = isCommercialGoods(a) ? 1 : 0;
+      const bCom = isCommercialGoods(b) ? 1 : 0;
+      if (aCom !== bCom) return bCom - aCom;
+      return (Number(b.qty) || 0) - (Number(a.qty) || 0);
+    });
+    return {
+      items: [...showroomGoods, ...sharedPackagingItems],
+      recipeItems: showroomGoods,
+      sharedPackagingItems,
+      missingRecipeNames: [],
+      isShowroomCommercial: true,
+      isFallbackAll: false,
+      deptName: deptObj.name || 'قسم المعرض'
+    };
+  }
   const deptRecipes = (appState.recipes || []).filter(r => {
     if (!r) return false;
     if (r.section && r.section.includes('إعادة التدوير')) return false;
@@ -17223,7 +17263,6 @@ function getDepartmentAllowedInventoryItems(deptId) {
   });
 
   // Always share packaging / wrapping materials across ALL departments so chefs can request bags, boxes, stickers, etc. from Central Warehouse
-  const sortStockFirst = (arr) => arr.slice().sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0) || (Number(b.qty) || 0) - (Number(a.qty) || 0));
   const sharedPackagingItems = sortStockFirst(allInv.filter(i => i && isSharedPackagingInventoryItem(i)));
   sharedPackagingItems.forEach(i => {
     allowedKeys.add(i.id || cleanArabicItemText(i.name));
@@ -17250,7 +17289,9 @@ function getDepartmentAllowedInventoryItems(deptId) {
 function addSivQuickPillItem(itemName, customQty) {
   const inv = findMatchingInventoryItem(itemName);
   if (!inv) return;
-  const qtyToUse = (customQty !== undefined && Number(customQty) > 0) ? Number(customQty) : 10;
+  const innerChk = getWarehouseInnerSummary(inv);
+  const availHint = innerChk.hasInnerPack && innerChk.totalPieces > 1 ? innerChk.totalPieces : (Number(inv.qty) || 0);
+  const qtyToUse = (customQty !== undefined && Number(customQty) > 0) ? Number(customQty) : (availHint > 0 && availHint < 10 ? 1 : 10);
   const existingIdx = sivModalItems.findIndex(it => it.name && cleanArabicItemText(it.name) === cleanArabicItemText(inv.name));
   if (existingIdx !== -1 && customQty !== undefined) {
     sivModalItems[existingIdx].qty = Number(((Number(sivModalItems[existingIdx].qty) || 0) + qtyToUse).toFixed(3));
@@ -17325,6 +17366,8 @@ function populateSivDatalist(deptIdOverride) {
   if (labelEl) {
     if (forceShowAll) {
       labelEl.innerText = '📦 وضع استثنائي: عرض كافة خامات المستودع الرئيسي (' + items.length + ' صنف)';
+    } else if (scope.isShowroomCommercial) {
+      labelEl.innerText = '🏪 (' + scope.deptName + '): كل المعلبات والبضائع الجاهزة بالمستودع (' + recipeOnlyItems.length + ' صنف)' + (pkgItems.length > 0 ? (' + 📦 باكينج وتغليف (' + pkgItems.length + '):') : '');
     } else if (scope.isFallbackAll) {
       labelEl.innerText = '🧪 (' + scope.deptName + '): لا توجد وصفات مضافة بعد — متاح جميع خامات المستودع مؤقتاً';
     } else {
@@ -17659,6 +17702,7 @@ function handleSaveManualSiv(event) {
   const grandTotal = validItems.reduce((acc, it) => acc + (it.cost || 0), 0);
 
   // Stage 1: Pending Director Approval (NO deduction from Central Warehouse or addition to Dept yet!)
+  if (!Array.isArray(appState.issues)) appState.issues = [];
   const newSiv = {
     id: 'SIV-' + (500 + appState.issues.length + 1),
     date: dateVal,
@@ -17974,6 +18018,12 @@ function confirmChefSivReceipt(sivId) {
       const uCost = Number(inv.unitCost || it.unitCost || 0);
 
       if (isShowroomTarget) {
+        const reqUnitStr = String(it.unit || inv.unit || 'حبة').trim();
+        const isWholeContainer = reqUnitStr === String(inv.unit || '').trim();
+        const shCreditQty = isWholeContainer ? deductAmt : Number((Number(it.qty) || deductAmt).toFixed(3));
+        const shCreditUnit = isWholeContainer ? (inv.unit || reqUnitStr) : (conv.deptUnit || reqUnitStr);
+        const shCreditCost = isWholeContainer ? uCost : Number((Number(it.unitCost) || conv.deptCost || uCost).toFixed(2));
+
         const priceInp = document.getElementById('fg-siv-sell-price-' + siv.id + '-' + idx);
         const parsedSell = priceInp ? parseFloat(priceInp.value) : NaN;
         if (!Array.isArray(appState.finishedGoods)) appState.finishedGoods = [];
@@ -17983,15 +18033,16 @@ function confirmChefSivReceipt(sivId) {
         const existingSh = appState.showroomStock.find(s => s && cleanArabicItemText(s.name) === cleanArabicItemText(inv.name));
         const sellPrice = (!isNaN(parsedSell) && parsedSell > 0)
           ? Number(parsedSell.toFixed(2))
-          : (existingSh && Number(existingSh.sellingPrice) > 0 ? Number(existingSh.sellingPrice) : Number(Math.max(uCost * 1.35, uCost + 1).toFixed(2)));
+          : (existingSh && Number(existingSh.sellingPrice) > 0 ? Number(existingSh.sellingPrice) : Number(Math.max(shCreditCost * 1.35, shCreditCost + 1).toFixed(2)));
         const cat = detectShowroomCategoryFromName(inv.name, inv.category);
 
         // Credit Finished Goods record
         let fgEntry = appState.finishedGoods.find(f => f && cleanArabicItemText(f.name) === cleanArabicItemText(inv.name));
         if (fgEntry) {
-          fgEntry.bagsOnHand = Number(((Number(fgEntry.bagsOnHand) || 0) + deductAmt).toFixed(3));
-          if (uCost > 0) fgEntry.unitCost = uCost;
+          fgEntry.bagsOnHand = Number(((Number(fgEntry.bagsOnHand) || 0) + shCreditQty).toFixed(3));
+          if (shCreditCost > 0) fgEntry.unitCost = shCreditCost;
           fgEntry.sellingPrice = sellPrice;
+          fgEntry.unitName = shCreditUnit;
           fgEntry.lastUpdated = todayStr;
         } else {
           appState.finishedGoods.unshift({
@@ -17999,8 +18050,9 @@ function confirmChefSivReceipt(sivId) {
             name: inv.name,
             dept: inv.category || 'معلبات وبضائع تجارية',
             type: 'commercial',
-            bagsOnHand: deductAmt,
-            unitCost: uCost,
+            bagsOnHand: shCreditQty,
+            unitName: shCreditUnit,
+            unitCost: shCreditCost,
             sellingPrice: sellPrice,
             lastUpdated: todayStr
           });
@@ -18008,9 +18060,10 @@ function confirmChefSivReceipt(sivId) {
 
         // Credit Showroom Stock directly with full item details
         if (existingSh) {
-          existingSh.onHand = Number(((Number(existingSh.onHand) || 0) + deductAmt).toFixed(3));
-          if (uCost > 0) existingSh.costPrice = uCost;
+          existingSh.onHand = Number(((Number(existingSh.onHand) || 0) + shCreditQty).toFixed(3));
+          if (shCreditCost > 0) existingSh.costPrice = shCreditCost;
           existingSh.sellingPrice = sellPrice;
+          existingSh.unit = shCreditUnit;
           if (inv.supplier) existingSh.supplier = inv.supplier;
           existingSh.lastUpdated = todayStr;
         } else {
@@ -18020,9 +18073,9 @@ function confirmChefSivReceipt(sivId) {
             category: cat,
             type: cat === 'bakery' ? 'internal' : 'commercial',
             supplier: inv.supplier || 'المستودع الرئيسي',
-            onHand: deductAmt,
-            unit: inv.unit || it.unit || 'حبة',
-            costPrice: uCost,
+            onHand: shCreditQty,
+            unit: shCreditUnit,
+            costPrice: shCreditCost,
             sellingPrice: sellPrice,
             location: cat === 'dairy' ? 'ثلاجة الألبان الرئيسية' : (cat === 'drinks' ? 'ثلاجة المشروبات' : 'رفوف المعلبات والبضائع'),
             lastUpdated: todayStr
@@ -18033,13 +18086,14 @@ function confirmChefSivReceipt(sivId) {
           id: 'TR-SIV-' + Date.now().toString().slice(-4) + '-' + (idx + 1),
           date: todayStr,
           fgName: inv.name,
-          qtyBags: deductAmt,
+          qtyBags: shCreditQty,
+          unit: shCreditUnit,
           destination: 'صالة المعرض (عبر إذن ' + siv.id + ')',
-          receiver: siv.receivedBy || 'أمين المعرض',
+          receiver: siv.receivedBy || 'إدارة المعرض',
           notes: 'استلام وقبول مباشر من المستودع عبر المنتجات التامة'
         });
 
-        stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ⬅️ أُضيف للمنتجات التامة ورصيد المعرض بنجاح.');
+        stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ' + (inv.unit || 'كجم') + ' ⬅️ أُضيف للمنتجات التامة ورصيد المعرض (' + shCreditQty + ' ' + shCreditUnit + ') بنجاح.');
       } else {
         const deptItem = addStockToDeptInventory(targetDeptId, inv.name, conv.deptQty, conv.deptUnit, conv.deptCost);
         stockLog.push('• ' + inv.name + ': خُصم من المستودع ' + deductAmt + ' ' + (inv.unit || 'كجم') + ' (متبقي بالمستودع: ' + inv.qty + ') ⬅️ أُضيف لمخزون ' + (siv.deptName || targetDeptId) + ' (' + conv.deptQty + ' ' + conv.deptUnit + ' — رصيد القسم الآن: ' + deptItem.qty + ' ' + deptItem.unit + ')');
