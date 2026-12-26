@@ -1707,6 +1707,10 @@
             <i class="fa-solid fa-warehouse"></i>
             <span>📥 طلب معلبات / بضاعة من المستودع الرئيسي</span>
           </button>
+          <button type="button" onclick="openApprovedPriceCatalogModal()" class="px-3.5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-tags"></i>
+            <span>📋 الأسعار المعتمدة (158 صنف)</span>
+          </button>
           <button type="button" onclick="openGeminiShowroomSalesBridge()" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-black text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5 animate-pulse cursor-pointer">
             <i class="fa-solid fa-sparkles"></i>
             <span>🤖 تفريغ فاتورة مبيعات الكاشير (Gemini) وخصمها من المعرض</span>
@@ -5507,7 +5511,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق فوم عادي، 5500ج مياه، 400ج سكر أبيض، 30ج ملح، 100ج خميرة",
       "piecesPerBag": 5,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 1,
+      "sellingUnit": "كيس (5 أرغفة)",
+      "refUnitCost": 0.25,
+      "marketPrice": 1,
+      "sellingPrice": 1,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-02",
@@ -5518,7 +5529,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "5000ج دقيق بر، 5000ج دقيق أبيض، 6500ج مياه، 30ج ملح، 400ج سكر، 100ج خميرة، 50ج مغمق",
       "piecesPerBag": 5,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 2,
+      "sellingUnit": "كيس (5 أرغفة)",
+      "refUnitCost": 0.29,
+      "marketPrice": 1,
+      "sellingPrice": 1,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-03",
@@ -5529,7 +5547,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "3000ج دقيق بر، 2000ج دقيق نخالة القمح، 5000ج دقيق أبيض، 6500ج مياه، 400ج سكر، 30ج ملح، 60ج مغمق، 100ج خميرة",
       "piecesPerBag": 5,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 3,
+      "sellingUnit": "كيس (5 أرغفة)",
+      "refUnitCost": 0.48,
+      "marketPrice": 2,
+      "sellingPrice": 2,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-04",
@@ -5540,7 +5565,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق صم القصيم، 6500ج مياه، 30ج مغمق، 120ج خميرة",
       "piecesPerBag": 4,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 4,
+      "sellingUnit": "كيس (4 أرغفة)",
+      "refUnitCost": 0.87,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-05",
@@ -5551,7 +5583,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7500ج دقيق صم القصيم، 2500ج دقيق خلطة السكر، 6500ج مياه، 120ج خميرة",
       "piecesPerBag": 4,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 5,
+      "sellingUnit": "كيس (4 أرغفة)",
+      "refUnitCost": 0.98,
+      "marketPrice": 2.5,
+      "sellingPrice": 3.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-06",
@@ -5562,7 +5601,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق صم القصيم، 3000ج دقيق الشعير، 6500ج مياه، 120ج خميرة",
       "piecesPerBag": 4,
       "yieldPerBatch": 225,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 6,
+      "sellingUnit": "كيس (4 أرغفة)",
+      "refUnitCost": 0.97,
+      "marketPrice": 2,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "leb-07",
@@ -5573,7 +5619,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج دقيق صم القصيم، 1300ج مياه",
       "piecesPerBag": 3,
       "yieldPerBatch": 9,
-      "unitName": "رغيف"
+      "unitName": "رغيف",
+      "priceRowNum": 7,
+      "sellingUnit": "كيس (3 أرغفة — ~500 جم)",
+      "refUnitCost": 1.55,
+      "marketPrice": 7,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false
     },
     {
       "id": "frn-01",
@@ -5584,7 +5637,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 100ج سكر، 100ج ملح، 50ج شعير محمص، 1000ج زيت عادي، 1000ج زبدة، 1000ج سمسم، 1000ج كتان، 1000ج لب دوار الشمس",
       "piecesPerBag": 1,
       "yieldPerBatch": 57,
-      "unitName": "علبة (220ج)"
+      "unitName": "علبة (220ج)",
+      "priceRowNum": 9,
+      "sellingUnit": "علبة (220 جم صافي)",
+      "refUnitCost": 2.31,
+      "marketPrice": 7.5,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-02",
@@ -5595,7 +5655,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 100ج سكر، 100ج ملح، 1000ج زيت عادي، 1000ج زبدة، 700ج زعتر، 500ج سمسم",
       "piecesPerBag": 1,
       "yieldPerBatch": 53,
-      "unitName": "علبة (220ج)"
+      "unitName": "علبة (220ج)",
+      "priceRowNum": 10,
+      "sellingUnit": "علبة (220 جم صافي)",
+      "refUnitCost": 1.12,
+      "marketPrice": 7,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-03",
@@ -5606,7 +5673,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 2000ج زيتون مفروم، 100ج سكر، 100ج ملح، 1000ج زيت عادي، 1000ج زبدة، 500ج سمسم",
       "piecesPerBag": 1,
       "yieldPerBatch": 50,
-      "unitName": "علبة (220ج)"
+      "unitName": "علبة (220ج)",
+      "priceRowNum": 11,
+      "sellingUnit": "علبة (220 جم صافي)",
+      "refUnitCost": 1.72,
+      "marketPrice": 7.5,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-04",
@@ -5617,7 +5691,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج نخالة، 100ج سكر، 100ج ملح، 50ج مغمق، 1000ج زيت عادي، 1000ج زبدة، 500ج شوفان",
       "piecesPerBag": 1,
       "yieldPerBatch": 51,
-      "unitName": "علبة (220ج)"
+      "unitName": "علبة (220ج)",
+      "priceRowNum": 12,
+      "sellingUnit": "علبة (220 جم صافي)",
+      "refUnitCost": 1.19,
+      "marketPrice": 7,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-05",
@@ -5628,7 +5709,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت عادي",
       "piecesPerBag": 1,
       "yieldPerBatch": 25,
-      "unitName": "رغيف (650ج)"
+      "unitName": "رغيف (650ج)",
+      "priceRowNum": 13,
+      "sellingUnit": "كيس (1 رغيف ~585 جم)",
+      "refUnitCost": 0.98,
+      "marketPrice": 6.5,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-06",
@@ -5639,7 +5727,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 800ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت عادي",
       "piecesPerBag": 1,
       "yieldPerBatch": 25,
-      "unitName": "رغيف (650ج)"
+      "unitName": "رغيف (650ج)",
+      "priceRowNum": 14,
+      "sellingUnit": "كيس (1 رغيف ~585 جم)",
+      "refUnitCost": 0.92,
+      "marketPrice": 5.5,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-07",
@@ -5650,7 +5745,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 1000ج ماء، 2500ج حليب، 2000ج بيض، 250ج خميرة، 70ج محسن، 200ج حليب بودر، 1500ج زبدة، 800ج سكر",
       "piecesPerBag": 1,
       "yieldPerBatch": 33,
-      "unitName": "رغيف (500ج)"
+      "unitName": "رغيف (500ج)",
+      "priceRowNum": 15,
+      "sellingUnit": "كيس (1 رغيف 500 جم)",
+      "refUnitCost": 2.7,
+      "marketPrice": 9,
+      "sellingPrice": 13.99,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-08",
@@ -5661,7 +5763,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 900ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة، 500ج بيض",
       "piecesPerBag": 1,
       "yieldPerBatch": 31,
-      "unitName": "رغيف (500ج)"
+      "unitName": "رغيف (500ج)",
+      "priceRowNum": 16,
+      "sellingUnit": "كيس (1 رغيف 500 جم)",
+      "refUnitCost": 1.37,
+      "marketPrice": 5.5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-09",
@@ -5672,7 +5781,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت عادي",
       "piecesPerBag": 5,
       "yieldPerBatch": 235,
-      "unitName": "حبة صامولي"
+      "unitName": "حبة صامولي",
+      "priceRowNum": 17,
+      "sellingUnit": "كيس (5 حبات)",
+      "refUnitCost": 0.52,
+      "marketPrice": 1.5,
+      "sellingPrice": 1.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-10",
@@ -5683,7 +5799,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت عادي",
       "piecesPerBag": 3,
       "yieldPerBatch": 118,
-      "unitName": "حبة صامولي"
+      "unitName": "حبة صامولي",
+      "priceRowNum": 18,
+      "sellingUnit": "كيس (3 حبات)",
+      "refUnitCost": 0.62,
+      "marketPrice": 2,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-11",
@@ -5694,7 +5817,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت عادي",
       "piecesPerBag": 6,
       "yieldPerBatch": 295,
-      "unitName": "حبة صامولي"
+      "unitName": "حبة صامولي",
+      "priceRowNum": 19,
+      "sellingUnit": "كيس (6 حبات)",
+      "refUnitCost": 0.5,
+      "marketPrice": 2,
+      "sellingPrice": 1.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-12",
@@ -5705,7 +5835,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 800ج سكر، 100ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت عادي",
       "piecesPerBag": 5,
       "yieldPerBatch": 235,
-      "unitName": "حبة صامولي"
+      "unitName": "حبة صامولي",
+      "priceRowNum": 20,
+      "sellingUnit": "كيس (5 حبات)",
+      "refUnitCost": 0.48,
+      "marketPrice": 1,
+      "sellingPrice": 1.15,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-13",
@@ -5716,7 +5853,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 800ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 250ج زيت عادي",
       "piecesPerBag": 3,
       "yieldPerBatch": 235,
-      "unitName": "حبة برجر"
+      "unitName": "حبة برجر",
+      "priceRowNum": 21,
+      "sellingUnit": "كيس (3 حبات)",
+      "refUnitCost": 0.29,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-14",
@@ -5727,7 +5871,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 900ج سكر، 150ج ملح، 5000ج ماء، 200ج خميرة، 50ج محسن، 200ج حليب بودر، 500ج زبدة، 500ج بيض",
       "piecesPerBag": 4,
       "yieldPerBatch": 250,
-      "unitName": "حبة برجر"
+      "unitName": "حبة برجر",
+      "priceRowNum": 22,
+      "sellingUnit": "كيس (4 حبات)",
+      "refUnitCost": 0.68,
+      "marketPrice": 4,
+      "sellingPrice": 4,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-15",
@@ -5738,7 +5889,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 1000ج ماء، 2500ج حليب، 2000ج بيض، 250ج خميرة، 70ج محسن، 200ج حليب بودر، 1500ج زبدة، 800ج سكر",
       "piecesPerBag": 4,
       "yieldPerBatch": 260,
-      "unitName": "حبة برجر"
+      "unitName": "حبة برجر",
+      "priceRowNum": 23,
+      "sellingUnit": "كيس (4 حبات)",
+      "refUnitCost": 1.37,
+      "marketPrice": 6,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-16",
@@ -5749,7 +5907,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "7000ج دقيق أبيض، 3000ج دقيق بر، 50ج شعير محمص، 700ج سكر، 100ج ملح، 5000ج ماء، 250ج خميرة، 50ج محسن، 200ج زيت عادي",
       "piecesPerBag": 4,
       "yieldPerBatch": 233,
-      "unitName": "حبة برجر"
+      "unitName": "حبة برجر",
+      "priceRowNum": 24,
+      "sellingUnit": "كيس (4 حبات)",
+      "refUnitCost": 0.42,
+      "marketPrice": 3.5,
+      "sellingPrice": 4,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-17",
@@ -5760,7 +5925,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 3000ج زبدة، 500ج شمر، 150ج ملح، 500ج بيض، 2000ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 50,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 25,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 1.68,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-18",
@@ -5771,7 +5943,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 3000ج زبدة، 500ج كمون، 150ج ملح، 500ج بيض، 2000ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 50,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 26,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 1.95,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-19",
@@ -5782,7 +5961,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 3000ج زبدة، 500ج سمسم، 150ج ملح، 500ج بيض، 2000ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 50,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 27,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 1.7,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-20",
@@ -5793,7 +5979,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 500ج سكر، 150ج ملح، 1700ج زيت عادي، 200ج خميرة، 500ج ماء، 1000ج زيتون مفروم",
       "piecesPerBag": 1,
       "yieldPerBatch": 41,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 28,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 1.18,
+      "marketPrice": 9.5,
+      "sellingPrice": 13.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-21",
@@ -5804,7 +5997,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 500ج سكر، 150ج ملح، 1700ج زيت عادي، 200ج خميرة، 100ج زعتر، 500ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 39,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 29,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 0.8,
+      "marketPrice": 8.5,
+      "sellingPrice": 11.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-22",
@@ -5815,7 +6015,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 500ج سكر، 150ج ملح، 1700ج زيت عادي، 200ج خميرة، 500ج ماء، 500ج سمسم",
       "piecesPerBag": 1,
       "yieldPerBatch": 40,
-      "unitName": "علبة (300ج)"
+      "unitName": "علبة (300ج)",
+      "priceRowNum": 30,
+      "sellingUnit": "علبة (300 جم)",
+      "refUnitCost": 0.99,
+      "marketPrice": 8.5,
+      "sellingPrice": 11.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-23",
@@ -5826,7 +6033,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 500ج سكر، 150ج ملح، 1700ج زيت عادي، 200ج خميرة، 500ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 58,
-      "unitName": "علبة (200ج)"
+      "unitName": "علبة (200ج)",
+      "priceRowNum": 31,
+      "sellingUnit": "علبة (200 جم)",
+      "refUnitCost": 0.51,
+      "marketPrice": 5.5,
+      "sellingPrice": 10.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-24",
@@ -5837,7 +6051,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "3000ج دقيق بر، 7000ج دقيق أبيض، 500ج سكر، 150ج ملح، 1700ج زيت عادي، 200ج خميرة، 500ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 58,
-      "unitName": "علبة (200ج)"
+      "unitName": "علبة (200ج)",
+      "priceRowNum": 32,
+      "sellingUnit": "علبة (200 جم)",
+      "refUnitCost": 0.52,
+      "marketPrice": 6,
+      "sellingPrice": 10.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-25",
@@ -5848,7 +6069,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض فوم، 9600ج بيض، 6400ج زبدة، 4800ج سكر بودرة، 3600ج ماء، 320ج محسن، 256ج بيكنج باودر، 48ج ملح، 40ج فانيليا",
       "piecesPerBag": 1,
       "yieldPerBatch": 70,
-      "unitName": "عبوة (350ج)"
+      "unitName": "عبوة (350ج)",
+      "priceRowNum": 33,
+      "sellingUnit": "عبوة (350 جم)",
+      "refUnitCost": 4.2,
+      "marketPrice": 12,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-26",
@@ -5859,7 +6087,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض فوم، 9600ج بيض، 6400ج زبدة، 4800ج سكر بودرة، 3600ج ماء، 320ج محسن، 256ج بيكنج باودر، 144ج بذر كتان، 144ج شمر، 144ج هيل، 48ج ملح، 40ج فانيليا",
       "piecesPerBag": 1,
       "yieldPerBatch": 71,
-      "unitName": "عبوة (350ج)"
+      "unitName": "عبوة (350ج)",
+      "priceRowNum": 34,
+      "sellingUnit": "عبوة (350 جم)",
+      "refUnitCost": 4.54,
+      "marketPrice": 14,
+      "sellingPrice": 15.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-27",
@@ -5870,7 +6105,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض فوم، 9600ج بيض، 6400ج زبدة، 4800ج سكر بودرة، 3600ج ماء، 320ج محسن، 256ج بيكنج باودر، 48ج ملح، 40ج فانيليا، 40ج بودر لون أصفر",
       "piecesPerBag": 1,
       "yieldPerBatch": 70,
-      "unitName": "عبوة (350ج)"
+      "unitName": "عبوة (350ج)",
+      "priceRowNum": 35,
+      "sellingUnit": "عبوة (350 جم)",
+      "refUnitCost": 4.21,
+      "marketPrice": 12,
+      "sellingPrice": 14.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-28",
@@ -5881,7 +6123,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق أبيض، 700ج سكر، 100ج ملح، 5000ج ماء، 2500ج زبدة تبنيط",
       "piecesPerBag": 1,
       "yieldPerBatch": 36,
-      "unitName": "فطيرة"
+      "unitName": "فطيرة",
+      "priceRowNum": 36,
+      "sellingUnit": "1 فطيرة (~445 جم)",
+      "refUnitCost": 1.71,
+      "marketPrice": 8,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-29",
@@ -5892,7 +6141,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "10000ج دقيق فوم أبيض، 5500ج ماء، 400ج سكر أبيض، 100ج خميرة، 30ج ملح",
       "piecesPerBag": 5,
       "yieldPerBatch": 220,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 37,
+      "sellingUnit": "1 حبة / كيس محمص",
+      "refUnitCost": 0,
+      "marketPrice": 1,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-30",
@@ -5903,7 +6159,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "5000ج دقيق بر، 5000ج دقيق أبيض، 6500ج ماء، 400ج سكر، 100ج خميرة، 50ج مغمق، 30ج ملح",
       "piecesPerBag": 5,
       "yieldPerBatch": 220,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 38,
+      "sellingUnit": "1 حبة / كيس محمص",
+      "refUnitCost": 0,
+      "marketPrice": 1,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frn-31",
@@ -5914,7 +6177,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج دقيق أبيض، 500ج عجوة (تمر)، 250ج زبدة، 250ج زيت عادي، 80ج سكر بودرة، 15ج بيكنج باودر",
       "piecesPerBag": 1,
       "yieldPerBatch": 5,
-      "unitName": "علبة (400ج)"
+      "unitName": "علبة (400ج)",
+      "priceRowNum": 39,
+      "sellingUnit": "علبة (400 جم)",
+      "refUnitCost": 2.38,
+      "marketPrice": 12,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-01",
@@ -5925,7 +6195,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق نوع 65، 137ج ماء، 12.5ج سكر، 18ج ملح، 6ج خميرة، 50ج زبدة، 225ج بوليش",
       "piecesPerBag": 1,
       "yieldPerBatch": 8,
-      "unitName": "قطعة بريتزيل"
+      "unitName": "قطعة بريتزيل",
+      "priceRowNum": 40,
+      "sellingUnit": "1 قطعة (105 جم)",
+      "refUnitCost": 0.83,
+      "marketPrice": 5,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-02",
@@ -5936,7 +6213,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق نوع 45، 375ج ماء، 15ج زيت زيتون، 200ج بوليش، 15ج حليب بودرة، 10ج ملح، 45ج سكر",
       "piecesPerBag": 1,
       "yieldPerBatch": 3,
-      "unitName": "قطعة فوكاشيا"
+      "unitName": "قطعة فوكاشيا",
+      "priceRowNum": 41,
+      "sellingUnit": "1 قطعة (280 جم)",
+      "refUnitCost": 1.98,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-03",
@@ -5947,7 +6231,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق نوع 45، 262ج ماء، 50ج زيت زيتون، 3ج خميرة، 10ج ملح، 40ج طماطم شيري، 12ج زعتر",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "قطعة فوكاشيا"
+      "unitName": "قطعة فوكاشيا",
+      "priceRowNum": 42,
+      "sellingUnit": "1 قطعة (705 جم)",
+      "refUnitCost": 2.6,
+      "marketPrice": 14,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false
     },
     {
       "id": "frb-04",
@@ -5958,7 +6249,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق T65، 150ج بوليش، 350ج ماء، 10ج ملح، 100ج خميرة طبيعية",
       "piecesPerBag": 1,
       "yieldPerBatch": 2,
-      "unitName": "قطعة ساوردو"
+      "unitName": "قطعة ساوردو",
+      "priceRowNum": 43,
+      "sellingUnit": "1 رغيف (475 جم)",
+      "refUnitCost": 2.76,
+      "marketPrice": 12,
+      "sellingPrice": 16.85,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-05",
@@ -5969,7 +6267,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "350ج دقيق الكابوتو الأزرق، 150ج دقيق القمح، 150ج بوليش، 350ج ماء، 10ج ملح، 100ج خميرة طبيعية",
       "piecesPerBag": 1,
       "yieldPerBatch": 2,
-      "unitName": "قطعة ساوردو"
+      "unitName": "قطعة ساوردو",
+      "priceRowNum": 44,
+      "sellingUnit": "1 رغيف (475 جم)",
+      "refUnitCost": 2.27,
+      "marketPrice": 13,
+      "sellingPrice": 16.85,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-06",
@@ -5980,7 +6285,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1200ج دقيق T65، 800ج بوليش، 565ج ماء، 23ج ملح، 200ج خميرة",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة باجت"
+      "unitName": "قطعة باجت",
+      "priceRowNum": 45,
+      "sellingUnit": "1 قطعة (255 جم)",
+      "refUnitCost": 2,
+      "marketPrice": 5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-07",
@@ -5991,7 +6303,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1200ج دقيق T65، 800ج بوليش، 565ج ماء، 23ج ملح، 200ج خميرة",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة باجت"
+      "unitName": "قطعة باجت",
+      "priceRowNum": 46,
+      "sellingUnit": "1 قطعة (255 جم)",
+      "refUnitCost": 2.06,
+      "marketPrice": 5.5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-08",
@@ -6002,7 +6321,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1200ج دقيق T65، 800ج بوليش، 565ج ماء، 23ج ملح، 200ج خميرة، 100ج زيتون",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة باجت"
+      "unitName": "قطعة باجت",
+      "priceRowNum": 47,
+      "sellingUnit": "1 قطعة (255 جم)",
+      "refUnitCost": 2.2,
+      "marketPrice": 6,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-09",
@@ -6013,7 +6339,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1200ج دقيق T65، 800ج بوليش، 565ج ماء، 23ج ملح، 200ج خميرة",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة باجت"
+      "unitName": "قطعة باجت",
+      "priceRowNum": 48,
+      "sellingUnit": "1 قطعة (255 جم)",
+      "refUnitCost": 2.05,
+      "marketPrice": 5.5,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-10",
@@ -6024,7 +6357,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق T55، 200ج ماء، 75ج بيض، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 49,
+      "sellingUnit": "1 قطعة (90 جم)",
+      "refUnitCost": 0.77,
+      "marketPrice": 3,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-11",
@@ -6035,7 +6375,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق بر، 200ج ماء، 75ج بيض، 25ج بودرة الحليب، 30ج سكر، 9ج ملح، 7ج خميرة، 50ج زبدة",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 50,
+      "sellingUnit": "1 قطعة (90 جم)",
+      "refUnitCost": 0.37,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-12",
@@ -6046,7 +6393,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق نوع 55، 130ج ماء، 50ج زيت، 45ج زيت زيتون، 10ج سكر، 10ج ملح، 7ج خميرة",
       "piecesPerBag": 1,
       "yieldPerBatch": 6,
-      "unitName": "قطعة سميت"
+      "unitName": "قطعة سميت",
+      "priceRowNum": 51,
+      "sellingUnit": "1 قطعة (105 جم)",
+      "refUnitCost": 0.93,
+      "marketPrice": 3,
+      "sellingPrice": 3.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-13",
@@ -6057,7 +6411,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "470ج دقيق T55، 280ج ماء، 80ج زيت زيتون، 30ج زيتون أسود، 10ج ملح، 10ج سكر، 2ج خميرة، 1ج زعتر",
       "piecesPerBag": 1,
       "yieldPerBatch": 2,
-      "unitName": "قطعة فوجاس"
+      "unitName": "قطعة فوجاس",
+      "priceRowNum": 52,
+      "sellingUnit": "1 قطعة (345 جم)",
+      "refUnitCost": 2.98,
+      "marketPrice": 10,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false
     },
     {
       "id": "frb-14",
@@ -6068,7 +6429,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق فوم عادي، 150ج ماء، 150ج حليب، 8ج عسل، 3ج خميرة، 100ج خميرة طبيعية، 35ج زبدة، 10ج ملح",
       "piecesPerBag": 1,
       "yieldPerBatch": 8,
-      "unitName": "قطعة بيجل"
+      "unitName": "قطعة بيجل",
+      "priceRowNum": 53,
+      "sellingUnit": "1 قطعة (105 جم)",
+      "refUnitCost": 0.33,
+      "marketPrice": 4,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-15",
@@ -6079,7 +6447,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق، 65ج سكر، 15ج خميرة، 10ج ملح، 2.5ج محسن بودرة، 75ج ماء، 50ج ثلج، 140ج حليب، 25ج زبدة، 50ج عجينة مخمرة (فيرمنت)",
       "piecesPerBag": 1,
       "yieldPerBatch": 9,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 55,
+      "sellingUnit": "1 قطعة (90 جم)",
+      "refUnitCost": 0.37,
+      "marketPrice": 6,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-16",
@@ -6090,7 +6465,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "550ج دقيق أبيض فوم عادي، 100ج سكر، 7ج خميرة، 9ج ملح، 350ج حليب، 250ج زبدة، 175ج سكر بني، 25ج قرفة، 3ج فانيليا",
       "piecesPerBag": 1,
       "yieldPerBatch": 18,
-      "unitName": "قطعة سينابون"
+      "unitName": "قطعة سينابون",
+      "priceRowNum": 56,
+      "sellingUnit": "1 قطعة (70 جم)",
+      "refUnitCost": 0.6,
+      "marketPrice": 9,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-17",
@@ -6101,7 +6483,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق أبيض، 8ج ملح، 7ج خميرة، 50ج بيض، 50ج سكر، 50ج زبدة، 225ج حليب، 150ج تمر",
       "piecesPerBag": 1,
       "yieldPerBatch": 10,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 57,
+      "sellingUnit": "1 قطعة (90 جم)",
+      "refUnitCost": 0.39,
+      "marketPrice": 3,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-18",
@@ -6112,7 +6501,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "750ج دقيق أبيض، 18ج ملح، 200ج بوليش، 60ج زيت زيتون، 660ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 7,
-      "unitName": "قطعة شيباتا"
+      "unitName": "قطعة شيباتا",
+      "priceRowNum": 58,
+      "sellingUnit": "1 قطعة (215 جم)",
+      "refUnitCost": 1.5,
+      "marketPrice": 5.5,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-19",
@@ -6123,7 +6519,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج دقيق T65، 300ج ماء، 20ج ملح، 150ج بوليش، 100ج خميرة طبيعية، 34ج سمسم، 33ج حبة البركة، 33ج لب دوار الشمس",
       "piecesPerBag": 1,
       "yieldPerBatch": 2,
-      "unitName": "قطعة ساوردو"
+      "unitName": "قطعة ساوردو",
+      "priceRowNum": 60,
+      "sellingUnit": "1 رغيف (475 جم)",
+      "refUnitCost": 4.13,
+      "marketPrice": 14,
+      "sellingPrice": 20,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "frb-20",
@@ -6134,7 +6537,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج دقيق كويتي، 500ج ماء، 150ج سكر، 20ج ملح، 40ج بودرة حليب، 100ج بيض، 120ج زبدة أكسيلنت، 20ج محسن، 45ج خميرة",
       "piecesPerBag": 1,
       "yieldPerBatch": 23,
-      "unitName": "قطعة كرواسون"
+      "unitName": "قطعة كرواسون",
+      "priceRowNum": 61,
+      "sellingUnit": "1 قطعة (75 جم)",
+      "refUnitCost": 0.48,
+      "marketPrice": 6,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-01",
@@ -6145,7 +6555,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "150ج دقيق بر، 135ج ماء، 100ج دقيق أبيض، 25ج بذور الكتان، 25ج زيت دوار الشمس، 15ج جلوتين القمح، 15ج سكر، 12.5ج بذور دوار الشمس، 10ج زبدة، 3.5ج حليب بودرة، 3ج ملح، 3ج خميرة، 3ج دقيق شعير محمص، 2.5ج محسن خبز",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "عبوة (14 شريحة)"
+      "unitName": "عبوة (14 شريحة)",
+      "priceRowNum": 65,
+      "sellingUnit": "عبوة (14 شريحة / 450 جم)",
+      "refUnitCost": 2.78,
+      "marketPrice": 12,
+      "sellingPrice": 14,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-02",
@@ -6156,7 +6573,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "152.5ج ماء، 150ج دقيق أبيض، 100ج دقيق بر، 50ج ساوردو (خميرة طبيعية)، 25ج زيت دوار الشمس، 15ج سكر، 8ج بذور الكتان، 8ج بذور دوار الشمس، 8ج سمسم أبيض، 4ج رقائق شوفان، 3ج ملح، 2ج خميرة، 2ج محسن، 1.5ج دقيق شعير محمص",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "عبوة (14 شريحة)"
+      "unitName": "عبوة (14 شريحة)",
+      "priceRowNum": 66,
+      "sellingUnit": "عبوة (14 شريحة / 440 جم)",
+      "refUnitCost": 1.84,
+      "marketPrice": 13,
+      "sellingPrice": 14,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-03",
@@ -6167,7 +6591,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "177ج ماء، 81ج جلوتين القمح، 75ج دقيق اللوز، 63ج بياض بيض، 29ج مسحوق جوز هند مجفف، 16ج دقيق الشوفان، 13ج إكسيليتول (محلي كيتو)، 13ج بذور الكتان، 9ج خميرة، 8ج بذور دوار الشمس، 6.5ج سمسم أبيض، 4ج رقائق الشوفان، 3ج بيكنج بودر، 1.6ج ملح، 1.3ج صمغ الزانثان",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "عبوة (14 شريحة)"
+      "unitName": "عبوة (14 شريحة)",
+      "priceRowNum": 67,
+      "sellingUnit": "عبوة (14 شريحة / 440 جم)",
+      "refUnitCost": 9.47,
+      "marketPrice": 19.95,
+      "sellingPrice": 27.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-04",
@@ -6178,7 +6609,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "250ج ماء، 125ج جلوتين القمح، 115ج دقيق اللوز، 96ج بياض بيض، 45ج مسحوق جوز هند مجفف، 25ج دقيق الشوفان، 20ج إكسيليتول (محلي كيتو)، 20ج بذور الكتان، 13ج خميرة، 12ج بذور دوار الشمس، 15ج سمسم أبيض، 5ج رقائق الشوفان، 4ج بيكنج بودر، 2.5ج ملح، 2ج صمغ الزانثان",
       "piecesPerBag": 2,
       "yieldPerBatch": 7,
-      "unitName": "حبة برجر كيتو"
+      "unitName": "حبة برجر كيتو",
+      "priceRowNum": 68,
+      "sellingUnit": "عبوة (2 حبة)",
+      "refUnitCost": 3.12,
+      "marketPrice": 11.95,
+      "sellingPrice": 12.95,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-05",
@@ -6189,7 +6627,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1263.39ج دقيق 45 (دقيق كويتي)، 315.1ج دقيق 55 (T55)، 1288.16ج ماء، 297.27ج سكر، 261.6ج زبدة حيواني، 139.72ج حليب بودرة، 49.54ج خميرة، 39.64ج ملح، 36.66ج عسل أبيض، 8.92ج محسن، 1850ج حشوة راس بيري (توت أحمر)",
       "piecesPerBag": 1,
       "yieldPerBatch": 37,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 69,
+      "sellingUnit": "1 حبة (130 جم)",
+      "refUnitCost": 2.3,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-06",
@@ -6200,7 +6645,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1263.39ج دقيق 45 (دقيق كويتي)، 315.1ج دقيق 55 (T55)، 1288.16ج ماء، 297.27ج سكر، 261.6ج زبدة حيواني، 139.72ج حليب بودرة، 49.54ج خميرة، 39.64ج ملح، 36.66ج عسل أبيض، 8.92ج محسن، 1850ج حشوة بلو بيري (توت أزرق)",
       "piecesPerBag": 1,
       "yieldPerBatch": 37,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 70,
+      "sellingUnit": "1 حبة (130 جم)",
+      "refUnitCost": 2.3,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-07",
@@ -6209,9 +6661,16 @@ window.ERP_MASTER_DATA = {
       "category": "الكرواسون والدانش",
       "name": "هني توست",
       "rawIngredients": "1229.24ج دقيق 45 (دقيق كويتي)، 306.59ج دقيق 55 (T55)، 1253.35ج ماء، 289.23ج سكر، 254.53ج زبدة حيواني، 135.94ج حليب بودرة، 48.21ج خميرة، 38.56ج ملح، 35.67ج عسل أبيض، 8.68ج محسن، 1080ج زبدة، 540ج سكر أبيض، 540ج سكر بني، 36ج ويبيد كريم، 7.2ج كراميل صوص",
-      "piecesPerBag": 5,
+      "piecesPerBag": 1,
       "yieldPerBatch": 18,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 71,
+      "sellingUnit": "1 حبة (175 جم)",
+      "refUnitCost": 2.94,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-08",
@@ -6222,7 +6681,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1256.56ج دقيق 45 (دقيق كويتي)، 313.4ج دقيق 55 (T55)، 1281.2ج ماء، 3377.66ج سكر، 260.18ج زبدة حيواني، 138.96ج حليب بودرة، 49.28ج خميرة، 39.42ج ملح، 36.46ج عسل أبيض، 8.87ج محسن، 460ج ألموند بودر (لوز مطحون)، 3082ج بيض، 3082ج زبدة، 3082ج فانيليا",
       "piecesPerBag": 1,
       "yieldPerBatch": 46,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 72,
+      "sellingUnit": "1 حبة (145 جم)",
+      "refUnitCost": 1.61,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-09",
@@ -6233,7 +6699,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1244.61ج دقيق 45 (دقيق كويتي)، 310.42ج دقيق 55 (T55)، 1269.01ج ماء، 292.85ج سكر، 257.71ج زبدة حيواني، 137.64ج حليب بودرة، 48.81ج خميرة، 39.05ج ملح، 36.12ج عسل أبيض، 8.79ج محسن، 270ج جبن حلومي، 270ج جبنة كريمي، 135ج لبنة",
       "piecesPerBag": 1,
       "yieldPerBatch": 27,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 73,
+      "sellingUnit": "1 حبة (140 جم)",
+      "refUnitCost": 1.76,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-10",
@@ -6244,7 +6717,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1265.1ج دقيق 45 (دقيق كويتي)، 315.53ج دقيق 55 (T55)، 1289.9ج ماء، 297.67ج سكر، 261.95ج زبدة حيواني، 139.9ج حليب بودرة، 49.61ج خميرة، 39.69ج ملح، 36.71ج عسل أبيض، 8.93ج محسن، 570ج جبنة كريمي، 570ج شوكليت باللبن",
       "piecesPerBag": 1,
       "yieldPerBatch": 57,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 74,
+      "sellingUnit": "1 حبة (75 جم)",
+      "refUnitCost": 1.3,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-11",
@@ -6255,7 +6735,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1266.81ج دقيق 45 (دقيق كويتي)، 315.96ج دقيق 55 (T55)، 1291.64ج ماء، 298.07ج سكر، 262.3ج زبدة حيواني، 140.09ج حليب بودرة، 49.68ج خميرة، 39.74ج ملح، 36.76ج عسل أبيض، 8.94ج محسن، 1060ج لبنة، 795ج طماطم، 530ج جبن فيتا، 212ج صوص البيستو",
       "piecesPerBag": 1,
       "yieldPerBatch": 53,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 75,
+      "sellingUnit": "1 حبة (75 جم)",
+      "refUnitCost": 2.03,
+      "marketPrice": 10,
+      "sellingPrice": 8,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-12",
@@ -6266,7 +6753,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1263.39ج دقيق 45 (دقيق كويتي)، 315.1ج دقيق 55 (T55)، 1288.16ج ماء، 297.27ج سكر، 261.6ج زبدة حيواني، 139.72ج حليب بودرة، 49.54ج خميرة، 39.64ج ملح، 36.66ج عسل أبيض، 8.92ج محسن، 370ج جبنة موتزاريلا، 296ج زعتر",
       "piecesPerBag": 1,
       "yieldPerBatch": 37,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 76,
+      "sellingUnit": "1 حبة (102 جم)",
+      "refUnitCost": 0.91,
+      "marketPrice": 8,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-13",
@@ -6277,7 +6771,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1258.27ج دقيق 45 (دقيق كويتي)، 313.83ج دقيق 55 (T55)، 1282.94ج ماء، 296.06ج سكر، 260.54ج زبدة حيواني، 139.15ج حليب بودرة، 49.34ج خميرة، 39.48ج ملح، 36.51ج عسل أبيض، 8.88ج محسن، 1340ج جبنة كريمي، 1005ج بلو بيري",
       "piecesPerBag": 1,
       "yieldPerBatch": 67,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 77,
+      "sellingUnit": "1 حبة (95 جم)",
+      "refUnitCost": 1.77,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-14",
@@ -6288,7 +6789,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1270.22ج دقيق 45 (دقيق كويتي)، 316.81ج دقيق 55 (T55)، 1295.13ج ماء، 298.88ج سكر، 263.01ج زبدة حيواني، 140.47ج حليب بودرة، 49.81ج خميرة، 39.85ج ملح، 36.86ج عسل أبيض، 8.97ج محسن، 1550ج طحينة، 620ج جبن فيتا، 186ج بودرة فستق (بيستاشيو)",
       "piecesPerBag": 1,
       "yieldPerBatch": 62,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 78,
+      "sellingUnit": "1 حبة (85 جم)",
+      "refUnitCost": 1.42,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-15",
@@ -6299,7 +6807,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "300ج دقيق بر، 260ج ماء، 200ج دقيق أبيض فوم عادي، 30ج زيت، 30ج سمسم، 25ج سكر، 25ج حبة بركة، 20ج زبدة، 10ج خميرة، 7ج ملح، 5ج محسن، 4ج مغمق",
       "piecesPerBag": 1,
       "yieldPerBatch": 8,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 79,
+      "sellingUnit": "1 حبة (100 جم)",
+      "refUnitCost": 0.4,
+      "marketPrice": 3,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-16",
@@ -6310,7 +6825,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1256.56ج دقيق 45 (دقيق كويتي)، 313.4ج دقيق 55 (T55)، 1281.2ج ماء، 295.66ج سكر، 260.18ج زبدة حيواني، 138.96ج حليب بودرة، 49.28ج خميرة، 39.42ج ملح، 36.46ج عسل أبيض، 8.87ج محسن، 920ج شوكولاتة بالحليب، 460ج ألموند بودر (لوز مطحون)",
       "piecesPerBag": 1,
       "yieldPerBatch": 46,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 80,
+      "sellingUnit": "1 حبة (140 جم)",
+      "refUnitCost": 1.89,
+      "marketPrice": 11,
+      "sellingPrice": 8,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-17",
@@ -6321,7 +6843,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج دقيق كويتي، 500ج ماء، 50ج زيت زيتون، 25ج ملح، 25ج خميرة طبيعية (بوليش)، 15ج سكر، 10ج خميرة، 10ج محسن",
       "piecesPerBag": 1,
       "yieldPerBatch": 5,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 81,
+      "sellingUnit": "1 قطعة (285 جم)",
+      "refUnitCost": 1.02,
+      "marketPrice": 9,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-18",
@@ -6332,7 +6861,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1256.56ج دقيق 45 (دقيق كويتي)، 313.4ج دقيق 55 (T55)، 1281.2ج ماء، 295.66ج سكر، 260.18ج زبدة حيواني، 138.96ج حليب بودرة، 49.28ج خميرة، 39.42ج ملح، 36.46ج عسل أبيض، 8.87ج محسن، 460ج جبنة موتزاريلا، 368ج زعتر",
       "piecesPerBag": 1,
       "yieldPerBatch": 46,
-      "unitName": "حبة"
+      "unitName": "حبة",
+      "priceRowNum": 82,
+      "sellingUnit": "1 حبة (85 جم)",
+      "refUnitCost": 0.8,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "shb-19",
@@ -6343,7 +6879,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1275ج دقيق 45 (دقيق كويتي)، 318ج دقيق 55 (T55)، 1300ج ماء، 300ج سكر، 264ج زبدة حيواني، 141ج حليب بودرة، 50ج خميرة، 40ج ملح، 37ج عسل أبيض، 9ج محسن",
       "piecesPerBag": 1,
       "yieldPerBatch": 46,
-      "unitName": "قطعة"
+      "unitName": "قطعة",
+      "priceRowNum": 83,
+      "sellingUnit": "1 قطعة (70 جم)",
+      "refUnitCost": 0.45,
+      "marketPrice": 6,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "chs-01",
@@ -6354,7 +6897,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج جبنة فيتا، 100ج شطة هريسة، 50ج فلفل بابريكا مدخن، 60ج جزر، 250ج زيت زيتون، 100ج فلفل رومي أخضر",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.56,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 84,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 26.68,
+      "marketPrice": 42,
+      "sellingPrice": 42,
+      "quarterPrice": 10.5,
+      "priceApproved": true
     },
     {
       "id": "chs-02",
@@ -6365,7 +6915,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "250ج مرتديلا دجاج سادة، 250ج مرتديلا لحم سادة، 250ج مرتديلا لحم فلفل، 250ج مرتديلا لحم زيتون، 100ج جزر، 100ج جبنة شيدر مبشورة، 1000ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 2.5,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 85,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 27.37,
+      "marketPrice": 45,
+      "sellingPrice": 56.2,
+      "quarterPrice": 14.05,
+      "priceApproved": true
     },
     {
       "id": "chs-03",
@@ -6376,7 +6933,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 90ج زيتون شرائح أسود، 90ج زيتون شرائح أخضر، 200ج شطة هريسة، 250ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.43,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 86,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 21.84,
+      "marketPrice": 38,
+      "sellingPrice": 41.2,
+      "quarterPrice": 10.3,
+      "priceApproved": true
     },
     {
       "id": "chs-04",
@@ -6387,7 +6951,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 90ج زيتون شرائح أسود، 90ج زيتون شرائح أخضر، 60ج حبة البركة، 250ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.29,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 87,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 22.63,
+      "marketPrice": 38,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true
     },
     {
       "id": "chs-05",
@@ -6398,7 +6969,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 90ج زيتون شرائح أسود، 90ج زيتون شرائح أخضر، 250ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.23,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 88,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 22.74,
+      "marketPrice": 38,
+      "sellingPrice": 41.2,
+      "quarterPrice": 10.3,
+      "priceApproved": true
     },
     {
       "id": "chs-06",
@@ -6409,7 +6987,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 90ج زيتون شرائح أسود، 90ج زيتون شرائح أخضر، 80ج زعتر، 250ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.31,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 89,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 22.28,
+      "marketPrice": 38,
+      "sellingPrice": 40.3,
+      "quarterPrice": 10.08,
+      "priceApproved": true
     },
     {
       "id": "chs-07",
@@ -6420,7 +7005,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 250ج لبنة، 300ج جبنة شيدر، 250ج قشطة، 100ج زيتون شرائح أخضر، 100ج زيتون شرائح أسود، 250ج زيت زيتون، 100ج فلفل رومي",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.85,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 90,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 27.81,
+      "marketPrice": 46,
+      "sellingPrice": 45,
+      "quarterPrice": 11.25,
+      "priceApproved": true
     },
     {
       "id": "chs-08",
@@ -6431,7 +7023,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 300ج جبنة شيدر، 300ج زيتون شرائح أخضر، 200ج زيت زيتون، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.6,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 91,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 28.84,
+      "marketPrice": 46,
+      "sellingPrice": 45,
+      "quarterPrice": 11.25,
+      "priceApproved": true
     },
     {
       "id": "chs-09",
@@ -6442,7 +7041,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "300ج تونة، 30ج فلفل أسود، 30ج بابريكا مطحونة، 80ج زيت زيتون، 80ج جزر، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 0.82,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 92,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 18.87,
+      "marketPrice": 38,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true
     },
     {
       "id": "chs-10",
@@ -6453,7 +7059,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 100ج زيت زيتون، 30ج كمون، 30ج كزبرة مطحونة، 300ج فلفل رومي ملون، 80ج جزر، 100ج خيار، 30ج شبت، 30ج نعناع، 30ج كزبرة خضراء، 30ج بقدونس",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.76,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 93,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 13.36,
+      "marketPrice": 35,
+      "sellingPrice": 45.2,
+      "quarterPrice": 11.3,
+      "priceApproved": true
     },
     {
       "id": "chs-11",
@@ -6464,7 +7077,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 100ج زيت زيتون، 30ج كمون، 30ج كزبرة مطحونة، 100ج خيار، 30ج نعناع، 30ج شبت، 30ج كزبرة خضراء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.35,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 94,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 14.23,
+      "marketPrice": 35,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true
     },
     {
       "id": "chs-12",
@@ -6475,7 +7095,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 250ج مكدوس، 80ج زيت زيتون، 30ج كمون، 30ج كزبرة مطحونة",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.39,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 95,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 16.2,
+      "marketPrice": 40,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true
     },
     {
       "id": "chs-13",
@@ -6486,7 +7113,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 100ج دبس رمان، 150ج شمندر، 150ج رمان حب",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.4,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 96,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 15.26,
+      "marketPrice": 38,
+      "sellingPrice": 48.2,
+      "quarterPrice": 12.05,
+      "priceApproved": true
     },
     {
       "id": "chs-14",
@@ -6497,7 +7131,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 250ج زيتون شرائح أخضر، 200ج زيت زيتون، 30ج كمون، 30ج كزبرة مطحونة، 30ج فلفل أسود، 30ج نعناع، 30ج شبت، 30ج كزبرة خضراء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.63,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 97,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 16.28,
+      "marketPrice": 36,
+      "sellingPrice": 40,
+      "quarterPrice": 10,
+      "priceApproved": true
     },
     {
       "id": "chs-15",
@@ -6508,7 +7149,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 250ج مكدوس، 80ج زيت زيتون، 30ج كمون، 30ج فلفل أسود، 30ج فلفل بابريكا",
       "piecesPerBag": 1,
       "yieldPerBatch": 0.92,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 98,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 28.81,
+      "marketPrice": 48,
+      "sellingPrice": 47.3,
+      "quarterPrice": 11.83,
+      "priceApproved": true
     },
     {
       "id": "chs-16",
@@ -6519,7 +7167,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 300ج شطة هريسة، 50ج زيتون شرائح أسود، 50ج زيتون شرائح أخضر، 90ج زيت زيتون، 90ج زيتون مكدوس، 50ج جبنة شيدر، 30ج كمون، 30ج فلفل أسود، 30ج بابريكا",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.22,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 99,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 27.22,
+      "marketPrice": 44,
+      "sellingPrice": 33.2,
+      "quarterPrice": 8.3,
+      "priceApproved": true
     },
     {
       "id": "chs-17",
@@ -6530,7 +7185,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 240ج جبنة قريش، 265ج شطة هريسة، 150ج زيت مكدوس، 75ج زيتون شرائح أخضر، 75ج زيتون شرائح أسود، 90ج جبنة شيدر، 80ج لبنة، 80ج قشطة، 50ج زيت زيتون، 30ج كمون، 15ج فلفل بابريكا، 80ج جزر، 100ج خيار، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 2.13,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 100,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 22.81,
+      "marketPrice": 42,
+      "sellingPrice": 44.2,
+      "quarterPrice": 11.05,
+      "priceApproved": true
     },
     {
       "id": "chs-18",
@@ -6541,7 +7203,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج جبنة فيتا، 240ج جبنة قريش، 150ج زيت زيتون، 75ج زيتون شرائح أخضر، 75ج زيتون شرائح أسود، 90ج جبنة شيدر، 80ج لبنة، 80ج قشطة، 50ج زيت مكدوس، 50ج كركم، 30ج كمون، 30ج بابريكا، 80ج جزر، 100ج خيار، 300ج فلفل رومي ملون",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.93,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 101,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 23.66,
+      "marketPrice": 42,
+      "sellingPrice": 44.2,
+      "quarterPrice": 11.05,
+      "priceApproved": true
     },
     {
       "id": "chs-19",
@@ -6552,7 +7221,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "500ج لبنة سادة، 150ج زعتر، 60ج زيت زيتون، 15ج كمون، 15ج كزبرة مطحونة",
       "piecesPerBag": 1,
       "yieldPerBatch": 0.74,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 102,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 15.59,
+      "marketPrice": 36,
+      "sellingPrice": 45.3,
+      "quarterPrice": 11.33,
+      "priceApproved": true
     },
     {
       "id": "chs-20",
@@ -6563,7 +7239,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 100ج زيتون أسود شرائح، 30ج بهار كبسة مشكل، 30ج زعتر، 300ج أفوكادو، 30ج شبت",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.49,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 103,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 17.36,
+      "marketPrice": 42,
+      "sellingPrice": 48,
+      "quarterPrice": 12,
+      "priceApproved": true
     },
     {
       "id": "chs-21",
@@ -6574,7 +7257,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 300ج جبن فيتا، 80ج تونة، 100ج زيت زيتون، 150ج خضار مشكل، 30ج شبت، 30ج بقدونس، 30ج كزبرة خضراء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.72,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 104,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 17.38,
+      "marketPrice": 40,
+      "sellingPrice": 44,
+      "quarterPrice": 11,
+      "priceApproved": true
     },
     {
       "id": "chs-22",
@@ -6585,7 +7275,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 300ج جبن شيدر، 50ج زيتون شرائح أسود، 50ج زيتون شرائح أخضر، 80ج جزر، 30ج شبت، 30ج بقدونس، 30ج كزبرة خضراء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.57,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 105,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 21.66,
+      "marketPrice": 42,
+      "sellingPrice": 44,
+      "quarterPrice": 11,
+      "priceApproved": true
     },
     {
       "id": "chs-23",
@@ -6596,7 +7293,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 150ج زيتون مشوي، 100ج زيتون أخضر شرائح، 30ج كمون مطحون، 30ج فلفل أسود مطحون، 30ج كزبرة مطحونة، 30ج كزبرة خضراء، 30ج شبت، 30ج بقدونس",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.43,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 106,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 17.21,
+      "marketPrice": 38,
+      "sellingPrice": 42,
+      "quarterPrice": 10.5,
+      "priceApproved": true
     },
     {
       "id": "chs-24",
@@ -6607,7 +7311,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة، 300ج جبن فيتا، 250ج حمص، 50ج زيت زيتون، 80ج جزر، 150ج خضار مشكل، 30ج بقدونس، 30ج كزبرة خضراء، 30ج شبت",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.92,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 107,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 15.49,
+      "marketPrice": 36,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true
     },
     {
       "id": "chs-25",
@@ -6618,7 +7329,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "80ج تونة، 50ج زيت زيتون، 150ج خضار مشكل، 80ج جزر، 30ج شبت، 30ج بقدونس، 30ج كزبرة خضراء، 20ج كمون، 30ج فلفل بابريكا",
       "piecesPerBag": 1,
       "yieldPerBatch": 0.5,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 108,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 14.08,
+      "marketPrice": 35,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true
     },
     {
       "id": "chs-26",
@@ -6629,7 +7347,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "1000ج لبنة سادة، 300ج مرتديلا لحم ودجاج، 50ج زيت زيتون، 20ج فلفل أسود مطحون، 20ج كمون مطحون، 20ج كزبرة مطحونة، 30ج شبت، 30ج بقدونس، 30ج كزبرة خضراء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1.5,
-      "unitName": "كجم"
+      "unitName": "كجم",
+      "priceRowNum": 109,
+      "sellingUnit": "1 كجم",
+      "refUnitCost": 20.2,
+      "marketPrice": 42,
+      "sellingPrice": 46,
+      "quarterPrice": 11.5,
+      "priceApproved": true
     },
     {
       "id": "ita-01",
@@ -6640,7 +7365,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 34.21ج زيت زيتون، 2.88ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 60ج قطع فلافل، 50ج طحينة، 40ج خس، 30ج طماطم مقطعة",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 144,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 4.96,
+      "marketPrice": 24,
+      "sellingPrice": 23,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-02",
@@ -6651,7 +7383,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 34.21ج زيت زيتون، 2.88ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 70ج لبنة، 60ج زعتر",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 145,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 4.24,
+      "marketPrice": 15,
+      "sellingPrice": 22,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-03",
@@ -6662,7 +7401,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 34.21ج زيت زيتون، 2.88ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 100ج عسل نحل، 60ج لبنة",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 146,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 7.69,
+      "marketPrice": 18,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-04",
@@ -6673,7 +7419,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 34.21ج زيت زيتون، 3.82ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 100ج جبنة موزاريلا أرلا، 57.14ج صدور دجاج، 28.57ج بصل مقطع، 11.43ج زيت نباتي، 2.86ج مرقة دجاج ماجي، 70.59ج فلفل أصفر مشوي، 4.71ج روزماري فريش، 3.76ج ثوم مشوي",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 147,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 6.97,
+      "marketPrice": 30,
+      "sellingPrice": 27,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-05",
@@ -6684,7 +7437,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 34.21ج زيت زيتون، 2.88ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 60ج صوص الشيدر (فرشلي)، 60ج جبنة موزاريلا أرلا، 50ج جبن حلوم مبشور",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 148,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 6,
+      "marketPrice": 30,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-06",
@@ -6695,7 +7455,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 40.77ج زيت زيتون، 5.5ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 150ج جبنة موزاريلا أرلا، 65.57ج طماطم إيطالي مقشرة، 3.93ج ريحان فريش، 1.31ج فلفل أسود",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 149,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 6.12,
+      "marketPrice": 25,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "ita-07",
@@ -6706,7 +7473,14 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "96.06ج دقيق بيتزا كابوتو إيطالي (T00)، 81.65ج ماء، 40.77ج زيت زيتون، 5.5ج ملح، 0.19ج خميرة، 20ج سميد كابوتو إيطالي (سمولينا)، 120ج جبنة موزاريلا أرلا، 65.57ج طماطم إيطالي مقشرة، 3.93ج ريحان فريش، 1.31ج فلفل أسود، 20ج باذنجان، 15ج فلفل ألوان، 15ج كوسة، 15ج بروكلي",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "بيتزا"
+      "unitName": "بيتزا",
+      "priceRowNum": 150,
+      "sellingUnit": "1 بيتزا إيطالي",
+      "refUnitCost": 6.01,
+      "marketPrice": 26,
+      "sellingPrice": 22,
+      "quarterPrice": 0,
+      "priceApproved": true
     },
     {
       "id": "pst-01",
@@ -6717,7 +7491,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "330ج كريم فريش، 10ج توت أحمر، 150ج حليب، 220ج شوكولاتة داكنة، 40ج زبدة، 500ج سبونج خليط، 330ج بيض، 100ج ماء، 100ج سكر",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-02",
@@ -6728,7 +7507,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "400ج خليط كيك، 330ج بيض، 100ج ماء، 100ج سكر، 300ج شوكولاتة حليب، 500ج كريم فريش، 100ج حليب، 10ج كاكاو، 25ج لوز، 40ج فيوتين، 40ج بيكان صوص، 30ج زيت",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-03",
@@ -6739,7 +7523,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "400ج خليط كيك، 100ج ماء، 170ج سكر، 330ج بيض، 350ج شوكولاتة بيضاء، 500ج كريم فريش، 500ج حليب، 70ج كاسترد، 40ج صوص توت أحمر، 20ج توت أحمر حبة، 5ج فانيليا سائلة",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-04",
@@ -6750,7 +7539,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "400ج خليط كيك، 330ج بيض، 100ج ماء، 100ج سكر، 300ج شوكولاتة بيضاء، 400ج كريم فريش، 100ج نيسلي (حليب مكثف محلى)، 100ج سكر بودرة، 240ج كيوي، 120ج فراولة، 250ج مانجو، 10ج جيلاتين",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-05",
@@ -6761,7 +7555,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "70ج صوص مانجو، 350ج شوكولاتة بيضاء، 400ج كريم فريش، 500ج حليب، 70ج كاسترد، 120ج سكر، 80ج جوز الهند، 400ج خليط كيك، 330ج بيض، 100ج ماء",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-06",
@@ -6772,7 +7571,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "400ج خليط كيك، 330ج بيض، 100ج ماء، 100ج سكر، 300ج كريم فريش، 250ج شوكولاتة بيضاء، 15ج توت أزرق، 5ج فانيليا سائلة، 50ج صوص توت أزرق، 10ج جيلاتين",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     },
     {
       "id": "pst-07",
@@ -6783,7 +7587,12 @@ window.ERP_MASTER_DATA = {
       "rawIngredients": "400ج خليط كيك، 330ج بيض، 100ج ماء، 100ج سكر، 200ج كريم فريش، 200ج شوكولاتة داكنة، 160ج شوكولاتة أوفومالتين",
       "piecesPerBag": 1,
       "yieldPerBatch": 1,
-      "unitName": "كيكة"
+      "unitName": "كيكة",
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "refUnitCost": 0,
+      "marketPrice": 0
     }
   ],
   "departments": [
@@ -8192,6 +9001,2378 @@ window.ERP_MASTER_DATA = {
       "amount": 3900,
       "notes": "فترة الذروة الصباحية"
     }
+  ],
+  "priceCatalog": [
+    {
+      "num": 1,
+      "recipeId": "leb-01",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز لبناني أبيض",
+      "sellingUnit": "كيس (5 أرغفة)",
+      "yieldPerBatch": 45,
+      "refUnitCost": 0.25,
+      "marketPrice": 1,
+      "sellingPrice": 1,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 2,
+      "recipeId": "leb-02",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز بر لبناني",
+      "sellingUnit": "كيس (5 أرغفة)",
+      "yieldPerBatch": 45,
+      "refUnitCost": 0.29,
+      "marketPrice": 1,
+      "sellingPrice": 1,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 3,
+      "recipeId": "leb-03",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز لبناني نخالة",
+      "sellingUnit": "كيس (5 أرغفة)",
+      "yieldPerBatch": 45,
+      "refUnitCost": 0.48,
+      "marketPrice": 2,
+      "sellingPrice": 2,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 4,
+      "recipeId": "leb-04",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز صم القصيم",
+      "sellingUnit": "كيس (4 أرغفة)",
+      "yieldPerBatch": 56.25,
+      "refUnitCost": 0.87,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 5,
+      "recipeId": "leb-05",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز خلطة السكر",
+      "sellingUnit": "كيس (4 أرغفة)",
+      "yieldPerBatch": 56.25,
+      "refUnitCost": 0.98,
+      "marketPrice": 2.5,
+      "sellingPrice": 3.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 6,
+      "recipeId": "leb-06",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز الشعير",
+      "sellingUnit": "كيس (4 أرغفة)",
+      "yieldPerBatch": 56.25,
+      "refUnitCost": 0.97,
+      "marketPrice": 2,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 7,
+      "recipeId": "leb-07",
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "الخبز النجراني (صم القصيم)",
+      "sellingUnit": "كيس (3 أرغفة — ~500 جم)",
+      "yieldPerBatch": 3,
+      "refUnitCost": 1.55,
+      "marketPrice": 7,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 8,
+      "recipeId": null,
+      "section": "1- الخبز اللبناني والنجراني",
+      "name": "خبز القرصان (نجراني مكسر)",
+      "sellingUnit": "كيس (3 أرغفة مكسرة — ~500 جم)",
+      "yieldPerBatch": 3,
+      "refUnitCost": 1.55,
+      "marketPrice": 7,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 9,
+      "recipeId": "frn-01",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز جراميش الحبوب",
+      "sellingUnit": "علبة (220 جم صافي)",
+      "yieldPerBatch": 57,
+      "refUnitCost": 2.31,
+      "marketPrice": 7.5,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 10,
+      "recipeId": "frn-02",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز جراميش الزعتر",
+      "sellingUnit": "علبة (220 جم صافي)",
+      "yieldPerBatch": 53,
+      "refUnitCost": 1.12,
+      "marketPrice": 7,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 11,
+      "recipeId": "frn-03",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز جراميش الزيتون",
+      "sellingUnit": "علبة (220 جم صافي)",
+      "yieldPerBatch": 50,
+      "refUnitCost": 1.72,
+      "marketPrice": 7.5,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 12,
+      "recipeId": "frn-04",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز جراميش الشوفان",
+      "sellingUnit": "علبة (220 جم صافي)",
+      "yieldPerBatch": 51,
+      "refUnitCost": 1.19,
+      "marketPrice": 7,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 13,
+      "recipeId": "frn-05",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز توست البر (حجم واحد 650 جم)",
+      "sellingUnit": "كيس (1 رغيف ~585 جم)",
+      "yieldPerBatch": 25,
+      "refUnitCost": 0.98,
+      "marketPrice": 6.5,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 14,
+      "recipeId": "frn-06",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز التوست العادي (حجم واحد 650 جم)",
+      "sellingUnit": "كيس (1 رغيف ~585 جم)",
+      "yieldPerBatch": 25,
+      "refUnitCost": 0.92,
+      "marketPrice": 5.5,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 15,
+      "recipeId": "frn-07",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز توست البريوش (حجم واحد 500 جم)",
+      "sellingUnit": "كيس (1 رغيف 500 جم)",
+      "yieldPerBatch": 33,
+      "refUnitCost": 2.7,
+      "marketPrice": 9,
+      "sellingPrice": 13.99,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 16,
+      "recipeId": "frn-08",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز التوست الحليب (حجم واحد 500 جم)",
+      "sellingUnit": "كيس (1 رغيف 500 جم)",
+      "yieldPerBatch": 31,
+      "refUnitCost": 1.37,
+      "marketPrice": 5.5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 17,
+      "recipeId": "frn-09",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الصامولي البر وسط",
+      "sellingUnit": "كيس (5 حبات)",
+      "yieldPerBatch": 47,
+      "refUnitCost": 0.52,
+      "marketPrice": 1.5,
+      "sellingPrice": 1.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 18,
+      "recipeId": "frn-10",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الصامولي البر جامبو",
+      "sellingUnit": "كيس (3 حبات)",
+      "yieldPerBatch": 39.33,
+      "refUnitCost": 0.62,
+      "marketPrice": 2,
+      "sellingPrice": 2.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 19,
+      "recipeId": "frn-11",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الصامولي البر ميني",
+      "sellingUnit": "كيس (6 حبات)",
+      "yieldPerBatch": 49.17,
+      "refUnitCost": 0.5,
+      "marketPrice": 2,
+      "sellingPrice": 1.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 20,
+      "recipeId": "frn-12",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الصامولي العادي",
+      "sellingUnit": "كيس (5 حبات)",
+      "yieldPerBatch": 47,
+      "refUnitCost": 0.48,
+      "marketPrice": 1,
+      "sellingPrice": 1.15,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 21,
+      "recipeId": "frn-13",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز البرجر العادي",
+      "sellingUnit": "كيس (3 حبات)",
+      "yieldPerBatch": 78.33,
+      "refUnitCost": 0.29,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 22,
+      "recipeId": "frn-14",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز البرجر الحليب",
+      "sellingUnit": "كيس (4 حبات)",
+      "yieldPerBatch": 62.5,
+      "refUnitCost": 0.68,
+      "marketPrice": 4,
+      "sellingPrice": 4,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 23,
+      "recipeId": "frn-15",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز البرجر البريوش",
+      "sellingUnit": "كيس (4 حبات)",
+      "yieldPerBatch": 65,
+      "refUnitCost": 1.37,
+      "marketPrice": 6,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 24,
+      "recipeId": "frn-16",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز البرجر البر",
+      "sellingUnit": "كيس (4 حبات)",
+      "yieldPerBatch": 58.25,
+      "refUnitCost": 0.42,
+      "marketPrice": 3.5,
+      "sellingPrice": 4,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 25,
+      "recipeId": "frn-17",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز باتون ساليه شمر",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 50,
+      "refUnitCost": 1.68,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 26,
+      "recipeId": "frn-18",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز باتون ساليه كمون",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 50,
+      "refUnitCost": 1.95,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 27,
+      "recipeId": "frn-19",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز باتون ساليه سمسم",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 50,
+      "refUnitCost": 1.7,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 28,
+      "recipeId": "frn-20",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز شابورة زيتون",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 41,
+      "refUnitCost": 1.18,
+      "marketPrice": 9.5,
+      "sellingPrice": 13.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 29,
+      "recipeId": "frn-21",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز شابورة زعتر",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 39,
+      "refUnitCost": 0.8,
+      "marketPrice": 8.5,
+      "sellingPrice": 11.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 30,
+      "recipeId": "frn-22",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز شابورة سمسم",
+      "sellingUnit": "علبة (300 جم)",
+      "yieldPerBatch": 40.5,
+      "refUnitCost": 0.99,
+      "marketPrice": 8.5,
+      "sellingPrice": 11.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 31,
+      "recipeId": "frn-23",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز شابورة سادة طويلة",
+      "sellingUnit": "علبة (200 جم)",
+      "yieldPerBatch": 58.5,
+      "refUnitCost": 0.51,
+      "marketPrice": 5.5,
+      "sellingPrice": 10.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 32,
+      "recipeId": "frn-24",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز شابورة بر",
+      "sellingUnit": "علبة (200 جم)",
+      "yieldPerBatch": 58.5,
+      "refUnitCost": 0.52,
+      "marketPrice": 6,
+      "sellingPrice": 10.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 33,
+      "recipeId": "frn-25",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "شابورة عريضة سادة",
+      "sellingUnit": "عبوة (350 جم)",
+      "yieldPerBatch": 70,
+      "refUnitCost": 4.2,
+      "marketPrice": 12,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 34,
+      "recipeId": "frn-26",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "شابورة عريضة كويتي",
+      "sellingUnit": "عبوة (350 جم)",
+      "yieldPerBatch": 71,
+      "refUnitCost": 4.54,
+      "marketPrice": 14,
+      "sellingPrice": 15.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 35,
+      "recipeId": "frn-27",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "شابورة عريضة صفراء",
+      "sellingUnit": "عبوة (350 جم)",
+      "yieldPerBatch": 70,
+      "refUnitCost": 4.21,
+      "marketPrice": 12,
+      "sellingPrice": 14.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 36,
+      "recipeId": "frn-28",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "فطير مشلتت",
+      "sellingUnit": "1 فطيرة (~445 جم)",
+      "yieldPerBatch": 36,
+      "refUnitCost": 1.71,
+      "marketPrice": 8,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 37,
+      "recipeId": "frn-29",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الفتوش الأبيض",
+      "sellingUnit": "1 حبة / كيس محمص",
+      "yieldPerBatch": 220,
+      "refUnitCost": 0,
+      "marketPrice": 1,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "وضع الفتوش فى أكياس"
+    },
+    {
+      "num": 38,
+      "recipeId": "frn-30",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "خبز الفتوش البر",
+      "sellingUnit": "1 حبة / كيس محمص",
+      "yieldPerBatch": 220,
+      "refUnitCost": 0,
+      "marketPrice": 1,
+      "sellingPrice": 6,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 39,
+      "recipeId": "frn-31",
+      "section": "2- البيكري الإفرنجي والحلويات",
+      "name": "معمول بالتمر (العجوة)",
+      "sellingUnit": "علبة (400 جم)",
+      "yieldPerBatch": 4.9,
+      "refUnitCost": 2.38,
+      "marketPrice": 12,
+      "sellingPrice": 14.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 40,
+      "recipeId": "frb-01",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "بريتزيل",
+      "sellingUnit": "1 قطعة (105 جم)",
+      "yieldPerBatch": 8,
+      "refUnitCost": 0.83,
+      "marketPrice": 5,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 41,
+      "recipeId": "frb-02",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "فوكاشيا إيطالية",
+      "sellingUnit": "1 قطعة (280 جم)",
+      "yieldPerBatch": 3.6,
+      "refUnitCost": 1.98,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 42,
+      "recipeId": "frb-03",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "فوكاشيا فرنسية",
+      "sellingUnit": "1 قطعة (705 جم)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 2.6,
+      "marketPrice": 14,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 43,
+      "recipeId": "frb-04",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الريفي (ساوردو أبيض)",
+      "sellingUnit": "1 رغيف (475 جم)",
+      "yieldPerBatch": 2,
+      "refUnitCost": 2.76,
+      "marketPrice": 12,
+      "sellingPrice": 16.85,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 44,
+      "recipeId": "frb-05",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الأسود (ساوردو)",
+      "sellingUnit": "1 رغيف (475 جم)",
+      "yieldPerBatch": 2,
+      "refUnitCost": 2.27,
+      "marketPrice": 13,
+      "sellingPrice": 16.85,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 45,
+      "recipeId": "frb-06",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الفرنسي باجت",
+      "sellingUnit": "1 قطعة (255 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 2,
+      "marketPrice": 5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 46,
+      "recipeId": "frb-07",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الفرنسي بالسمسم",
+      "sellingUnit": "1 قطعة (255 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 2.06,
+      "marketPrice": 5.5,
+      "sellingPrice": 6.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 47,
+      "recipeId": "frb-08",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الفرنسي بالزيتون",
+      "sellingUnit": "1 قطعة (255 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 2.2,
+      "marketPrice": 6,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 48,
+      "recipeId": "frb-09",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الفرنسي بالزعتر",
+      "sellingUnit": "1 قطعة (255 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 2.05,
+      "marketPrice": 5.5,
+      "sellingPrice": 5.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 49,
+      "recipeId": "frb-10",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز بالحليب الفرنسى",
+      "sellingUnit": "1 قطعة (90 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 0.77,
+      "marketPrice": 3,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 50,
+      "recipeId": "frb-11",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز بالبر",
+      "sellingUnit": "1 قطعة (90 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 0.37,
+      "marketPrice": 2.5,
+      "sellingPrice": 2.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 51,
+      "recipeId": "frb-12",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "السميت التركي",
+      "sellingUnit": "1 قطعة (105 جم)",
+      "yieldPerBatch": 6,
+      "refUnitCost": 0.93,
+      "marketPrice": 3,
+      "sellingPrice": 3.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 52,
+      "recipeId": "frb-13",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "فوجاس",
+      "sellingUnit": "1 قطعة (345 جم)",
+      "yieldPerBatch": 2,
+      "refUnitCost": 2.98,
+      "marketPrice": 10,
+      "sellingPrice": 0,
+      "quarterPrice": 0,
+      "priceApproved": false,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 53,
+      "recipeId": "frb-14",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "خبز البيجل (البغل)",
+      "sellingUnit": "1 قطعة (105 جم)",
+      "yieldPerBatch": 8,
+      "refUnitCost": 0.33,
+      "marketPrice": 4,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "تحت النقاش"
+    },
+    {
+      "num": 54,
+      "recipeId": null,
+      "section": "3- المخبوزات الفرنسية",
+      "name": "خبز البيجل (باكت 3 حبات / 3 Pieces)",
+      "sellingUnit": "باكت (3 حبات — 315 جم)",
+      "yieldPerBatch": 2.67,
+      "refUnitCost": 0.99,
+      "marketPrice": 11,
+      "sellingPrice": 4.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 55,
+      "recipeId": "frb-15",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "فطيرة كرواسون بالجبن",
+      "sellingUnit": "1 قطعة (90 جم)",
+      "yieldPerBatch": 9,
+      "refUnitCost": 0.37,
+      "marketPrice": 6,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 56,
+      "recipeId": "frb-16",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "سينابون",
+      "sellingUnit": "1 قطعة (70 جم)",
+      "yieldPerBatch": 18,
+      "refUnitCost": 0.6,
+      "marketPrice": 9,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 57,
+      "recipeId": "frb-17",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "شريك تمر",
+      "sellingUnit": "1 قطعة (90 جم)",
+      "yieldPerBatch": 10,
+      "refUnitCost": 0.39,
+      "marketPrice": 3,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 58,
+      "recipeId": "frb-18",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "خبز شيباتا (Ciabatta)",
+      "sellingUnit": "1 قطعة (215 جم)",
+      "yieldPerBatch": 6.75,
+      "refUnitCost": 1.5,
+      "marketPrice": 5.5,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 59,
+      "recipeId": null,
+      "section": "3- المخبوزات الفرنسية",
+      "name": "خبز شيباتا (كيس 2 حبة / 2 Pieces)",
+      "sellingUnit": "كيس (2 حبة — 430 جم)",
+      "yieldPerBatch": 3.38,
+      "refUnitCost": 3,
+      "marketPrice": 10,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "تحت النقاش"
+    },
+    {
+      "num": 60,
+      "recipeId": "frb-19",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "الخبز الريفي متعدد الحبوب",
+      "sellingUnit": "1 رغيف (475 جم)",
+      "yieldPerBatch": 2,
+      "refUnitCost": 4.13,
+      "marketPrice": 14,
+      "sellingPrice": 20,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 61,
+      "recipeId": "frb-20",
+      "section": "3- المخبوزات الفرنسية",
+      "name": "كرواسون فرنسي",
+      "sellingUnit": "1 قطعة (75 جم)",
+      "yieldPerBatch": 23,
+      "refUnitCost": 0.48,
+      "marketPrice": 6,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 62,
+      "recipeId": null,
+      "section": "3- المخبوزات الفرنسية",
+      "name": "كرواسون فرنسي بالجبن",
+      "sellingUnit": "1 قطعة (~90 جم)",
+      "yieldPerBatch": 23,
+      "refUnitCost": 0.97,
+      "marketPrice": 7,
+      "sellingPrice": 3.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 63,
+      "recipeId": null,
+      "section": "3- المخبوزات الفرنسية",
+      "name": "كرواسون فرنسي بالزعتر",
+      "sellingUnit": "1 قطعة (~88 جم)",
+      "yieldPerBatch": 23,
+      "refUnitCost": 0.72,
+      "marketPrice": 7,
+      "sellingPrice": 3.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 64,
+      "recipeId": null,
+      "section": "3- المخبوزات الفرنسية",
+      "name": "كرواسون فرنسي بالشوكولاتة",
+      "sellingUnit": "1 قطعة (~90 جم)",
+      "yieldPerBatch": 23,
+      "refUnitCost": 1.18,
+      "marketPrice": 7.5,
+      "sellingPrice": 3.5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 65,
+      "recipeId": "shb-01",
+      "section": "4- قسم صهيب / لندن",
+      "name": "خبز بروتين أسمر (Protein Brown)",
+      "sellingUnit": "عبوة (14 شريحة / 450 جم)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 2.78,
+      "marketPrice": 12,
+      "sellingPrice": 14,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 66,
+      "recipeId": "shb-02",
+      "section": "4- قسم صهيب / لندن",
+      "name": "خبز الحبوب المتعددة بالساوردو",
+      "sellingUnit": "عبوة (14 شريحة / 440 جم)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 1.84,
+      "marketPrice": 13,
+      "sellingPrice": 14,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 67,
+      "recipeId": "shb-03",
+      "section": "4- قسم صهيب / لندن",
+      "name": "خبز توست كيتو (Keto Toast)",
+      "sellingUnit": "عبوة (14 شريحة / 440 جم)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 9.47,
+      "marketPrice": 19.95,
+      "sellingPrice": 27.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "دراسة التكلفه"
+    },
+    {
+      "num": 68,
+      "recipeId": "shb-04",
+      "section": "4- قسم صهيب / لندن",
+      "name": "خبز برجر كيتو (Keto Burger)",
+      "sellingUnit": "عبوة (2 حبة)",
+      "yieldPerBatch": 4.69,
+      "refUnitCost": 3.12,
+      "marketPrice": 11.95,
+      "sellingPrice": 12.95,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "دراسة التكلفه"
+    },
+    {
+      "num": 69,
+      "recipeId": "shb-05",
+      "section": "4- قسم صهيب / لندن",
+      "name": "لندن بن (راس بيري)",
+      "sellingUnit": "1 حبة (130 جم)",
+      "yieldPerBatch": 37,
+      "refUnitCost": 2.3,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 70,
+      "recipeId": "shb-06",
+      "section": "4- قسم صهيب / لندن",
+      "name": "لندن بن (بلو بيري)",
+      "sellingUnit": "1 حبة (130 جم)",
+      "yieldPerBatch": 37,
+      "refUnitCost": 2.3,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 71,
+      "recipeId": "shb-07",
+      "section": "4- قسم صهيب / لندن",
+      "name": "هني توست",
+      "sellingUnit": "1 حبة (175 جم)",
+      "yieldPerBatch": 18,
+      "refUnitCost": 2.94,
+      "marketPrice": 11,
+      "sellingPrice": 9,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 72,
+      "recipeId": "shb-08",
+      "section": "4- قسم صهيب / لندن",
+      "name": "ألموند كرواسون",
+      "sellingUnit": "1 حبة (145 جم)",
+      "yieldPerBatch": 46,
+      "refUnitCost": 1.61,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 73,
+      "recipeId": "shb-09",
+      "section": "4- قسم صهيب / لندن",
+      "name": "حلومي بالجبن دانش",
+      "sellingUnit": "1 حبة (140 جم)",
+      "yieldPerBatch": 27,
+      "refUnitCost": 1.76,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 74,
+      "recipeId": "shb-10",
+      "section": "4- قسم صهيب / لندن",
+      "name": "بان سويس",
+      "sellingUnit": "1 حبة (75 جم)",
+      "yieldPerBatch": 57,
+      "refUnitCost": 1.3,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 75,
+      "recipeId": "shb-11",
+      "section": "4- قسم صهيب / لندن",
+      "name": "دانش البيستو",
+      "sellingUnit": "1 حبة (75 جم)",
+      "yieldPerBatch": 53,
+      "refUnitCost": 2.03,
+      "marketPrice": 10,
+      "sellingPrice": 8,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 76,
+      "recipeId": "shb-12",
+      "section": "4- قسم صهيب / لندن",
+      "name": "كرواسون زعتر",
+      "sellingUnit": "1 حبة (102 جم)",
+      "yieldPerBatch": 37,
+      "refUnitCost": 0.91,
+      "marketPrice": 8,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 77,
+      "recipeId": "shb-13",
+      "section": "4- قسم صهيب / لندن",
+      "name": "بلوبيري دانش",
+      "sellingUnit": "1 حبة (95 جم)",
+      "yieldPerBatch": 67,
+      "refUnitCost": 1.77,
+      "marketPrice": 10,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 78,
+      "recipeId": "shb-14",
+      "section": "4- قسم صهيب / لندن",
+      "name": "دانش الطحينة مع الفيتا",
+      "sellingUnit": "1 حبة (85 جم)",
+      "yieldPerBatch": 62,
+      "refUnitCost": 1.42,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 79,
+      "recipeId": "shb-15",
+      "section": "4- قسم صهيب / لندن",
+      "name": "خبز البانيني",
+      "sellingUnit": "1 حبة (100 جم)",
+      "yieldPerBatch": 8,
+      "refUnitCost": 0.4,
+      "marketPrice": 3,
+      "sellingPrice": 3,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 80,
+      "recipeId": "shb-16",
+      "section": "4- قسم صهيب / لندن",
+      "name": "كرواسون ألموند شوكلت",
+      "sellingUnit": "1 حبة (140 جم)",
+      "yieldPerBatch": 46,
+      "refUnitCost": 1.89,
+      "marketPrice": 11,
+      "sellingPrice": 8,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 81,
+      "recipeId": "shb-17",
+      "section": "4- قسم صهيب / لندن",
+      "name": "فوكاشيا (فطيرة الجبن)",
+      "sellingUnit": "1 قطعة (285 جم)",
+      "yieldPerBatch": 5,
+      "refUnitCost": 1.02,
+      "marketPrice": 9,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 82,
+      "recipeId": "shb-18",
+      "section": "4- قسم صهيب / لندن",
+      "name": "كرافين بالزعتر (Cruffin)",
+      "sellingUnit": "1 حبة (85 جم)",
+      "yieldPerBatch": 46,
+      "refUnitCost": 0.8,
+      "marketPrice": 9,
+      "sellingPrice": 7,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 83,
+      "recipeId": "shb-19",
+      "section": "4- قسم صهيب / لندن",
+      "name": "كرواسون سادة فاخر",
+      "sellingUnit": "1 قطعة (70 جم)",
+      "yieldPerBatch": 46,
+      "refUnitCost": 0.45,
+      "marketPrice": 6,
+      "sellingPrice": 5,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 84,
+      "recipeId": "chs-01",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "خلطة شامية",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.56,
+      "refUnitCost": 26.68,
+      "marketPrice": 42,
+      "sellingPrice": 42,
+      "quarterPrice": 10.5,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لفُتات — سعر مقترح متوازن (10.50 للربع)"
+    },
+    {
+      "num": 85,
+      "recipeId": "chs-02",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة مرتديلا",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 2.5,
+      "refUnitCost": 27.37,
+      "marketPrice": 45,
+      "sellingPrice": 56.2,
+      "quarterPrice": 14.05,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 57.20/كجم)"
+    },
+    {
+      "num": 86,
+      "recipeId": "chs-03",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة خضار حار",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.43,
+      "refUnitCost": 21.84,
+      "marketPrice": 38,
+      "sellingPrice": 41.2,
+      "quarterPrice": 10.3,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 42.20/كجم)"
+    },
+    {
+      "num": 87,
+      "recipeId": "chs-04",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة خضار بحبة البركة",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.29,
+      "refUnitCost": 22.63,
+      "marketPrice": 38,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لفُتات — سعر مقترح (9.75 للربع)"
+    },
+    {
+      "num": 88,
+      "recipeId": "chs-05",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة خضار بارد",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.23,
+      "refUnitCost": 22.74,
+      "marketPrice": 38,
+      "sellingPrice": 41.2,
+      "quarterPrice": 10.3,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 42.20/كجم)"
+    },
+    {
+      "num": 89,
+      "recipeId": "chs-06",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة خضار بالزعتر",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.31,
+      "refUnitCost": 22.28,
+      "marketPrice": 38,
+      "sellingPrice": 40.3,
+      "quarterPrice": 10.08,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 41.30/كجم)"
+    },
+    {
+      "num": 90,
+      "recipeId": "chs-07",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "خلطة مغربية",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.85,
+      "refUnitCost": 27.81,
+      "marketPrice": 46,
+      "sellingPrice": 45,
+      "quarterPrice": 11.25,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة فاخرة حصرية لفُتات (11.25 للربع)"
+    },
+    {
+      "num": 91,
+      "recipeId": "chs-08",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "خلطة سورية",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.6,
+      "refUnitCost": 28.84,
+      "marketPrice": 46,
+      "sellingPrice": 45,
+      "quarterPrice": 11.25,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة فاخرة حصرية لفُتات (11.25 للربع)"
+    },
+    {
+      "num": 92,
+      "recipeId": "chs-09",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة تونة",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 0.82,
+      "refUnitCost": 18.87,
+      "marketPrice": 38,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 51.30/كجم)"
+    },
+    {
+      "num": 93,
+      "recipeId": "chs-10",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة خضار",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.76,
+      "refUnitCost": 13.36,
+      "marketPrice": 35,
+      "sellingPrice": 45.2,
+      "quarterPrice": 11.3,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 46.20/كجم)"
+    },
+    {
+      "num": 94,
+      "recipeId": "chs-11",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة نعناع بالخيار",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.35,
+      "refUnitCost": 14.23,
+      "marketPrice": 35,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لفُتات — لبنة منعشة (9.75 للربع)"
+    },
+    {
+      "num": 95,
+      "recipeId": "chs-12",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة مكدوس",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.39,
+      "refUnitCost": 16.2,
+      "marketPrice": 40,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 51.30/كجم)"
+    },
+    {
+      "num": 96,
+      "recipeId": "chs-13",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة رمان بالشمندر",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.4,
+      "refUnitCost": 15.26,
+      "marketPrice": 38,
+      "sellingPrice": 48.2,
+      "quarterPrice": 12.05,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 49.20/كجم)"
+    },
+    {
+      "num": 97,
+      "recipeId": "chs-14",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة بالزيتون",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.63,
+      "refUnitCost": 16.28,
+      "marketPrice": 36,
+      "sellingPrice": 40,
+      "quarterPrice": 10,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لفُتات — لبنة زيتون (10.00 للربع)"
+    },
+    {
+      "num": 98,
+      "recipeId": "chs-15",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة مكدوس",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 0.92,
+      "refUnitCost": 28.81,
+      "marketPrice": 48,
+      "sellingPrice": 47.3,
+      "quarterPrice": 11.83,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 48.30/كجم)"
+    },
+    {
+      "num": 99,
+      "recipeId": "chs-16",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مش مصري",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.22,
+      "refUnitCost": 27.22,
+      "marketPrice": 44,
+      "sellingPrice": 33.2,
+      "quarterPrice": 8.3,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "تنبيه: أقل بـ 1 ريال/كجم عن الحطب (34.20) — هامش 18% بسبب الفيتا الطبيعي"
+    },
+    {
+      "num": 100,
+      "recipeId": "chs-17",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مفروكة حار",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 2.13,
+      "refUnitCost": 22.81,
+      "marketPrice": 42,
+      "sellingPrice": 44.2,
+      "quarterPrice": 11.05,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 45.20/كجم)"
+    },
+    {
+      "num": 101,
+      "recipeId": "chs-18",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مفروكة بارد",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.93,
+      "refUnitCost": 23.66,
+      "marketPrice": 42,
+      "sellingPrice": 44.2,
+      "quarterPrice": 11.05,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 45.20/كجم)"
+    },
+    {
+      "num": 102,
+      "recipeId": "chs-19",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة زعتر",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 0.74,
+      "refUnitCost": 15.59,
+      "marketPrice": 36,
+      "sellingPrice": 45.3,
+      "quarterPrice": 11.33,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 46.30/كجم)"
+    },
+    {
+      "num": 103,
+      "recipeId": "chs-20",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة بالأفوكادو",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.49,
+      "refUnitCost": 17.36,
+      "marketPrice": 42,
+      "sellingPrice": 48,
+      "quarterPrice": 12,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة فاخرة حصرية بالأفوكادو (12.00 للربع)"
+    },
+    {
+      "num": 104,
+      "recipeId": "chs-21",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة جبنة بالتونة",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.72,
+      "refUnitCost": 17.38,
+      "marketPrice": 40,
+      "sellingPrice": 44,
+      "quarterPrice": 11,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية جبنة وتونة (11.00 للربع)"
+    },
+    {
+      "num": 105,
+      "recipeId": "chs-22",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة شيدر",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.57,
+      "refUnitCost": 21.66,
+      "marketPrice": 42,
+      "sellingPrice": 44,
+      "quarterPrice": 11,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لبنة شيدر (11.00 للربع)"
+    },
+    {
+      "num": 106,
+      "recipeId": "chs-23",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة مشوي",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.43,
+      "refUnitCost": 17.21,
+      "marketPrice": 38,
+      "sellingPrice": 42,
+      "quarterPrice": 10.5,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لبنة زيتون مشوي (10.50 للربع)"
+    },
+    {
+      "num": 107,
+      "recipeId": "chs-24",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة جبنة حمص",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.92,
+      "refUnitCost": 15.49,
+      "marketPrice": 36,
+      "sellingPrice": 39,
+      "quarterPrice": 9.75,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية جبنة وحمص (9.75 للربع)"
+    },
+    {
+      "num": 108,
+      "recipeId": "chs-25",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "سلطة التونة",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 0.5,
+      "refUnitCost": 14.08,
+      "marketPrice": 35,
+      "sellingPrice": 50.3,
+      "quarterPrice": 12.58,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "أقل بـ 1 ريال/كجم عن الحطب (الحطب 51.30/كجم)"
+    },
+    {
+      "num": 109,
+      "recipeId": "chs-26",
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة مرتديلا",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 1.5,
+      "refUnitCost": 20.2,
+      "marketPrice": 42,
+      "sellingPrice": 46,
+      "quarterPrice": 11.5,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "خلطة حصرية لبنة مرتديلا (11.50 للربع)"
+    },
+    {
+      "num": 110,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون أخضر شرائح إسباني باوتش (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 9.35,
+      "refUnitCost": 18.55,
+      "marketPrice": 30,
+      "sellingPrice": 25.95,
+      "quarterPrice": 6.49,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 111,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون أسود شرائح إسباني باوتش (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 9.35,
+      "refUnitCost": 18.55,
+      "marketPrice": 30,
+      "sellingPrice": 25.95,
+      "quarterPrice": 6.49,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 112,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون كلاماتا يوناني (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 29.38,
+      "marketPrice": 45,
+      "sellingPrice": 39.95,
+      "quarterPrice": 9.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 113,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون أسود يوناني طبيعي (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 29.38,
+      "marketPrice": 45,
+      "sellingPrice": 39.95,
+      "quarterPrice": 9.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 114,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون أخضر محشي بالفلفل (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 29.38,
+      "marketPrice": 48,
+      "sellingPrice": 39.95,
+      "quarterPrice": 9.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 115,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "زيتون مشوي تركي بالأعشاب (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 29.38,
+      "marketPrice": 48,
+      "sellingPrice": 39.95,
+      "quarterPrice": 9.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 116,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مكدوس سوري نخب أول — جود (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 14,
+      "refUnitCost": 18.94,
+      "marketPrice": 35,
+      "sellingPrice": 29.95,
+      "quarterPrice": 7.49,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 117,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "طرشي يوناني مشكل — مخلل (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 8,
+      "refUnitCost": 11.47,
+      "marketPrice": 20,
+      "sellingPrice": 18.95,
+      "quarterPrice": 4.74,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 118,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "خيار هندي مخلل Gherkins (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 12.75,
+      "marketPrice": 22,
+      "sellingPrice": 19.95,
+      "quarterPrice": 4.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 119,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مربى تين جود (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 20,
+      "refUnitCost": 12.75,
+      "marketPrice": 24,
+      "sellingPrice": 20.4,
+      "quarterPrice": 5.1,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 120,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مربى فراولة جود (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 20,
+      "refUnitCost": 12.75,
+      "marketPrice": 24,
+      "sellingPrice": 20.4,
+      "quarterPrice": 5.1,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 121,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "مربى توت جود (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 20,
+      "refUnitCost": 14.28,
+      "marketPrice": 26,
+      "sellingPrice": 24.95,
+      "quarterPrice": 6.24,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 122,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "لبنة الطيب الطبيعي سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 11,
+      "refUnitCost": 14.37,
+      "marketPrice": 28,
+      "sellingPrice": 24.95,
+      "quarterPrice": 6.24,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 123,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "قشطة الطيب الطازجة طبيعي سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 11,
+      "refUnitCost": 22.95,
+      "marketPrice": 58,
+      "sellingPrice": 36.85,
+      "quarterPrice": 9.21,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 124,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة فيتا طبيعي الطيب سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 33.05,
+      "marketPrice": 44,
+      "sellingPrice": 47.95,
+      "quarterPrice": 11.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 125,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة دوبل كريم طبيعي الطيب سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 33.05,
+      "marketPrice": 44,
+      "sellingPrice": 47.95,
+      "quarterPrice": 11.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 126,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة ملح خفيف طبيعي الطيب سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 33.05,
+      "marketPrice": 44,
+      "sellingPrice": 47.95,
+      "quarterPrice": 11.99,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 127,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة قريش طبيعي الطيب سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 26.52,
+      "marketPrice": 38,
+      "sellingPrice": 34,
+      "quarterPrice": 8.5,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 128,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة دمياطي طبيعي الطيب سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 10,
+      "refUnitCost": 21.11,
+      "marketPrice": 32,
+      "sellingPrice": 29.55,
+      "quarterPrice": 7.39,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 129,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة فيتا هنجاري جود سادة (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 16,
+      "refUnitCost": 15.81,
+      "marketPrice": 28,
+      "sellingPrice": 24.95,
+      "quarterPrice": 6.24,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 130,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبن شيدر أبيض ويكسفورد Wexford (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 20,
+      "refUnitCost": 56.1,
+      "marketPrice": 75,
+      "sellingPrice": 78.95,
+      "quarterPrice": 19.74,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 131,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبن شيدر أحمر ويكسفورد Wexford (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 20,
+      "refUnitCost": 56.1,
+      "marketPrice": 75,
+      "sellingPrice": 78.95,
+      "quarterPrice": 19.74,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 132,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة مراد بي تشيز سوفت (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 5,
+      "refUnitCost": 48.96,
+      "marketPrice": 68,
+      "sellingPrice": 70,
+      "quarterPrice": 17.5,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 133,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة كرات توبي تركي 4 كجم (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 4,
+      "refUnitCost": 71.4,
+      "marketPrice": 95,
+      "sellingPrice": 105,
+      "quarterPrice": 26.25,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 134,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة هيليكس ملولب تركي 4 كجم (بيع مباشر)",
+      "sellingUnit": "1 كجم",
+      "yieldPerBatch": 4,
+      "refUnitCost": 71.4,
+      "marketPrice": 95,
+      "sellingPrice": 105,
+      "quarterPrice": 26.25,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 135,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة بريميوم Cremium 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 24,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 136,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "قيمر بالعسل Kaymakli 200 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (200 جم)",
+      "yieldPerBatch": 12,
+      "refUnitCost": 16.32,
+      "marketPrice": 25,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 137,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة قريشة لور Curd 500 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (500 جم)",
+      "yieldPerBatch": 12,
+      "refUnitCost": 16.32,
+      "marketPrice": 25,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 138,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة هيليكس Helix 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 12,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 139,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة كرات توبي Topi 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 12,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 140,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة مشللة Shallal 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 15,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 141,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "حلوم شرائح مشوية 200 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (200 جم)",
+      "yieldPerBatch": 16,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 142,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة نابلسية Naboulsi 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 15,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 143,
+      "recipeId": null,
+      "section": "5- الأجبان والمخللات والزيتون",
+      "name": "جبنة الأناضول مشكل 150 جم (عبوة جاهزة)",
+      "sellingUnit": "1 علبة (150 جم)",
+      "yieldPerBatch": 15,
+      "refUnitCost": 16.32,
+      "marketPrice": 24,
+      "sellingPrice": 21.22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 144,
+      "recipeId": "ita-01",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا فلافل",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 4.96,
+      "marketPrice": 24,
+      "sellingPrice": 23,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 145,
+      "recipeId": "ita-02",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا الزعتر",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 4.24,
+      "marketPrice": 15,
+      "sellingPrice": 22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "تحت النقاش"
+    },
+    {
+      "num": 146,
+      "recipeId": "ita-03",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا لبنة وعسل",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 7.69,
+      "marketPrice": 18,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": "تحت النقاش"
+    },
+    {
+      "num": 147,
+      "recipeId": "ita-04",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا الدجاج",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 6.97,
+      "marketPrice": 30,
+      "sellingPrice": 27,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 148,
+      "recipeId": "ita-05",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا كواترو فورماج (مشكل جبن)",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 6,
+      "marketPrice": 30,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 149,
+      "recipeId": "ita-06",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا مارغريتا",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 6.12,
+      "marketPrice": 25,
+      "sellingPrice": 25,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 150,
+      "recipeId": "ita-07",
+      "section": "6- القسم الإيطالي (البيتزا)",
+      "name": "بيتزا الخضار",
+      "sellingUnit": "1 بيتزا إيطالي",
+      "yieldPerBatch": 10.41,
+      "refUnitCost": 6.01,
+      "marketPrice": 26,
+      "sellingPrice": 22,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": false,
+      "notes": ""
+    },
+    {
+      "num": 151,
+      "recipeId": null,
+      "section": "7- السندوتشات الجاهزة (DIYAFA)",
+      "name": "ساندوتش دجاج السيزر — خبز الحبوب (Multi Cereal)",
+      "sellingUnit": "1 ساندوتش جاهز",
+      "yieldPerBatch": 1,
+      "refUnitCost": 9.1,
+      "marketPrice": 22,
+      "sellingPrice": 17,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 152,
+      "recipeId": null,
+      "section": "7- السندوتشات الجاهزة (DIYAFA)",
+      "name": "ساندوتش جبن حلومي — خبز الحبوب (Multi Cereal)",
+      "sellingUnit": "1 ساندوتش جاهز",
+      "yieldPerBatch": 1,
+      "refUnitCost": 9.1,
+      "marketPrice": 21,
+      "sellingPrice": 17,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 153,
+      "recipeId": null,
+      "section": "7- السندوتشات الجاهزة (DIYAFA)",
+      "name": "ساندوتش حفلة الأجبان — خبز الجامبو (Jumbo Bread)",
+      "sellingUnit": "1 ساندوتش جاهز",
+      "yieldPerBatch": 1,
+      "refUnitCost": 9.7,
+      "marketPrice": 20,
+      "sellingPrice": 17,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 154,
+      "recipeId": null,
+      "section": "7- السندوتشات الجاهزة (DIYAFA)",
+      "name": "ساندوتش دجاج الفاهيتا — خبز البانيني (Panini Bread)",
+      "sellingUnit": "1 ساندوتش جاهز",
+      "yieldPerBatch": 1,
+      "refUnitCost": 8.5,
+      "marketPrice": 22,
+      "sellingPrice": 17,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 155,
+      "recipeId": null,
+      "section": "8- العصائر الطبيعية الطازجة",
+      "name": "عصير برتقال طبيعي طازج (330 مل)",
+      "sellingUnit": "1 عبوة (330 مل)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 5.3,
+      "marketPrice": 10,
+      "sellingPrice": 10,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 156,
+      "recipeId": null,
+      "section": "8- العصائر الطبيعية الطازجة",
+      "name": "عصير برتقال طبيعي طازج (1 لتر)",
+      "sellingUnit": "1 عبوة (1 لتر)",
+      "yieldPerBatch": 1,
+      "refUnitCost": 11.73,
+      "marketPrice": 20,
+      "sellingPrice": 20,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 157,
+      "recipeId": null,
+      "section": "8- العصائر الطبيعية الطازجة",
+      "name": "عصير رمان طبيعي طازج (330 مل)",
+      "sellingUnit": "1 عبوة (330 مل)",
+      "yieldPerBatch": null,
+      "refUnitCost": 0,
+      "marketPrice": 0,
+      "sellingPrice": 10,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    },
+    {
+      "num": 158,
+      "recipeId": null,
+      "section": "8- العصائر الطبيعية الطازجة",
+      "name": "عصير رمان طبيعي طازج (1 لتر)",
+      "sellingUnit": "1 عبوة (1 لتر)",
+      "yieldPerBatch": null,
+      "refUnitCost": 0,
+      "marketPrice": 0,
+      "sellingPrice": 20,
+      "quarterPrice": 0,
+      "priceApproved": true,
+      "directSale": true,
+      "notes": ""
+    }
   ]
 };
 </script>
@@ -8421,7 +11602,82 @@ function ensureAppStateArrays(s) {
   return s;
 }
 
-const MASTER_CATALOG_VERSION = 20261225;
+const MASTER_CATALOG_VERSION = 20261226;
+
+function normalizePriceMatchText(s) {
+  return String(s || '')
+    .replace(/أ|إ|آ/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function findApprovedPriceCatalogEntry(name, recipeId, unitHint) {
+  const catalog = (window.ERP_MASTER_DATA && Array.isArray(window.ERP_MASTER_DATA.priceCatalog))
+    ? window.ERP_MASTER_DATA.priceCatalog
+    : [];
+  if (catalog.length === 0) return null;
+
+  if (recipeId) {
+    const byId = catalog.find(p => p && p.recipeId === recipeId);
+    if (byId) return byId;
+  }
+
+  const rawNorm = normalizePriceMatchText(name);
+  const unitNorm = normalizePriceMatchText(unitHint);
+  if (!rawNorm) return null;
+
+  // Check multi-pack hint for Bagel (3 pcs) and Ciabatta (2 pcs)
+  if ((rawNorm.includes('بيجل') || rawNorm.includes('بغل')) && (rawNorm.includes('3') || unitNorm.includes('3') || rawNorm.includes('باكت'))) {
+    const bagelPack = catalog.find(p => p.num === 54);
+    if (bagelPack) return bagelPack;
+  }
+  if (rawNorm.includes('شيباتا') && (rawNorm.includes('2') || unitNorm.includes('2') || rawNorm.includes('كيس'))) {
+    const ciabPack = catalog.find(p => p.num === 59);
+    if (ciabPack) return ciabPack;
+  }
+
+  // Exact match keeping parens
+  let hit = catalog.find(p => normalizePriceMatchText(p.name) === rawNorm);
+  if (hit) return hit;
+
+  // Strip generic tags like "(بيع مباشر)" / "(عبوة جاهزة)" / "(حجم واحد ...)"
+  const cleanGeneric = (s) => normalizePriceMatchText(
+    String(s || '')
+      .replace(/\(\s*(?:بيع مباشر|عبوه جاهزة|عبوة جاهزة|حجم واحد[^)]*|معايره[^)]*|العجينه الاساسيه|صم القصيم|نجراني مكسر|كولد كات|جورميه)[^)]*\)/gi, '')
+      .replace(/\s*—\s*[^—]+$/g, '')
+  );
+  const qClean = cleanGeneric(name);
+  hit = catalog.find(p => cleanGeneric(p.name) === qClean);
+  if (hit) return hit;
+
+  // Match Turkish ready packs & direct-sale cheeses/olives/jams/sandwiches/juices by distinguishing tokens
+  const noParens = (s) => cleanGeneric(s).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  const qBase = noParens(name);
+  if (qBase.length >= 4) {
+    const candidates = catalog.filter(p => {
+      const pBase = noParens(p.name);
+      return pBase === qBase || pBase.includes(qBase) || qBase.includes(pBase);
+    });
+    if (candidates.length === 1) return candidates[0];
+    if (candidates.length > 1) {
+      const sizeMatch = candidates.find(p =>
+        (rawNorm.includes('330') && normalizePriceMatchText(p.name).includes('330')) ||
+        ((rawNorm.includes('1 لتر') || rawNorm.includes('لتر')) && normalizePriceMatchText(p.name).includes('1 لتر')) ||
+        (rawNorm.includes('150') && normalizePriceMatchText(p.name).includes('150')) ||
+        (rawNorm.includes('200') && normalizePriceMatchText(p.name).includes('200')) ||
+        (rawNorm.includes('500') && normalizePriceMatchText(p.name).includes('500'))
+      );
+      if (sizeMatch) return sizeMatch;
+      return candidates[0];
+    }
+  }
+  return null;
+}
 
 function isApprovedProductionRecipe(r) {
   if (!r || !r.name) return false;
@@ -8434,14 +11690,18 @@ function isCatalogStructurallyIncomplete() {
   const master = window.ERP_MASTER_DATA || {};
   if (!Array.isArray(master.recipes) || master.recipes.length === 0) return false;
   if (!Array.isArray(appState.recipes) || appState.recipes.length < master.recipes.length) return true;
-  const checkIds = ['leb-07', 'ita-01', 'pst-01', 'shb-05'];
+  const checkIds = ['leb-01', 'leb-07', 'ita-01', 'pst-01', 'shb-05', 'shb-07'];
   for (const cid of checkIds) {
     const mr = master.recipes.find(r => r && r.id === cid);
     const ar = appState.recipes.find(r => r && r.id === cid);
-    if (mr && (!ar || ar.name !== mr.name || ar.rawIngredients !== mr.rawIngredients)) return true;
+    if (mr && (!ar || ar.name !== mr.name || ar.rawIngredients !== mr.rawIngredients || Number(ar.piecesPerBag || 1) !== Number(mr.piecesPerBag || 1))) return true;
   }
   if (Array.isArray(appState.finishedGoods) && !appState.finishedGoods.some(f => f && f.recipeId === 'pst-01')) return true;
-  if (Array.isArray(appState.showroomStock) && !appState.showroomStock.some(s => s && s.recipeId === 'pst-01')) return true;
+  if (Array.isArray(appState.showroomStock)) {
+    if (!appState.showroomStock.some(s => s && s.recipeId === 'pst-01')) return true;
+    const lebSh = appState.showroomStock.find(s => s && s.recipeId === 'leb-01');
+    if (lebSh && (Number(lebSh.sellingPrice) !== 1 || Number(lebSh.costPrice) < 0.2)) return true;
+  }
   return false;
 }
 
@@ -8509,22 +11769,37 @@ function syncMasterCatalogIntoAppState() {
       appState.recipes.forEach(r => {
         if (!isApprovedProductionRecipe(r)) return;
         const est = estimateRecipeUnitCostAndPrice(r);
+        r.sellingPrice = est.sellingPrice;
+        r.quarterPrice = est.quarterPrice;
+        r.sellingUnit = est.sellingUnit;
+        r.marketPrice = est.marketPrice;
+        r.priceApproved = est.priceApproved;
+        r.refUnitCost = est.unitCost;
+
         const fg = appState.finishedGoods.find(f => f && f.recipeId === r.id);
         if (fg) {
           fg.name = r.name;
           fg.dept = r.section || fg.dept;
+          fg.sellingPrice = est.sellingPrice;
+          fg.quarterPrice = est.quarterPrice;
+          fg.sellingUnit = est.sellingUnit;
+          fg.marketPrice = est.marketPrice;
+          fg.priceApproved = est.priceApproved;
           if (!Number(fg.bagsOnHand)) {
             fg.unitCost = est.unitCost;
-            fg.sellingPrice = est.sellingPrice;
           }
         }
         const sh = appState.showroomStock.find(s => s && s.recipeId === r.id);
         if (sh) {
           sh.name = r.name;
           sh.supplier = 'مخبوزات المصنع (' + (r.section || 'المخبوزات') + ')';
+          if (est.sellingUnit) sh.unit = est.sellingUnit;
+          sh.sellingPrice = est.sellingPrice;
+          sh.quarterPrice = est.quarterPrice;
+          sh.marketPrice = est.marketPrice;
+          sh.priceApproved = est.priceApproved;
           if (!Number(sh.onHand)) {
             sh.costPrice = est.unitCost;
-            sh.sellingPrice = est.sellingPrice;
           }
         }
       });
@@ -8536,25 +11811,69 @@ function syncMasterCatalogIntoAppState() {
 }
 
 function estimateRecipeUnitCostAndPrice(recipe) {
+  const pkg = typeof getRecipePackagingDefaults === 'function' ? getRecipePackagingDefaults(recipe) : { yieldPerBatch: 100, piecesPerBag: 1, unitName: 'وحدة' };
+  const rawYield = Math.max(0.1, Number(pkg && pkg.yieldPerBatch) || 1);
+  const piecesPerBag = Math.max(1, Number(pkg && pkg.piecesPerBag) || 1);
+  const bagsPerBatch = piecesPerBag > 1 ? Math.max(1, Number((rawYield / piecesPerBag).toFixed(4))) : rawYield;
+
   let batchCost = 0;
+  let totalNonWaterIngs = 0;
+  let matchedWarehouseIngs = 0;
   try {
     const ings = typeof parseRecipeIngredients === 'function' ? parseRecipeIngredients(recipe && recipe.rawIngredients ? recipe.rawIngredients : '') : [];
     ings.forEach(ing => {
       if (!ing || !ing.name || (typeof isWaterIngredientName === 'function' && isWaterIngredientName(ing.name))) return;
+      totalNonWaterIngs++;
       const inv = typeof findMatchingInventoryItem === 'function' ? findMatchingInventoryItem(ing.name) : null;
       if (inv && Number(inv.unitCost) > 0) {
-        const qtyInInvUnit = typeof toInventoryUnitQty === 'function'
-          ? toInventoryUnitQty(ing.amount, ing.unit || 'جم', inv.unit || 'كجم', ing.name)
-          : (Number(ing.amount) || 0) / 1000;
-        batchCost += qtyInInvUnit * Number(inv.unitCost);
+        matchedWarehouseIngs++;
+        let lineCost = 0;
+        if (typeof computeSivUnitConversion === 'function') {
+          const conv = computeSivUnitConversion(inv, ing.amount, ing.unit || 'جم');
+          lineCost = (Number(conv.outerNeeded) || 0) * Number(inv.unitCost);
+        } else {
+          const qtyInInvUnit = typeof toInventoryUnitQty === 'function'
+            ? toInventoryUnitQty(ing.amount, ing.unit || 'جم', inv.unit || 'كجم', ing.name)
+            : (Number(ing.amount) || 0) / 1000;
+          lineCost = qtyInInvUnit * Number(inv.unitCost);
+        }
+        batchCost += lineCost;
       }
     });
   } catch (_) {}
-  const pkg = typeof getRecipePackagingDefaults === 'function' ? getRecipePackagingDefaults(recipe) : { yieldPerBatch: 100 };
-  const bagsPerBatch = Math.max(1, Number(pkg && pkg.yieldPerBatch) || 100);
-  const unitCost = batchCost > 0 ? Number((batchCost / bagsPerBatch).toFixed(2)) : 1.50;
-  const sellingPrice = Number(Math.max(unitCost * 1.65, unitCost + 1).toFixed(2));
-  return { unitCost, sellingPrice };
+
+  const catalogEntry = typeof findApprovedPriceCatalogEntry === 'function'
+    ? findApprovedPriceCatalogEntry(recipe && recipe.name, recipe && recipe.id)
+    : null;
+
+  const allWarehouseMatched = totalNonWaterIngs > 0 && matchedWarehouseIngs === totalNonWaterIngs;
+  let unitCost = 0;
+  if (allWarehouseMatched && batchCost > 0) {
+    unitCost = Number((batchCost / bagsPerBatch).toFixed(2));
+  } else if (catalogEntry && catalogEntry.refUnitCost !== undefined && catalogEntry.refUnitCost !== null) {
+    unitCost = Number(catalogEntry.refUnitCost) || 0;
+  } else if (recipe && recipe.refUnitCost !== undefined) {
+    unitCost = Number(recipe.refUnitCost) || 0;
+  } else if (batchCost > 0) {
+    unitCost = Number((batchCost / bagsPerBatch).toFixed(2));
+  }
+
+  const sellingUnit = (catalogEntry && catalogEntry.sellingUnit)
+    || (recipe && recipe.sellingUnit)
+    || (piecesPerBag > 1 ? ('كيس (' + piecesPerBag + ' ' + (pkg.unitName || 'حبة') + ')') : (pkg.unitName || 'وحدة'));
+
+  const priceApproved = catalogEntry ? Boolean(catalogEntry.priceApproved) : Boolean(recipe && recipe.priceApproved);
+  const sellingPrice = catalogEntry
+    ? Number(catalogEntry.sellingPrice || 0)
+    : (recipe && recipe.sellingPrice > 0 ? Number(recipe.sellingPrice) : 0);
+  const quarterPrice = catalogEntry
+    ? Number(catalogEntry.quarterPrice || 0)
+    : (recipe && recipe.quarterPrice > 0 ? Number(recipe.quarterPrice) : 0);
+  const marketPrice = catalogEntry
+    ? Number(catalogEntry.marketPrice || 0)
+    : (recipe && recipe.marketPrice > 0 ? Number(recipe.marketPrice) : 0);
+
+  return { unitCost, sellingPrice, quarterPrice, sellingUnit, marketPrice, priceApproved };
 }
 
 function buildZeroedFinishedGoodsAndShowroomFromRecipes(replaceExisting) {
@@ -8582,8 +11901,12 @@ function buildZeroedFinishedGoodsAndShowroomFromRecipes(replaceExisting) {
         dept: deptLabel,
         type: 'internal',
         bagsOnHand: 0,
+        sellingUnit: est.sellingUnit,
         unitCost: est.unitCost,
         sellingPrice: est.sellingPrice,
+        quarterPrice: est.quarterPrice,
+        marketPrice: est.marketPrice,
+        priceApproved: est.priceApproved,
         lastUpdated: todayStr
       });
     }
@@ -8597,9 +11920,12 @@ function buildZeroedFinishedGoodsAndShowroomFromRecipes(replaceExisting) {
         type: 'internal',
         supplier: 'مخبوزات المصنع (' + deptLabel + ')',
         onHand: 0,
-        unit: 'كيس / حبة',
+        unit: est.sellingUnit || 'كيس / حبة',
         costPrice: est.unitCost,
         sellingPrice: est.sellingPrice,
+        quarterPrice: est.quarterPrice,
+        marketPrice: est.marketPrice,
+        priceApproved: est.priceApproved,
         location: 'صالة العرض الرئيسية',
         lastUpdated: todayStr
       });
@@ -16041,9 +19367,9 @@ function getDeptStockHealthSummary(deptIdOrName) {
 function buildSivItemsDetailedHtml(siv, showCentralBalance, showDeptParCheck) {
   const deptId = resolveDeptId(siv && (siv.deptId || siv.deptName));
   return '<div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">' +
-    '<div class="overflow-x-auto">' +
+    '<div class="overflow-x-auto max-h-96 overflow-y-auto">' +
     '<table class="w-full text-right text-xs">' +
-      '<thead>' +
+      '<thead class="sticky top-0 z-10">' +
         '<tr class="bg-slate-50 text-slate-600 border-b border-slate-200">' +
           '<th class="py-2 px-3">#</th>' +
           '<th class="py-2 px-3">اسم الخامة</th>' +
@@ -16055,10 +19381,11 @@ function buildSivItemsDetailedHtml(siv, showCentralBalance, showDeptParCheck) {
       '</thead>' +
       '<tbody class="divide-y divide-slate-100">' +
         (siv.items || []).map((it, idx) => {
-          const inv = findMatchingInventoryItem(it.name);
+          const inv = (it.invId && (appState.inventory || []).find(x => x.id === it.invId)) || findMatchingInventoryItem(it.name);
           const invQty = inv ? Number(inv.qty || 0) : 0;
-          const reqInInvUnit = inv ? toInventoryUnitQty(it.qty, it.unit || 'كجم', inv.unit || 'كجم') : (Number(it.qty) || 0);
-          const ok = inv && invQty >= reqInInvUnit;
+          const conv = inv ? computeSivUnitConversion(inv, it.qty, it.unit || inv.unit || 'كجم') : null;
+          const reqInInvUnit = conv ? conv.outerNeeded : (Number(it.qty) || 0);
+          const ok = inv && (invQty + 0.0001) >= reqInInvUnit;
 
           let deptStockCol = '';
           let parStatusCol = '';
@@ -16091,8 +19418,16 @@ function buildSivItemsDetailedHtml(siv, showCentralBalance, showDeptParCheck) {
           return '<tr class="' + (exceedsPar ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-slate-50') + '">' +
             '<td class="py-2 px-3 font-mono text-slate-400">' + (idx + 1) + '</td>' +
             '<td class="py-2 px-3 font-bold text-slate-900">' + escapeHtmlSafe(it.name) + '</td>' +
-            '<td class="py-2 px-3 text-center font-mono font-black text-teal-800">' + it.qty + ' ' + escapeHtmlSafe(it.unit || 'كجم') + '</td>' +
-            (showCentralBalance ? ('<td class="py-2 px-3 text-center font-mono font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-600') + '">' + (inv ? (invQty + ' ' + escapeHtmlSafe(inv.unit || 'كجم')) : 'غير متوفر') + '</td>') : '') +
+            '<td class="py-2 px-3 text-center font-mono font-black text-teal-800">' + it.qty + ' ' + escapeHtmlSafe(it.unit || 'كجم') +
+              (it.totalWeightKg > 0 ? '<div class="text-[10px] font-bold text-indigo-700">الوزن: ' + it.totalWeightKg + ' ' + escapeHtmlSafe(it.totalWeightUnit || 'كجم') + (it.pieceWeightVal > 0 ? (' (' + it.pieceWeightVal + ' ' + escapeHtmlSafe(it.pieceWeightUnit || 'جم') + '/حبة)') : '') + '</div>' : '') +
+            '</td>' +
+            (showCentralBalance ? ('<td class="py-2 px-3 text-center font-mono font-bold ' + (ok ? 'text-emerald-700' : 'text-rose-600') + '">' +
+              (inv ? (() => {
+                const inn = getWarehouseInnerSummary(inv);
+                return inn.hasInnerPack && inn.pCount > 1
+                  ? (invQty + ' ' + escapeHtmlSafe(inv.unit || 'كجم') + '<div class="text-[10px] text-slate-500">' + inn.totalPieces + ' حبة' + (inn.totalInnerWeight > 0 ? (' • ' + inn.totalInnerWeight + ' ' + inn.innerWeightUnit) : '') + '</div>')
+                  : (invQty + ' ' + escapeHtmlSafe(inv.unit || 'كجم'));
+              })() : 'غير متوفر') + '</td>') : '') +
             deptStockCol +
             parStatusCol +
             '<td class="py-2 px-3 text-center font-mono text-slate-700">' + Number(it.cost || 0).toFixed(2) + ' ر.س</td>' +
@@ -17352,9 +20687,12 @@ function populateSivDatalist(deptIdOverride) {
 
   dl.innerHTML = items.map(i => {
     const inner = getWarehouseInnerSummary(i);
-    const availTxt = (inner.hasInnerPack && inner.totalInnerWeight > 0)
-      ? (inner.totalInnerWeight + ' ' + inner.innerWeightUnit + ' [' + inner.outerQty + ' ' + inner.outerUnit + ']')
-      : ((i.qty || 0) + ' ' + (i.unit || 'كجم'));
+    const preferPiece = (effectiveDeptId === 'showroom' || isRetailPackagedPieceItem(i)) && inner.hasInnerPack && inner.pCount > 1;
+    const availTxt = preferPiece
+      ? (inner.totalPieces + ' حبة' + (inner.totalInnerWeight > 0 ? (' • ' + inner.totalInnerWeight + ' ' + inner.innerWeightUnit) : '') + ' [' + inner.outerQty + ' ' + inner.outerUnit + ']')
+      : ((inner.hasInnerPack && inner.totalInnerWeight > 0)
+          ? (inner.totalInnerWeight + ' ' + inner.innerWeightUnit + ' [' + inner.outerQty + ' ' + inner.outerUnit + ']')
+          : ((i.qty || 0) + ' ' + (i.unit || 'كجم')));
     return '<option value="' + safeAttr(i.name) + '">' + safeAttr(i.name) + ' (المتاح بالمستودع: ' + availTxt + ')</option>';
   }).join('');
 
@@ -17379,9 +20717,12 @@ function populateSivDatalist(deptIdOverride) {
     const recipePills = pillSource.map(i => {
       const q = Number(i.qty) || 0;
       const inner = getWarehouseInnerSummary(i);
-      const pillQtyTxt = (inner.hasInnerPack && inner.totalInnerWeight > 0)
-        ? (inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit))
-        : (q + ' ' + escapeHtmlSafe(i.unit || 'كجم'));
+      const preferPiecePill = (effectiveDeptId === 'showroom' || isRetailPackagedPieceItem(i)) && inner.hasInnerPack && inner.pCount > 1;
+      const pillQtyTxt = preferPiecePill
+        ? (inner.totalPieces + ' حبة' + (inner.totalInnerWeight > 0 ? (' • ' + inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit)) : ''))
+        : ((inner.hasInnerPack && inner.totalInnerWeight > 0)
+            ? (inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit))
+            : (q + ' ' + escapeHtmlSafe(i.unit || 'كجم')));
       const cls = q > 0
         ? 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-400 font-black'
         : 'bg-white hover:bg-teal-600 hover:text-white text-slate-600 border-slate-300 font-bold';
@@ -17440,11 +20781,17 @@ function renderSivItemRows() {
     const isOverStock = item.name && (item.qty > item.availableQty);
 
     let stockBadge = '<span class="text-slate-400 font-mono text-[11px]">-</span>';
+    const invM = item.name ? findMatchingInventoryItem(item.name) : null;
+    const innerM = invM ? getWarehouseInnerSummary(invM) : null;
+    const curSivDeptId = resolveDeptId(document.getElementById('siv-target-dept')?.value || getActiveSessionDeptId());
+    const preferPieceRow = !!(invM && (curSivDeptId === 'showroom' || isRetailPackagedPieceItem(invM)) && innerM && innerM.pCount > 1);
+
     if (item.name) {
       if (item.availableQty <= 0) {
         stockBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px] inline-flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i>نفد (0)</span>';
       } else {
-        stockBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold font-mono text-[10px]">' + item.availableQty + ' ' + (item.unit || 'كجم') + '</span>';
+        stockBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold font-mono text-[10px]">' + item.availableQty + ' ' + escapeHtmlSafe(item.unit || 'حبة') + '</span>' +
+          (innerM && innerM.hasInnerPack && innerM.pWVal > 0 ? '<div class="text-[9px] text-indigo-700 font-bold mt-0.5">' + innerM.totalPieces + ' حبة × ' + innerM.pWVal + innerM.pWUnit + ' (' + innerM.totalInnerWeight + ' ' + innerM.innerWeightUnit + ')</div>' : '');
       }
     }
 
@@ -17453,15 +20800,19 @@ function renderSivItemRows() {
       'w-20 bg-white border border-slate-300 rounded-xl px-2 py-1 text-xs text-slate-800 font-mono font-bold text-center focus:border-teal-500';
 
     const unitHtml = (() => {
-      const invM = item.name ? findMatchingInventoryItem(item.name) : null;
-      const inner = invM ? getWarehouseInnerSummary(invM) : null;
-      if (inner && inner.hasInnerPack && (inner.totalInnerWeight > 0 || inner.pCount > 1)) {
+      if (innerM && innerM.hasInnerPack && (innerM.totalInnerWeight > 0 || innerM.pCount > 1)) {
         const opts = [];
-        if (inner.totalInnerWeight > 0) opts.push(inner.innerWeightUnit);
-        if (inner.pCount > 1) opts.push('حبة');
-        if (!opts.includes(inner.outerUnit)) opts.push(inner.outerUnit);
+        if (preferPieceRow) {
+          if (innerM.pCount > 1) opts.push('حبة');
+          if (!opts.includes(innerM.outerUnit)) opts.push(innerM.outerUnit);
+          if (innerM.totalInnerWeight > 0 && !opts.includes(innerM.innerWeightUnit)) opts.push(innerM.innerWeightUnit);
+        } else {
+          if (innerM.totalInnerWeight > 0) opts.push(innerM.innerWeightUnit);
+          if (innerM.pCount > 1) opts.push('حبة');
+          if (!opts.includes(innerM.outerUnit)) opts.push(innerM.outerUnit);
+        }
         return '<select onchange="onSivItemUnitChange(' + index + ', this.value)" class="bg-white border border-teal-300 rounded-lg px-1.5 py-1 text-xs font-bold text-teal-900">' +
-          opts.map(u => '<option value="' + safeAttr(u) + '" ' + ((item.unit || inner.outerUnit) === u ? 'selected' : '') + '>' + escapeHtmlSafe(u) + '</option>').join('') +
+          opts.map(u => '<option value="' + safeAttr(u) + '" ' + ((item.unit || innerM.outerUnit) === u ? 'selected' : '') + '>' + escapeHtmlSafe(u) + '</option>').join('') +
         '</select>';
       }
       return escapeHtmlSafe(item.unit || 'كجم');
@@ -17510,6 +20861,15 @@ function renderSivItemRows() {
   recalcSivTotals();
 }
 
+function isRetailPackagedPieceItem(inv) {
+  if (!inv) return false;
+  const sup = String(inv.supplier || '').toLowerCase();
+  const unit = String(inv.unit || '').trim();
+  if (/طبيعة|natureland|مأمون|caterer/.test(sup)) return true;
+  if (/^(?:box|case|ctn)/i.test(unit)) return true;
+  return false;
+}
+
 function onSivItemNameChange(index, val) {
   if (!sivModalItems[index]) return;
   const trimmed = (val || '').trim();
@@ -17520,8 +20880,11 @@ function onSivItemNameChange(index, val) {
     if (inv) {
       sivModalItems[index].name = inv.name;
       const inner = getWarehouseInnerSummary(inv);
+      const curDeptId = resolveDeptId(document.getElementById('siv-target-dept')?.value || getActiveSessionDeptId());
       let pickUnit = inv.unit || 'كجم';
-      if (inner.hasInnerPack && inner.totalInnerWeight > 0) {
+      if ((curDeptId === 'showroom' || isRetailPackagedPieceItem(inv)) && inner.hasInnerPack && inner.pCount > 1) {
+        pickUnit = 'حبة';
+      } else if (inner.hasInnerPack && inner.totalInnerWeight > 0) {
         pickUnit = inner.innerWeightUnit;
       } else if (inner.hasInnerPack && inner.pCount > 1) {
         pickUnit = 'حبة';
@@ -17951,9 +21314,10 @@ function renderIncomingShowroomSivsInFinishedGoods() {
             const inv = findMatchingInventoryItem(it.name);
             const uCost = Number(it.unitCost || (inv ? inv.unitCost : 0) || 0);
             const existingSh = (appState.showroomStock || []).find(s => s && s.name === it.name);
+            const catPrice = typeof findApprovedPriceCatalogEntry === 'function' ? findApprovedPriceCatalogEntry(it.name, null, it.unit) : null;
             const defaultSell = existingSh && Number(existingSh.sellingPrice) > 0
               ? Number(existingSh.sellingPrice)
-              : Number(Math.max(uCost * 1.35, uCost + 1).toFixed(2));
+              : (catPrice && Number(catPrice.sellingPrice) > 0 ? Number(catPrice.sellingPrice) : Number(Math.max(uCost * 1.35, uCost + 1).toFixed(2)));
             return '<tr class="border-b border-teal-100">' +
               '<td class="py-2 px-3 font-bold text-slate-900">' + escapeHtmlSafe(it.name) + '</td>' +
               '<td class="py-2 px-3 text-center font-mono font-black text-teal-800">' + Number(it.qty || 0) + ' ' + escapeHtmlSafe(it.unit || (inv ? inv.unit : 'حبة')) + '</td>' +
@@ -17966,7 +21330,7 @@ function renderIncomingShowroomSivsInFinishedGoods() {
               '<span class="font-mono font-black text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">' + escapeHtmlSafe(siv.id) + '</span>' +
               '<span class="text-slate-600 font-bold">التاريخ: ' + escapeHtmlSafe(siv.date) + ' | المورد/المصدر: المستودع الرئيسي</span>' +
             '</div>' +
-            '<div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-teal-50/70 text-teal-900"><th class="py-2 px-3">الصنف / المعلبات</th><th class="py-2 px-3 text-center">الكمية الواردة</th><th class="py-2 px-3 text-center">تكلفة الوحدة</th><th class="py-2 px-3 text-center">سعر البيع بالمعرض</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+            '<div class="overflow-x-auto max-h-96 overflow-y-auto"><table class="w-full text-right text-xs"><thead class="sticky top-0 z-10"><tr class="bg-teal-50 text-teal-900"><th class="py-2 px-3">الصنف / المعلبات</th><th class="py-2 px-3 text-center">الكمية الواردة</th><th class="py-2 px-3 text-center">تكلفة الوحدة</th><th class="py-2 px-3 text-center">سعر البيع بالمعرض</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
             (!isOwner ? '<button type="button" onclick="confirmChefSivReceipt(\'' + safeAttr(siv.id) + '\')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition cursor-pointer">✅ Accept — قبول وإضافة للمنتجات التامة ورصيد المعرض</button>' : '') +
           '</div>';
         }).join('') +
@@ -18031,9 +21395,10 @@ function confirmChefSivReceipt(sivId) {
         if (!Array.isArray(appState.transfers)) appState.transfers = [];
 
         const existingSh = appState.showroomStock.find(s => s && cleanArabicItemText(s.name) === cleanArabicItemText(inv.name));
+        const catPrice = typeof findApprovedPriceCatalogEntry === 'function' ? findApprovedPriceCatalogEntry(inv.name, null, shCreditUnit) : null;
         const sellPrice = (!isNaN(parsedSell) && parsedSell > 0)
           ? Number(parsedSell.toFixed(2))
-          : (existingSh && Number(existingSh.sellingPrice) > 0 ? Number(existingSh.sellingPrice) : Number(Math.max(shCreditCost * 1.35, shCreditCost + 1).toFixed(2)));
+          : (existingSh && Number(existingSh.sellingPrice) > 0 ? Number(existingSh.sellingPrice) : (catPrice && Number(catPrice.sellingPrice) > 0 ? Number(catPrice.sellingPrice) : Number(Math.max(shCreditCost * 1.35, shCreditCost + 1).toFixed(2))));
         const cat = detectShowroomCategoryFromName(inv.name, inv.category);
 
         // Credit Finished Goods record
@@ -18043,6 +21408,7 @@ function confirmChefSivReceipt(sivId) {
           if (shCreditCost > 0) fgEntry.unitCost = shCreditCost;
           fgEntry.sellingPrice = sellPrice;
           fgEntry.unitName = shCreditUnit;
+          fgEntry.sellingUnit = shCreditUnit;
           fgEntry.lastUpdated = todayStr;
         } else {
           appState.finishedGoods.unshift({
@@ -18052,6 +21418,7 @@ function confirmChefSivReceipt(sivId) {
             type: 'commercial',
             bagsOnHand: shCreditQty,
             unitName: shCreditUnit,
+            sellingUnit: shCreditUnit,
             unitCost: shCreditCost,
             sellingPrice: sellPrice,
             lastUpdated: todayStr
@@ -21157,7 +24524,7 @@ function handleSavePurchase(e) {
           onHand: qty,
           unit: item.unit || 'حبة',
           costPrice: cost,
-          sellingPrice: Number((cost * 1.35).toFixed(2)),
+          sellingPrice: (typeof findApprovedPriceCatalogEntry === 'function' && findApprovedPriceCatalogEntry(item.name, null, item.unit)?.sellingPrice > 0) ? Number(findApprovedPriceCatalogEntry(item.name, null, item.unit).sellingPrice) : Number((cost * 1.35).toFixed(2)),
           location: 'صالة العرض',
           lastUpdated: date
         };
@@ -21840,7 +25207,7 @@ function handleConfirmCompletePwo(e) {
           dept: order.deptName,
           bagsOnHand: entry.actual,
           unitCost: entry.unitCost,
-          sellingPrice: Number((entry.unitCost * 1.5).toFixed(2)),
+          sellingPrice: (typeof findApprovedPriceCatalogEntry === 'function' && findApprovedPriceCatalogEntry(entry.recipeName, entry.recipeId)?.sellingPrice > 0) ? Number(findApprovedPriceCatalogEntry(entry.recipeName, entry.recipeId).sellingPrice) : 0,
           lastUpdated: todayStr,
           lastProducedFromPwo: order.id
         });
@@ -21899,7 +25266,7 @@ function renderFinishedGoodsTable() {
 
   const items = appState.finishedGoods || [];
   const totalBags = items.reduce((acc, i) => acc + (i.bagsOnHand || 0), 0);
-  const totalValue = items.reduce((acc, i) => acc + ((i.bagsOnHand || 0) * (i.unitCost || 2)), 0);
+  const totalValue = items.reduce((acc, i) => acc + ((Number(i.bagsOnHand) || 0) * (Number(i.unitCost) || 0)), 0);
 
   const totalBagsEl = document.getElementById('fg-total-bags');
   if (totalBagsEl) totalBagsEl.innerText = totalBags.toLocaleString() + ' كيس';
@@ -21931,11 +25298,16 @@ function renderFinishedGoodsTable() {
       <td class="py-3 px-3 text-slate-600">${fg.dept || 'المخبوزات'}</td>
       <td class="py-3 px-3 text-center">
         <span class="px-2.5 py-1 rounded-full font-mono font-black ${fg.bagsOnHand > 50 ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700'} text-xs">
-          ${fg.bagsOnHand} كيس
+          ${fg.bagsOnHand}
         </span>
+        ${fg.sellingUnit ? '<div class="text-[10px] text-slate-400 mt-0.5">' + escapeHtmlSafe(fg.sellingUnit) + '</div>' : ''}
       </td>
-      <td class="py-3 px-3 text-center font-mono font-bold text-slate-700">${(fg.unitCost || 2).toFixed(2)} ر.س</td>
-      <td class="py-3 px-3 text-center font-mono font-bold text-emerald-700">${(fg.sellingPrice || 3.5).toFixed(2)} ر.س</td>
+      <td class="py-3 px-3 text-center font-mono font-bold text-slate-700">${Number(fg.unitCost || 0).toFixed(2)} ر.س</td>
+      <td class="py-3 px-3 text-center font-mono font-bold">
+        ${Number(fg.sellingPrice) > 0
+          ? '<span class="text-emerald-700">' + Number(fg.sellingPrice).toFixed(2) + ' ر.س</span>' + (Number(fg.quarterPrice) > 0 ? '<div class="text-[10px] text-blue-700 font-bold">ربع كيلو: ' + Number(fg.quarterPrice).toFixed(2) + ' ر.س</div>' : '')
+          : '<span class="text-amber-700 text-[10px] font-bold">⏳ بانتظار السعر' + (Number(fg.marketPrice) > 0 ? ' (السوق: ' + Number(fg.marketPrice).toFixed(2) + ')' : '') + '</span>'}
+      </td>
       <td class="py-3 px-3 text-center">
         <div class="flex items-center justify-center gap-1.5 flex-wrap">
           <button type="button" onclick="openAddTransferModal('${fg.id}', 'showroom')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-black shadow-xs transition active:scale-95 cursor-pointer">
@@ -24149,7 +27521,7 @@ function renderWarehouseTable() {
       : '';
     const engSub = i.englishName ? '<div class="text-[10px] font-normal text-slate-500 mt-0.5">' + escapeHtmlSafe(i.englishName) + '</div>' : '';
     const packSub = inner.hasInnerPack
-      ? '<div class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-0.5 inline-block font-bold">📦 ' + escapeHtmlSafe(inner.outerUnit) + ': ' + (inner.pCount > 1 ? (inner.pCount + ' حبة') : '') + (inner.pWVal > 0 ? ((inner.pCount > 1 ? ' × ' : '') + inner.pWVal + ' ' + escapeHtmlSafe(inner.pWUnit)) : '') + '</div>'
+      ? '<div class="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-0.5 inline-block font-bold">📦 ' + escapeHtmlSafe(inner.outerUnit) + ': ' + (inner.pCount > 1 ? (inner.pCount + ' قطعة') : '') + (inner.pWVal > 0 ? ((inner.pCount > 1 ? ' × وزن القطعة ' : 'وزن ') + inner.pWVal + ' ' + escapeHtmlSafe(inner.pWUnit)) : '') + (inner.totalInnerWeight > 0 ? (' | إجمالي الوزن: ' + inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit)) : '') + '</div>'
       : '';
     const supCodeSub = i.supplierCode ? '<div class="text-[10px] text-indigo-700 font-mono mt-0.5">' + escapeHtmlSafe(i.supplierCode) + '</div>' : '';
 
@@ -24157,9 +27529,9 @@ function renderWarehouseTable() {
     if (inner.hasInnerPack) {
       if (inner.pCount > 1 && inner.totalInnerWeight > 0) {
         availInnerHtml =
-          '<div class="font-mono font-black text-sm text-emerald-700">' + inner.totalPieces + ' حبة</div>' +
-          '<div class="text-[11px] font-mono font-black text-indigo-700">(' + inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit) + ')</div>' +
-          '<div class="text-[9px] text-slate-500 font-bold mt-0.5">' + inner.pCount + ' × ' + inner.pWVal + ' ' + escapeHtmlSafe(inner.pWUnit) + '</div>';
+          '<div class="font-mono font-black text-sm text-emerald-700">' + inner.totalPieces + ' قطعة</div>' +
+          '<div class="text-[11px] font-mono font-black text-indigo-700">الوزن الكلي: ' + inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit) + '</div>' +
+          '<div class="text-[9px] text-slate-500 font-bold mt-0.5">' + inner.pCount + ' قطعة × ' + inner.pWVal + ' ' + escapeHtmlSafe(inner.pWUnit) + ' للقطعة</div>';
       } else if (inner.totalInnerWeight > 0) {
         availInnerHtml =
           '<div class="font-mono font-black text-sm text-emerald-700">' + inner.totalInnerWeight + ' ' + escapeHtmlSafe(inner.innerWeightUnit) + '</div>' +
@@ -25144,7 +28516,11 @@ function renderShowroomStockTable() {
           <span class="font-bold text-slate-700">${Number(item.costPrice || 0).toFixed(2)} ر.س</span>
         </td>
         <td class="p-3">
-          <span class="font-black text-emerald-700 text-xs">${Number(item.sellingPrice || 0).toFixed(2)} ر.س</span>
+          ${Number(item.sellingPrice) > 0
+            ? `<div class="font-black text-emerald-700 text-xs">${Number(item.sellingPrice).toFixed(2)} ر.س</div>` +
+              (Number(item.quarterPrice) > 0 ? `<div class="text-[10px] font-bold text-blue-700">ربع كيلو (250جم): ${Number(item.quarterPrice).toFixed(2)} ر.س</div>` : '')
+            : `<div class="text-[10px] font-bold text-amber-700">⏳ بانتظار الاعتماد${Number(item.marketPrice) > 0 ? ' (سوق: ' + Number(item.marketPrice).toFixed(2) + ')' : ''}</div>`}
+          <button type="button" onclick="editShowroomItemSellingPrice('${item.id}')" class="text-[10px] text-slate-400 hover:text-amber-700 font-bold mt-0.5 cursor-pointer">✏️ تعديل السعر</button>
         </td>
         <td class="p-3 text-[11px] text-slate-500 font-medium">
           ${item.expiryDate ? `<span class="text-rose-600 font-bold">${item.expiryDate}</span>` : 'يومي طازج'}
@@ -25484,7 +28860,7 @@ function handleSalesRowItemSelect(input) {
   if (stockItem) {
     input.value = stockItem.name;
     if (priceInput && (!priceInput.value || parseFloat(priceInput.value) === 0)) {
-      priceInput.value = stockItem.sellingPrice || stockItem.costPrice || 0;
+      priceInput.value = Number(stockItem.sellingPrice) > 0 ? stockItem.sellingPrice : 0;
     }
     if (hintContainer) {
       hintContainer.innerHTML = `<span class="sale-row-stock-hint text-[10px] text-teal-800 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200 mt-1 inline-block">📍 المتاح بالمعرض: ${stockItem.onHand} ${stockItem.unit || 'حبة'}</span>`;
@@ -26306,6 +29682,135 @@ function applyShowroomGoodsForecast() {
   }
 }
 
+</script>
+
+  <!-- Approved Price Catalog Modal (158 items from Pricing Workbook) -->
+  <div id="modal-approved-price-catalog" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-l from-slate-900 to-amber-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black flex items-center gap-2">
+            <span>📋 مرجع قائمة الأسعار المعتمدة للمعرض</span>
+            <span id="apc-count-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black font-mono">158 صنف</span>
+          </h3>
+          <p class="text-[11px] text-amber-200 mt-0.5">جميع الأسعار المعتمدة من ملف التسعير المعتمد (شامل سعر الربع كيلو 250 جم للأجبان والمخللات وسعر السوق المرجعي)</p>
+        </div>
+        <button type="button" onclick="closeApprovedPriceCatalogModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-black cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <input type="text" id="apc-search-input" oninput="renderApprovedPriceCatalogModal()" placeholder="ابحث باسم الصنف أو القسم أو الملاحظة..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+        <select id="apc-section-filter" onchange="renderApprovedPriceCatalogModal()" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+          <option value="all">كل الأقسام (158 صنف)</option>
+          <option value="1- الخبز اللبناني والنجراني">1- الخبز اللبناني والنجراني</option>
+          <option value="2- البيكري الإفرنجي والحلويات">2- البيكري الإفرنجي والحلويات</option>
+          <option value="3- المخبوزات الفرنسية">3- المخبوزات الفرنسية</option>
+          <option value="4- قسم صهيب / لندن">4- قسم صهيب / لندن</option>
+          <option value="5- الأجبان والمخللات والزيتون">5- الأجبان والمخللات والزيتون</option>
+          <option value="6- القسم الإيطالي (البيتزا)">6- القسم الإيطالي (البيتزا)</option>
+          <option value="7- السندوتشات الجاهزة (DIYAFA)">7- السندوتشات الجاهزة (DIYAFA)</option>
+          <option value="8- العصائر الطبيعية الطازجة">8- العصائر الطبيعية الطازجة</option>
+        </select>
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-right text-xs">
+          <thead class="sticky top-0 bg-slate-100 text-slate-700 font-black border-b border-slate-200 z-10">
+            <tr>
+              <th class="py-2.5 px-3 text-center w-10">#</th>
+              <th class="py-2.5 px-3">اسم الصنف والقسم</th>
+              <th class="py-2.5 px-3">وحدة البيع</th>
+              <th class="py-2.5 px-3 text-center">التكلفة للوحدة</th>
+              <th class="py-2.5 px-3 text-center">السعر المعتمد (ر.س)</th>
+              <th class="py-2.5 px-3 text-center">سعر 250 جم (ربع)</th>
+              <th class="py-2.5 px-3 text-center">سعر السوق</th>
+              <th class="py-2.5 px-3 text-center">الربط بالمعرض</th>
+            </tr>
+          </thead>
+          <tbody id="apc-table-tbody" class="divide-y divide-slate-100 font-medium"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<script>
+function editShowroomItemSellingPrice(itemId) {
+  if (!requireWriteAccess('تعديل سعر البيع بالمعرض')) return;
+  const item = (appState.showroomStock || []).find(s => s && s.id === itemId);
+  if (!item) return;
+  const cur = Number(item.sellingPrice || 0);
+  const raw = prompt('تعديل سعر البيع بالمعرض للصنف:\n' + item.name + '\n(' + (item.unit || 'وحدة') + ') — التكلفة: ' + Number(item.costPrice || 0).toFixed(2) + ' ر.س', String(cur));
+  if (raw === null) return;
+  const next = parseFloat(raw);
+  if (isNaN(next) || next < 0) {
+    alert('يرجى إدخال سعر صحيح أكبر من أو يساوي صفر.');
+    return;
+  }
+  item.sellingPrice = Number(next.toFixed(2));
+  item.priceApproved = item.sellingPrice > 0;
+  if (String(item.unit || '').includes('كجم') && item.quarterPrice >= 0) {
+    item.quarterPrice = Number((item.sellingPrice / 4).toFixed(2));
+  }
+  const fg = (appState.finishedGoods || []).find(f => f && ((item.recipeId && f.recipeId === item.recipeId) || f.name === item.name));
+  if (fg) {
+    fg.sellingPrice = item.sellingPrice;
+    if (item.quarterPrice) fg.quarterPrice = item.quarterPrice;
+  }
+  saveState();
+  updateAllUI();
+  showSuccessNotice('💰 تم تحديث سعر البيع!', item.name + ': ' + item.sellingPrice.toFixed(2) + ' ر.س');
+}
+
+function openApprovedPriceCatalogModal() {
+  const m = document.getElementById('modal-approved-price-catalog');
+  if (!m) return;
+  m.classList.remove('hidden');
+  renderApprovedPriceCatalogModal();
+}
+
+function closeApprovedPriceCatalogModal() {
+  const m = document.getElementById('modal-approved-price-catalog');
+  if (m) m.classList.add('hidden');
+}
+
+function renderApprovedPriceCatalogModal() {
+  const tbody = document.getElementById('apc-table-tbody');
+  const badge = document.getElementById('apc-count-badge');
+  if (!tbody) return;
+  const catalog = (window.ERP_MASTER_DATA && Array.isArray(window.ERP_MASTER_DATA.priceCatalog))
+    ? window.ERP_MASTER_DATA.priceCatalog : [];
+  const q = normalizePriceMatchText(document.getElementById('apc-search-input')?.value || '');
+  const sec = document.getElementById('apc-section-filter')?.value || 'all';
+
+  const filtered = catalog.filter(p => {
+    if (sec !== 'all' && p.section !== sec) return false;
+    if (!q) return true;
+    return normalizePriceMatchText(p.name + ' ' + p.section + ' ' + p.sellingUnit + ' ' + (p.notes || '')).includes(q);
+  });
+
+  if (badge) badge.innerText = filtered.length + ' صنف';
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">لا توجد أصناف مطابقة للبحث.</td></tr>';
+    return;
+  }
+
+  const shList = appState.showroomStock || [];
+  tbody.innerHTML = filtered.map(p => {
+    const linked = shList.some(s => s && ((p.recipeId && s.recipeId === p.recipeId) || normalizePriceMatchText(s.name) === normalizePriceMatchText(p.name)));
+    const statusHtml = linked && p.sellingPrice > 0
+      ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ مُطبّق بالمعرض</span>'
+      : (p.sellingPrice > 0
+          ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">📦 جاهز للتفعيل عند التوريد/الوصفة</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⏳ بانتظار اعتماد السعر</span>');
+    return '<tr class="hover:bg-amber-50/40">' +
+      '<td class="py-2.5 px-3 text-center font-mono text-slate-500 font-bold">' + p.num + '</td>' +
+      '<td class="py-2.5 px-3"><div class="font-black text-slate-900">' + escapeHtmlSafe(p.name) + '</div><div class="text-[10px] text-slate-400">' + escapeHtmlSafe(p.section) + (p.notes ? ' — ' + escapeHtmlSafe(p.notes) : '') + '</div></td>' +
+      '<td class="py-2.5 px-3 text-slate-700 font-bold">' + escapeHtmlSafe(p.sellingUnit) + '</td>' +
+      '<td class="py-2.5 px-3 text-center font-mono text-slate-700">' + Number(p.refUnitCost || 0).toFixed(2) + '</td>' +
+      '<td class="py-2.5 px-3 text-center font-mono font-black ' + (p.sellingPrice > 0 ? 'text-emerald-700' : 'text-amber-700') + '">' + (p.sellingPrice > 0 ? Number(p.sellingPrice).toFixed(2) + ' ر.س' : '—') + '</td>' +
+      '<td class="py-2.5 px-3 text-center font-mono font-bold text-blue-700">' + (p.quarterPrice > 0 ? Number(p.quarterPrice).toFixed(2) + ' ر.س' : '—') + '</td>' +
+      '<td class="py-2.5 px-3 text-center font-mono text-slate-500">' + (p.marketPrice > 0 ? Number(p.marketPrice).toFixed(2) : '—') + '</td>' +
+      '<td class="py-2.5 px-3 text-center">' + statusHtml + '</td>' +
+    '</tr>';
+  }).join('');
+}
 </script>
 </body>
 </html>
